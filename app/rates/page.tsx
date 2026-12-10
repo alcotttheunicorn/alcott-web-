@@ -89,7 +89,7 @@ export default function CheckRatesPage() {
 
           setPricingResult(res.data)
           setShowRates(true)
-          
+
           trackLead({ content_name: 'check_rates' })
         },
         onError: (err: any) => {

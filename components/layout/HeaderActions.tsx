@@ -4,7 +4,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/use-auth'
 import { useProfile } from '@/hooks/use-profile'
-import { useCurrency } from '@/components/providers/currency-provider'
+import { useCurrency, type CurrencyCode } from '@/components/providers/currency-provider'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -23,10 +23,10 @@ interface HeaderActionsProps {
   compact?: boolean
 }
 
-const currencies = [
+const currencies: { code: CurrencyCode; symbol: string; name: string }[] = [
   { code: 'NGN', symbol: '₦', name: 'Nigerian Naira' },
   { code: 'USD', symbol: '$', name: 'US Dollar' },
-] as const
+]
 
 const notifications = [
   ['Today', 'Payment Successful!', 'You have made a shopping payment', 'bg-emerald-100 text-emerald-500'],
