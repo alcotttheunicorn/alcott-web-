@@ -87,34 +87,7 @@ export function LandingHeader() {
                     )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 lg:hidden">
-                    {isAuthenticated ? (
-                        <Button
-                            type="button"
-                            className="h-9 rounded-full bg-[#4043FF] px-3 text-xs font-semibold text-white hover:bg-[#3036D6]"
-                            onClick={() => router.push('/home')}
-                        >
-                            Dashboard
-                        </Button>
-                    ) : (
-                        <>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="h-9 rounded-full border-[#4043FF] px-3 text-xs font-semibold text-[#4043FF] hover:bg-[#4043FF] hover:text-white"
-                                onClick={() => router.push('/lets-get-you-in')}
-                            >
-                                Sign in
-                            </Button>
-                            <Button
-                                type="button"
-                                className="h-9 rounded-full bg-[#4043FF] px-3 text-xs font-semibold text-white hover:bg-[#3036D6]"
-                                onClick={() => router.push('/register')}
-                            >
-                                Register
-                            </Button>
-                        </>
-                    )}
+                <div className="flex shrink-0 items-center lg:hidden">
                     <button
                         type="button"
                         className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#14202E] hover:bg-[#F3F5FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#4043FF]"
