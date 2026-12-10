@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -20,11 +20,19 @@ export function LandingHeader() {
     const { isAuthenticated, logout } = useAuth()
     const router = useRouter()
     const [menuOpen, setMenuOpen] = useState(false)
+    const [scrolled, setScrolled] = useState(false)
+
+    useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 8)
+        handleScroll()
+        window.addEventListener('scroll', handleScroll, { passive: true })
+        return () => window.removeEventListener('scroll', handleScroll)
+    }, [])
 
     const closeMenu = () => setMenuOpen(false)
 
     return (
-        <header className="relative w-full border-b border-[#EEF0F5] bg-white">
+        <header className={`relative w-full border-b border-[#EEF0F5] bg-white transition-all duration-300 ${scrolled ? 'shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-white/90' : ''}`}>
             <div className="mx-auto flex min-h-[68px] max-w-[1200px] items-center justify-between gap-2 px-5 sm:px-8 lg:min-h-[84px] lg:gap-5 lg:px-10">
                 <Link href="/" aria-label="Alcott home" className="flex shrink-0 items-center">
                     <img src="/alcott-small.png" alt="Alcott" className="h-8 w-auto lg:h-10" />

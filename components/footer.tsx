@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CookiePreferencesLink } from '@/components/analytics/CookiePreferencesLink'
 
 const linkStyle = 'text-sm text-[#3A4654] transition-colors hover:text-[#4043FF]'
 
@@ -50,10 +51,11 @@ export function Footer() {
       <div className="border-t border-[#EEF0F5]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-5 py-5 text-xs text-[#5B6675] sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
           <span>© {new Date().getFullYear()} Alcott Courier and Logistics Limited. All rights reserved.</span>
-          <span className="flex gap-4">
+          <span className="flex flex-wrap gap-4">
             <Link href="/policies" className={linkStyle}>Privacy policy</Link>
             <Link href="/terms" className={linkStyle}>Terms</Link>
             <Link href="/help" className={linkStyle}>Support</Link>
+            <CookiePreferencesLink className={linkStyle} />
           </span>
         </div>
       </div>

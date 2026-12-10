@@ -24,13 +24,15 @@ export function AuthLayout({ title, illustration = '/lets_get_you_in.png', illus
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                         </svg>
                     </Link>
-                    <h1 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>
+                    <h1 className="text-xl font-bold text-gray-900">
                         {header.title}
                     </h1>
                 </div>
             ) : (
                 <div className="absolute top-6 left-6 lg:top-8 lg:left-8 z-10">
-                    <img src="/alcott-small.png" alt="Alcott Logo" className="h-8 lg:h-10 w-auto" />
+                    <Link href="/" aria-label="Alcott home">
+                        <img src="/alcott-small.png" alt="Alcott Logo" className="h-8 lg:h-10 w-auto" />
+                    </Link>
                 </div>
             )}
 
@@ -49,7 +51,7 @@ export function AuthLayout({ title, illustration = '/lets_get_you_in.png', illus
 
                         {title && (
                             <div className="mb-8">
-                                <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center lg:text-left" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>
+                                <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center lg:text-left">
                                     {title}
                                 </h2>
                             </div>

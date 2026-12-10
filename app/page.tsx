@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { toast } from '@/components/ui/use-toast'
 import { useCheckPricing } from '@/hooks/use-pricing'
 import { useExchangeRate } from '@/hooks/use-pricing'
+import { useShipmentCategories } from '@/hooks/use-shipments'
 import { useCurrency } from '@/components/providers/currency-provider'
 import type { PricingResult } from '@/lib/api/types'
 import { TopContactBar } from '@/components/landing/TopContactBar'
@@ -25,10 +26,12 @@ import { Footer } from '@/components/footer'
 export default function HomePage() {
   const checkRatesMutation = useCheckPricing()
   const { data: exchangeRate } = useExchangeRate()
+  const { data: categories = [] } = useShipmentCategories()
   const { currency } = useCurrency()
   const [pickupAddress, setPickupAddress] = useState('')
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [weight, setWeight] = useState('')
+  const [category, setCategory] = useState('')
   const [pricingResult, setPricingResult] = useState<PricingResult | null>(null)
   const [isCheckingRates, setIsCheckingRates] = useState(false)
   const [showWhatsApp, setShowWhatsApp] = useState(false)
@@ -62,6 +65,7 @@ export default function HomePage() {
         sender_address: pickupAddress.trim(),
         receiver_address: deliveryAddress.trim(),
         weight: weightValue,
+        category: category ? category.toUpperCase() : undefined,
         sender_email: email.trim() || undefined,
         sender_phone_number: phoneNumber.trim() || undefined,
       })
@@ -74,12 +78,12 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="flex min-h-screen flex-col bg-white">
       <div className="sticky top-0 z-50">
         <TopContactBar />
         <LandingHeader />
       </div>
-      <main>
+      <main className="flex-1">
         <LandingHeroSection>
           <CheckRatesSection
             pickupAddress={pickupAddress}
@@ -88,6 +92,9 @@ export default function HomePage() {
             onDeliveryChange={setDeliveryAddress}
             weight={weight}
             onWeightChange={setWeight}
+            categories={categories}
+            category={category}
+            onCategoryChange={setCategory}
             onCheckRates={handleCheckRates}
             isCheckingRates={isCheckingRates}
             pricingResult={pricingResult}

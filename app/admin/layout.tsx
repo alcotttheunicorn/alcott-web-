@@ -10,7 +10,10 @@ import { useState } from 'react'
 const sidebarLinks = [
     { href: '/admin/orders', label: 'Orders', icon: 'orders' },
     { href: '/admin/rates', label: 'Rates Check', icon: 'rates' },
+    { href: '/admin/surcharges', label: 'Surcharges', icon: 'surcharge' },
+    { href: '/admin/categories', label: 'Categories', icon: 'categories' },
     { href: '/admin/users', label: 'Users', icon: 'users' },
+    { href: '/admin/inbox', label: 'Support Inbox', icon: 'inbox' },
 ]
 
 const settingsLinks = [
@@ -43,6 +46,25 @@ function SidebarIcon({ type }: { type: string }) {
             return (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            )
+        case 'inbox':
+            return (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+            )
+        case 'surcharge':
+            return (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M4.9 4.9h.01M19.1 19.1h.01M9 9h.01M15 15h.01M3 3l18 18" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12a5 5 0 015-5M12 17a5 5 0 005-5" />
+                </svg>
+            )
+        case 'categories':
+            return (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                 </svg>
             )
         case 'settings':
@@ -123,12 +145,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const isActive = (href: string) => pathname.startsWith(href)
 
     return (
-        <div className="min-h-screen bg-[#F8F9FC] flex w-full overflow-x-hidden" style={{ fontFamily: "'Urbanist', sans-serif" }}>
+        <div className="min-h-screen bg-[#F8F9FC] flex w-full overflow-x-hidden">
             {/* Desktop Sidebar */}
             <aside className="hidden lg:flex w-56 bg-[#4043FF] text-white flex-col fixed h-full z-40">
                 {/* Logo */}
                 <div className="p-5 border-b border-[#5A5DFF]">
-                    <img src="/alcott-white-logo-sidebar-home.png" alt="Alcott Logo" className="h-8 w-auto" />
+                    <Link href="/" aria-label="Alcott home">
+                        <img src="/alcott-white-logo-sidebar-home.png" alt="Alcott Logo" className="h-8 w-auto" />
+                    </Link>
                 </div>
 
                 {/* Navigation */}
@@ -275,7 +299,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     <aside className="absolute left-0 top-0 bottom-0 w-64 bg-[#4043FF] text-white flex flex-col">
                         {/* Logo and Close */}
                         <div className="p-5 border-b border-[#5A5DFF] flex items-center justify-between">
-                            <img src="/alcott-white-logo-sidebar-home.png" alt="Alcott Logo" className="h-8 w-auto" />
+                            <Link href="/" aria-label="Alcott home" onClick={() => setMobileMenuOpen(false)}>
+                                <img src="/alcott-white-logo-sidebar-home.png" alt="Alcott Logo" className="h-8 w-auto" />
+                            </Link>
                             <button onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

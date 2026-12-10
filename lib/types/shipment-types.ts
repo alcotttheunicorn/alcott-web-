@@ -7,13 +7,13 @@ export interface ShipmentStep {
 
 export type ShipmentSteps = ReadonlyArray<ShipmentStep>
 
-export type ShipmentOptionId = 'regular' | 'cargo' | 'express'
+export type ShipmentOptionId = 'express'
 
 export interface ShipmentOption {
   id: ShipmentOptionId
   label: string
   eta: string
-  price: number
+  price?: number
   rateId?: string
   currency?: string
   type?: string
@@ -37,6 +37,8 @@ export interface ShipmentContact {
   email: string
   city: string
   address: string
+  zipCode: string
+  addressDetails: string
   countryCode: string
 }
 
@@ -50,6 +52,8 @@ export interface ShipmentPackage {
   length: string
   width: string
   height: string
+  declaredValue: string
+  declaredValueCurrency: string
   shippingOption: ShipmentOptionId
   weightUnit: ShipmentWeightUnit
   dimensionUnit: ShipmentDimensionUnit

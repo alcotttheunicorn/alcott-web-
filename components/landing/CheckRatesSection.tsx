@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { CurrencyCode } from '@/components/providers/currency-provider'
 import { convertCurrency, formatCurrency } from '@/lib/currency'
 import type { PricingResult } from '@/lib/api/types'
+import type { ShipmentCategoryOption } from '@/lib/api/shipment-api'
 
 interface FreightSelectOption {
     value: string
@@ -21,16 +22,20 @@ interface FreightSelectOption {
 function FreightSelectField({
     label,
     defaultValue,
+    value,
+    onValueChange,
     options,
 }: {
     label: string
-    defaultValue: string
+    defaultValue?: string
+    value?: string
+    onValueChange?: (value: string) => void
     options: FreightSelectOption[]
 }) {
     return (
         <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
             {label}
-            <Select defaultValue={defaultValue}>
+            <Select defaultValue={defaultValue} value={value} onValueChange={onValueChange}>
                 <SelectTrigger className="h-[50px] w-full rounded-[10px] border-[#CBD0DB] bg-white px-3 text-sm font-normal text-[#14202E] shadow-none outline-none focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20">
                     <SelectValue />
                 </SelectTrigger>
@@ -60,6 +65,9 @@ interface CheckRatesSectionProps {
     onDeliveryChange: (value: string) => void
     weight: string
     onWeightChange: (value: string) => void
+    categories: ShipmentCategoryOption[]
+    category: string
+    onCategoryChange: (value: string) => void
     onCheckRates: (phoneNumber: string, email: string) => void
     isCheckingRates: boolean
     pricingResult: PricingResult | null
@@ -75,6 +83,9 @@ export function CheckRatesSection({
     onDeliveryChange,
     weight,
     onWeightChange,
+    categories,
+    category,
+    onCategoryChange,
     onCheckRates,
     isCheckingRates,
     pricingResult,
@@ -174,6 +185,20 @@ export function CheckRatesSection({
                                         onChange={(e) => onWeightChange(e.target.value)}
                                     />
                                 </label>
+                                <FreightSelectField
+                                    label="Package category"
+                                    value={category || '__no_category__'}
+                                    onValueChange={(value) => onCategoryChange(value === '__no_category__' ? '' : value)}
+                                    options={[
+                                        { value: '__no_category__', label: 'No specific category' },
+                                        ...categories.map(({ value, label, surcharge }) => ({
+                                            value,
+                                            label: surcharge?.cost_per_kg
+                                                ? `${label} (+${formatRate(surcharge.cost_per_kg, 'NGN')}/kg)`
+                                                : label,
+                                        })),
+                                    ]}
+                                />
                             </div>
                             <div className="grid grid-cols-2 gap-3 sm:gap-4">
                                 <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">

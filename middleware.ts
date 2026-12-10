@@ -9,6 +9,8 @@ const publicRoutes = [
   '/register',
   '/forgot-password',
   '/verify-email',
+  '/search',
+  '/shop-and-ship',
   '/(auth)',
 ]
 

@@ -11,6 +11,7 @@ import {
   getShipmentEvents,
   getAdminEvents,
   getAdminRateChecks,
+  getFinanceSummary,
   completeAdminShipment,
   updateAdminShipment,
   cancelAdminShipment,
@@ -24,13 +25,19 @@ import {
   type AdminShipmentEvent,
   type AdminEvent,
   type RateCheck,
+  type FinanceSummary,
 } from '@/lib/api/admin-api'
 import {
   getAdminPolicies,
   createAdminPolicy,
   updateAdminPolicy,
   deleteAdminPolicy,
+  getAdminTermsOfUse,
+  createAdminTermOfUse,
+  updateAdminTermOfUse,
+  deleteAdminTermOfUse,
   type PrivacyPolicy,
+  type PrivacyPolicyPayload,
 } from '@/lib/api/policies-api'
 import type { ShipmentData, PaginatedResponse } from '@/lib/api/types'
 import { queryKeys } from '@/components/providers/query-provider'
@@ -111,6 +118,27 @@ export function useAdminShipments(params?: {
         }
       }
       return merged
+    },
+    enabled: isAuthenticated && hasAdminAccess,
+  })
+}
+
+export function useAdminAllShipments() {
+  const { isAuthenticated, user } = useAuth()
+  const hasAdminAccess = isAdmin(user?.role)
+
+  return useQuery({
+    queryKey: [...queryKeys.admin.shipments, 'all'],
+    queryFn: async () => {
+      const pageSize = 50
+      const first = await getAdminShipments({ page: 1, limit: pageSize })
+      const all = [...extractShipments(first)]
+      const totalPages = first.totalPages ?? 1
+      for (let page = 2; page <= totalPages; page += 1) {
+        const response = await getAdminShipments({ page, limit: pageSize })
+        all.push(...extractShipments(response))
+      }
+      return all
     },
     enabled: isAuthenticated && hasAdminAccess,
   })
@@ -197,11 +225,11 @@ export function useUpdateAdminShipment() {
       ...payload
     }: {
       id: string
-      min_delivery_days?: number
-      max_delivery_days?: number
+      estimated_delivery_date?: string
       payment_method?: string
       payment_status?: string
       price?: number
+      cost?: number
     }) => updateAdminShipment(id, payload),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.shipments })
@@ -276,8 +304,8 @@ export function useAppendShipmentEvent() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, event_id, location }: { id: string; event_id: string; location: string }) =>
-      appendShipmentEvent(id, { event_id, location }),
+    mutationFn: ({ id, event_id, location, timestamp }: { id: string; event_id: string; location: string; timestamp?: string }) =>
+      appendShipmentEvent(id, { event_id, location, ...(timestamp ? { timestamp } : {}) }),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.shipmentEvents(variables.id) })
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.shipmentDetail(variables.id) })
@@ -320,14 +348,25 @@ export function useDeleteAdminEvent() {
   })
 }
 
-export function useAdminPolicies(params?: { page?: number; limit?: number }) {
+export function useAdminPolicies(params?: { page?: number; limit?: number; enabled?: boolean }) {
   const { isAuthenticated, user } = useAuth()
   const hasAdminAccess = isAdmin(user?.role)
 
   return useQuery({
     queryKey: ['admin', 'privacy-policies', params?.page, params?.limit],
     queryFn: () => getAdminPolicies(params),
-    enabled: isAuthenticated && hasAdminAccess,
+    enabled: isAuthenticated && hasAdminAccess && params?.enabled !== false,
+  })
+}
+
+export function useAdminTermsOfUse(params?: { page?: number; limit?: number; enabled?: boolean }) {
+  const { isAuthenticated, user } = useAuth()
+  const hasAdminAccess = isAdmin(user?.role)
+
+  return useQuery({
+    queryKey: ['admin', 'terms-of-use', params?.page, params?.limit],
+    queryFn: () => getAdminTermsOfUse(params),
+    enabled: isAuthenticated && hasAdminAccess && params?.enabled !== false,
   })
 }
 
@@ -366,9 +405,50 @@ export function useDeleteAdminPolicy() {
   })
 }
 
+export function useCreateAdminTermOfUse() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: PrivacyPolicyPayload) => createAdminTermOfUse(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'terms-of-use'] }),
+  })
+}
+
+export function useUpdateAdminTermOfUse() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, ...payload }: { id: string } & Partial<PrivacyPolicyPayload>) =>
+      updateAdminTermOfUse(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'terms-of-use'] }),
+  })
+}
+
+export function useDeleteAdminTermOfUse() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => deleteAdminTermOfUse(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'terms-of-use'] }),
+  })
+}
+
 export function displayAdminName(user: AdminUser) {
   const name = [user.first_name, user.last_name].filter(Boolean).join(' ')
   return name || user.email
 }
 
-export type { AdminShipmentEvent, AdminEvent, RateCheck, PrivacyPolicy }
+// Authoritative revenue/cost/profit totals for the admin monitor. Called with
+// no dates for an all-time window.
+export function useFinanceSummary(params?: { start_date?: string; end_date?: string }) {
+  const { isAuthenticated, user } = useAuth()
+  const hasAdminAccess = isAdmin(user?.role)
+
+  return useQuery({
+    queryKey: queryKeys.admin.financeSummary,
+    queryFn: () => getFinanceSummary(params).then((res) => res.data),
+    enabled: isAuthenticated && hasAdminAccess,
+  })
+}
+
+export type { AdminShipmentEvent, AdminEvent, RateCheck, PrivacyPolicy, FinanceSummary }

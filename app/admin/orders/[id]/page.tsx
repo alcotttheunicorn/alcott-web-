@@ -13,6 +13,7 @@ import { EventLogCard } from '@/components/admin/EventLogCard'
 import { FinanceCard } from '@/components/admin/FinanceCard'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { OrderDetailSkeleton } from '@/components/shared/skeletons'
+import { LocationAutocompleteInput } from '@/components/ui/location-autocomplete-input'
 import {
   useAdminShipment,
   useAdminShipmentEvents,
@@ -75,6 +76,7 @@ export default function OrderDetailsPage() {
   const [showEventForm, setShowEventForm] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState('')
   const [location, setLocation] = useState('')
+  const [eventTimestamp, setEventTimestamp] = useState('')
 
   const busy =
     startProcessing.isPending ||
@@ -109,8 +111,12 @@ export default function OrderDetailsPage() {
 
   const handleCancel = async () => {
     try {
-      await cancelOrder.mutateAsync(orderId)
-      toast({ title: 'Order updated', description: 'Shipment cancelled.' })
+      const res = await cancelOrder.mutateAsync(orderId)
+      const refund = res?.refund
+      const description = refund
+        ? `NGN ${Number(refund.amount).toLocaleString()} refunded to the customer's wallet (${refund.payment_method}).`
+        : 'Order cancelled. No payment had been taken, so there was nothing to refund.'
+      toast({ title: 'Order cancelled', description })
     } catch (err) {
       handleError(err)
     }
@@ -135,37 +141,48 @@ export default function OrderDetailsPage() {
       toast({ title: 'Missing details', description: 'Pick an event and enter a location.' })
       return
     }
+    // Timestamp is optional; when left blank the backend stamps the event "now".
+    let timestamp: string | undefined
+    if (eventTimestamp) {
+      const parsed = new Date(eventTimestamp)
+      if (Number.isNaN(parsed.getTime())) {
+        toast({ title: 'Invalid time', description: 'Enter a valid date and time, or leave it blank.' })
+        return
+      }
+      timestamp = parsed.toISOString()
+    }
     try {
-      await appendEvent.mutateAsync({ id: orderId, event_id: selectedEventId, location: location.trim() })
+      await appendEvent.mutateAsync({ id: orderId, event_id: selectedEventId, location: location.trim(), timestamp })
       toast({ title: 'Event added', description: 'Event appended to the timeline.' })
       setShowEventForm(false)
       setSelectedEventId('')
       setLocation('')
+      setEventTimestamp('')
     } catch (err) {
       handleError(err)
     }
   }
 
-  const handleSaveDelivery = async (values: { minDays: number; maxDays: number }) => {
+  const handleSaveDelivery = async (values: { estimatedDate: string }) => {
     try {
       await updateShipment.mutateAsync({
         id: orderId,
-        min_delivery_days: values.minDays,
-        max_delivery_days: values.maxDays,
+        estimated_delivery_date: values.estimatedDate,
       })
-      toast({ title: 'Delivery updated', description: 'Estimated delivery window saved.' })
+      toast({ title: 'Delivery date updated', description: 'Estimated delivery date saved.' })
     } catch (err) {
       handleError(err)
     }
   }
 
-  const handleSaveFinance = async (values: { amountPaid: number; paymentMethod: string; paymentStatus: string }) => {
+  const handleSaveFinance = async (values: { amountPaid: number; paymentMethod: string; paymentStatus: string; cost: number }) => {
     try {
       await updateShipment.mutateAsync({
         id: orderId,
         price: values.amountPaid,
         payment_method: values.paymentMethod,
         payment_status: values.paymentStatus,
+        cost: values.cost,
       })
       toast({ title: 'Finance updated', description: 'Payment details saved.' })
     } catch (err) {
@@ -194,8 +211,7 @@ export default function OrderDetailsPage() {
   const paid = ['SUBMITTED', 'ON_PROCESS', 'DELIVERED'].includes(shipment.status ?? '')
   const paymentStatus = str(getField(shipment, 'payment_status'), paid ? 'PAID' : 'UNPAID')
 
-  const minDays = typeof shipment.min_delivery_days === 'number' ? shipment.min_delivery_days : undefined
-  const maxDays = typeof shipment.max_delivery_days === 'number' ? shipment.max_delivery_days : undefined
+  const estimatedDeliveryDate = shipment.estimated_delivery_date ?? ''
 
   const senderCity = str(shipment.sender_city, '').trim()
   const senderAddress = senderCity && !(shipment.sender_address?.includes(senderCity))
@@ -214,6 +230,8 @@ export default function OrderDetailsPage() {
   ].filter(Boolean).join(' × ')
 
   const paymentMethod = str(shipment.payment_method, '')
+  const cost = typeof shipment.cost === 'number' ? shipment.cost : Number(shipment.cost) || 0
+  const profit = (paid ? shipment.price ?? 0 : 0) - Math.abs(cost)
 
   const eventLog = events.map((e) => ({
     event: str(e.event_name, str(e.event_id)),
@@ -249,8 +267,10 @@ export default function OrderDetailsPage() {
           ]} />
           <DetailInfoCard title="Package" fields={[
             { label: 'Package category', value: str(shipment.package_category) },
+            { label: 'Package description', value: str(shipment.package_description) },
             { label: 'Package weight', value: typeof shipment.package_weight === 'number' ? `${shipment.package_weight} kg` : '—' },
             { label: 'Package dimensions', value: dims || '—' },
+            { label: 'Declared value', value: typeof shipment.shipment_value === 'number' ? `${shipment.shipment_value.toLocaleString()} ${shipment.shipment_value_currency ?? 'NGN'}` : '—' },
             { label: 'Price', value: typeof shipment.price === 'number' ? `NGN ${shipment.price.toLocaleString()}` : '—' },
           ]} />
         </div>
@@ -265,8 +285,7 @@ export default function OrderDetailsPage() {
             onComplete={handleComplete}
           />
           <DeliveryInfoCard
-            estDays={maxDays || minDays || 0}
-            estDate="—"
+            estimatedDate={estimatedDeliveryDate}
             editable
             disabled={busy}
             onSave={handleSaveDelivery}
@@ -288,12 +307,23 @@ export default function OrderDetailsPage() {
                   </option>
                 ))}
               </select>
-              <input
+              <LocationAutocompleteInput
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                onChange={setLocation}
                 placeholder="Location"
                 className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
               />
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">
+                  Timestamp <span className="text-gray-400 font-normal">(optional — defaults to now)</span>
+                </label>
+                <input
+                  type="datetime-local"
+                  value={eventTimestamp}
+                  onChange={(e) => setEventTimestamp(e.target.value)}
+                  className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
+                />
+              </div>
               <button
                 onClick={handleAppendEvent}
                 disabled={busy}
@@ -308,8 +338,8 @@ export default function OrderDetailsPage() {
             amountPaid={paid && typeof shipment.price === 'number' ? shipment.price : 0}
             paymentMethod={paymentMethod}
             paymentStatus={paymentStatus.toUpperCase()}
-            expenses={0}
-            profit={0}
+            cost={cost}
+            profit={profit}
             currency="NGN"
             editable
             disabled={busy}

@@ -80,18 +80,30 @@ export interface ShipmentData {
   sender_email?: string
   sender_city?: string
   sender_address?: string
+  sender_zip_code?: string | null
+  sender_address_details?: string | null
   receiver_name?: string
   receiver_phone_number?: string
   receiver_email?: string
   receiver_city?: string
   receiver_address?: string
+  receiver_zip_code?: string | null
+  receiver_address_details?: string | null
   package_category?: string
+  package_description?: string | null
   package_weight?: number
   package_length?: number
   package_width?: number
   package_height?: number
+  shipment_value?: number | null
+  shipment_value_currency?: string | null
   payment_method?: string
+  payment_status?: string
   price?: number
+  cost?: number | null
+  profit?: number | null
+  currency?: string
+  estimated_delivery_date?: string | null
   created_at?: string
   [key: string]: unknown
 }
@@ -114,6 +126,21 @@ export interface PricingSlabPrice extends PricingMoney {
   max_weight: number
 }
 
+export interface PricingSurcharge {
+  category?: string | null
+  cost_per_kg?: number
+  amount?: number
+}
+
+// Directional per-kg surcharge applied when origin and destination zones
+// differ (ZoneSurcharge). Itemised under `zone_surcharge` in pricing checks.
+export interface PricingZoneSurcharge {
+  from_zone?: number
+  to_zone?: number
+  cost_per_kg?: number
+  amount?: number
+}
+
 export interface PricingResult {
   pricing_type: string
   weight: number
@@ -126,6 +153,15 @@ export interface PricingResult {
   export_price?: PricingSlabPrice
   import_price?: PricingSlabPrice
   zone_code?: number
+  // Category surcharge (present when a surcharged category is quoted):
+  category?: string | null
+  base_price?: number
+  surcharge?: PricingSurcharge | null
+  // Zone surcharge (present when origin/destination are in different zones
+  // and a ZoneSurcharge is configured for that direction):
+  from_zone?: number
+  to_zone?: number
+  zone_surcharge?: PricingZoneSurcharge | null
   [key: string]: unknown
 }
 
@@ -179,6 +215,27 @@ export interface PremisePricing {
   cost_per_km: number
   cost_per_minute: number
   cost_per_kg: number
+  [key: string]: unknown
+}
+
+export interface CategorySurchargeRow {
+  id: string
+  category: string
+  cost_per_kg: number
+  created_at?: string
+  updated_at?: string
+  [key: string]: unknown
+}
+
+// Admin-managed directional zone surcharge (/api/admin/zone-surcharges).
+// from_zone !== to_zone is enforced server-side (same zone returns 400).
+export interface ZoneSurchargeRow {
+  id: string
+  from_zone: number
+  to_zone: number
+  cost_per_kg: number
+  created_at?: string
+  updated_at?: string
   [key: string]: unknown
 }
 

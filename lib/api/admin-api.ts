@@ -90,7 +90,7 @@ export async function getAdminShipment(id: string): Promise<ApiResponse<AdminShi
 
 export async function updateAdminShipment(
   id: string,
-  payload: Partial<ShipmentData> & { min_delivery_days?: number; max_delivery_days?: number; payment_status?: string },
+  payload: Partial<ShipmentData> & { min_delivery_days?: number; max_delivery_days?: number },
 ): Promise<ApiResponse<AdminShipmentDetail>> {
   const { data } = await apiClient.patch(`/admin/shipments/${id}`, payload)
   return data
@@ -104,9 +104,25 @@ export async function completeAdminShipment(
   return data
 }
 
-export async function cancelAdminShipment(id: string): Promise<ApiResponse<unknown>> {
+// Cancelling a paid order now auto-refunds to the customer's wallet. The
+// cancel response keeps `data` (the cancelled shipment) and adds a top-level
+// `refund` — null when the order was never settled.
+export interface CancelRefund {
+  amount: number
+  currency: string
+  payment_method: string
+  transaction_id: string
+}
+
+export interface CancelShipmentResult {
+  status: string
+  data: ShipmentData
+  refund: CancelRefund | null
+}
+
+export async function cancelAdminShipment(id: string): Promise<CancelShipmentResult> {
   const { data } = await apiClient.post(`/admin/shipments/${id}/cancel`)
-  return data
+  return data as CancelShipmentResult
 }
 
 export async function startProcessingShipment(id: string): Promise<ApiResponse<unknown>> {
@@ -126,7 +142,9 @@ export async function getShipmentEvents(id: string): Promise<ApiResponse<AdminSh
 
 export async function appendShipmentEvent(
   id: string,
-  payload: { event_id: string; location: string },
+  // timestamp is optional; when omitted the backend stamps the event "now".
+  // When present it must be an ISO 8601 date string.
+  payload: { event_id: string; location: string; timestamp?: string },
 ): Promise<ApiResponse<AdminShipmentEvent>> {
   const { data } = await apiClient.post(`/admin/shipments/${id}/events`, payload)
   return data
@@ -169,5 +187,25 @@ export async function getAdminRateChecks(
   params?: { email?: string; phone_number?: string; page?: number; limit?: number },
 ): Promise<PaginatedResponse<{ rateChecks: RateCheck[] }>> {
   const { data } = await apiClient.get('/admin/rate-checks', { params })
+  return data
+}
+
+
+export interface FinanceSummary {
+  currency: string
+  period: { start_date: string | null; end_date: string | null }
+  shipments: { total: number; paid: number; unpaid: number; cancelled: number }
+  revenue: number
+  cost: number
+  profit: number | null
+  uncosted: { shipments: number; revenue: number }
+  cancelled_after_payment: { shipments: number; amount: number }
+}
+
+export async function getFinanceSummary(params?: {
+  start_date?: string
+  end_date?: string
+}): Promise<ApiResponse<FinanceSummary>> {
+  const { data } = await apiClient.get('/admin/finance/summary', { params })
   return data
 }
