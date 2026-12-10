@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button'
 import type { CreateShipmentRequest } from '@/lib/api/shipment-api'
 import { useShipmentCategories, useCreateShipment } from '@/hooks/use-shipments'
 import { useWalletBalance } from '@/hooks/use-wallet'
+import { useExchangeRate } from '@/hooks/use-pricing'
 import { useAuth } from '@/hooks/use-auth'
+import { useCurrency, type CurrencyCode } from '@/components/providers/currency-provider'
+import { convertCurrency, formatCurrency } from '@/lib/currency'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { toast } from '@/components/ui/use-toast'
 import { Stepper } from '@/components/shipment/Stepper'
@@ -75,9 +78,16 @@ const initialPayment: ShipmentPaymentSelection = {
   method: 'wallet',
 }
 
+function formatShippingPrice(amount: number, currency: CurrencyCode, ngnPerUsd?: number) {
+  const converted = convertCurrency(amount, 'NGN', currency, ngnPerUsd)
+  return formatCurrency(converted ?? amount, converted === null ? 'NGN' : currency)
+}
+
 export default function NewShipmentPage() {
   const router = useRouter()
   const { token } = useAuth()
+  const { currency } = useCurrency()
+  const { data: exchangeRate } = useExchangeRate()
   const { data: categories = [] } = useShipmentCategories()
   const { data: balance } = useWalletBalance()
   const walletBalance = balance ?? null
@@ -261,6 +271,8 @@ export default function NewShipmentPage() {
                 data={pkg}
                 onChange={setPkg}
                 shippingSelection={shippingSelection}
+                displayCurrency={currency}
+                ngnPerUsd={exchangeRate?.ngn_per_usd}
                 onContinue={moveToNext}
                 canContinue={canMoveForward}
                 weightUnits={weightUnitOptions}
@@ -278,6 +290,8 @@ export default function NewShipmentPage() {
                 receiver={receiver}
                 pkg={pkg}
                 shippingSelection={shippingSelection}
+                displayCurrency={currency}
+                ngnPerUsd={exchangeRate?.ngn_per_usd}
                 payment={payment}
                 onConfirm={handleConfirmShipment}
                 isSubmitting={isSubmitting}
@@ -436,6 +450,8 @@ function PackageForm({
   data,
   onChange,
   shippingSelection,
+  displayCurrency,
+  ngnPerUsd,
   onContinue,
   canContinue,
   weightUnits,
@@ -446,6 +462,8 @@ function PackageForm({
   data: ShipmentPackage
   onChange: (value: ShipmentPackage) => void
   shippingSelection: ShipmentOption
+  displayCurrency: CurrencyCode
+  ngnPerUsd?: number
   onContinue: () => void
   canContinue: boolean
   weightUnits: ShipmentWeightUnit[]
@@ -560,7 +578,7 @@ function PackageForm({
         >
           <span className="flex items-center gap-1.5 whitespace-normal wrap-break-word text-left">
             <MenuIcon className="w-4 h-4" />
-            {shippingSelection ? `${shippingSelection.label} – ₦${shippingSelection.price.toLocaleString()}` : 'Shipping'}
+            {shippingSelection ? `${shippingSelection.label} – ${formatShippingPrice(shippingSelection.price, displayCurrency, ngnPerUsd)}` : 'Shipping'}
           </span>
           <CaretDownIcon className="w-4 h-4" />
         </button>
@@ -581,7 +599,7 @@ function PackageForm({
                   <p className="text-sm font-semibold text-gray-900">{option.label}</p>
                   <p className="text-xs text-gray-500">{option.eta}</p>
                 </div>
-                <span className="text-sm font-bold text-[#4043FF]">₦{option.price.toLocaleString()}</span>
+                <span className="text-sm font-bold text-[#4043FF]">{formatShippingPrice(option.price, displayCurrency, ngnPerUsd)}</span>
               </button>
             ))}
           </div>
@@ -657,6 +675,8 @@ function ReviewSummary({
   receiver,
   pkg,
   shippingSelection,
+  displayCurrency,
+  ngnPerUsd,
   payment,
   onConfirm,
   isSubmitting,
@@ -665,6 +685,8 @@ function ReviewSummary({
   receiver: ShipmentContact
   pkg: ShipmentPackage
   shippingSelection: ShipmentOption
+  displayCurrency: CurrencyCode
+  ngnPerUsd?: number
   payment: ShipmentPaymentSelection
   onConfirm: () => void
   isSubmitting: boolean
@@ -688,7 +710,7 @@ function ReviewSummary({
           ['Category', pkg.category],
           ['Weight', pkg.weight ? `${pkg.weight} ${pkg.weightUnit.toUpperCase()}` : ''],
           ['Dimensions', `${pkg.length || 0} × ${pkg.width || 0} × ${pkg.height || 0} ${pkg.dimensionUnit.toUpperCase()}`],
-          ['Shipping', `${shippingSelection.label} – ₦${shippingSelection.price.toLocaleString()}`],
+          ['Shipping', `${shippingSelection.label} – ${formatShippingPrice(shippingSelection.price, displayCurrency, ngnPerUsd)}`],
         ]} />
         <SummaryCard title="Payment" items={[[
           'Method', payment.method === 'wallet' ? 'My Wallet' : 'Pay with Card'
