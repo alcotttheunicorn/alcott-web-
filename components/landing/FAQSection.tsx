@@ -6,63 +6,77 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from '@/components/ui/accordion'
+import Image from 'next/image'
 
 const FAQ_ITEMS = [
     {
         question: 'How do I get a quote for shipping?',
-        answer: 'You can get a shipping quote by using our "Check Rates" form on the homepage. Simply enter your pickup and delivery addresses, package weight, and we\'ll provide you with an instant quote. You can also contact our customer service team for personalized quotes.',
+        answer: 'Use the rate calculator at the top of this page for parcels. For larger cargo, send us the origin, destination, weight, dimensions and what is inside, and we will quote you.',
     },
     {
-        question: 'How long does the shipping take?',
-        answer: 'Shipping times vary depending on the destination and service type. Local deliveries within Lagos typically take 1-2 days, interstate deliveries take 2-5 days, and international shipments can take 5-14 days. You\'ll receive an estimated delivery time when you book your shipment.',
+        question: 'How long does shipping take?',
+        answer: 'It depends on the origin and whether it goes by air or sea. We give you an estimated time with every quote.',
     },
     {
-        question: 'Where can i ship foodstuff to?',
-        answer: 'We ship foodstuff to most locations within Nigeria and select international destinations. However, some countries have restrictions on certain food items. Please check our food shipping guidelines or contact our team to confirm if your specific food items can be shipped to your desired destination.',
+        question: 'Where can I ship foodstuff to?',
+        answer: 'Tell us the destination country and the items. Rules differ by country, and we will confirm what can go before you ship.',
     },
     {
-        question: 'What food stuff can I not ship?',
-        answer: 'We cannot ship perishable items that require refrigeration, liquids in glass containers, alcohol, tobacco products, or any items that violate international shipping regulations. For a complete list of restricted items, please refer to our shipping guidelines or contact our customer service team.',
+        question: 'What food items can I not ship?',
+        answer: 'Each destination has its own restricted list. Send us the list of items and we will check it for you.',
     },
     {
-        question: 'What is the price of cargo shipping?',
-        answer: 'Cargo shipping prices are calculated based on weight, dimensions, destination, and service type. Our pricing is competitive and transparent. Use our online quote calculator for instant pricing, or contact our sales team for bulk shipping rates and custom solutions.',
+        question: 'What does cargo shipping cost?',
+        answer: 'Cost depends on weight, size, route and mode. Get an instant rate for parcels above, or request a quote for larger cargo.',
     },
     {
-        question: 'How much is the custom duties charge?',
-        answer: 'Custom duties are determined by the destination country\'s customs regulations and are not included in our shipping fees. Duties are typically calculated as a percentage of the declared value of your package. We can provide estimates, but final duty charges are determined by customs authorities at the destination.',
+        question: 'How much is customs duty?',
+        answer: 'Duty depends on the item\'s HS code and value. We estimate duty and charges before you ship, so there are no surprises.',
     },
     {
-        question: 'How can I use the web app?',
-        answer: 'Our web app is easy to use! Simply create an account, log in, and you can book shipments, track packages, manage your profile, and access all our services. The interface is intuitive and mobile-friendly, so you can manage your shipments from anywhere, anytime.',
+        question: 'How do I use the web app?',
+        answer: 'Register with your email or phone number, then book, pay and track shipments from your dashboard.',
     },
 ]
 
 export function FAQSection() {
     return (
-        <section className="bg-white py-20">
-            <div className="max-w-8xl mx-auto px-4 lg:px-12">
-                <div className="text-center mb-16">
-                    <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-                        Got questions? We have answers for you
+        <section className="bg-white py-16 sm:py-24">
+            <div className="mx-auto grid max-w-[1200px] items-start gap-10 px-5 sm:px-8 lg:grid-cols-[420px_1fr] lg:gap-16 lg:px-10">
+                <div className="relative mx-auto flex min-h-[420px] w-full max-w-sm items-center justify-center">
+                    <div className="absolute h-72 w-72 rounded-full bg-[#E5332A]" aria-hidden="true" />
+                    <div className="relative w-[min(70%,270px)] rotate-[14deg] overflow-hidden rounded-[2.4rem] border-[10px] border-[#14202E] bg-white shadow-2xl">
+                        <Image
+                            src="/landing-app-tracking.png"
+                            alt="Shipment progress displayed in the Alcott app"
+                            width={428}
+                            height={926}
+                            className="h-auto w-full"
+                        />
+                    </div>
+                </div>
+                <div>
+                    <span className="text-sm font-bold tracking-[0.18em] text-[#E5332A]">FAQ</span>
+                    <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#14202E] sm:text-4xl">
+                        Got questions? We have answers.
                     </h2>
-                    <p className="text-lg text-gray-600">
+                    <p className="mb-5 mt-3 text-base text-[#5B6675]">
                         Everything you need to know about our shipping, pricing and platform.
                     </p>
-                </div>
 
-                <Accordion type="single" collapsible className="w-full">
-                    {FAQ_ITEMS.map((item, index) => (
-                        <AccordionItem key={index} value={`item-${index + 1}`} className="border-b border-gray-200">
-                            <AccordionTrigger className="text-left text-gray-700 hover:text-[#4043FF] transition-colors">
-                                {item.question}
-                            </AccordionTrigger>
-                            <AccordionContent className="text-gray-600 pt-4">
-                                {item.answer}
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
+                    <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
+                        {FAQ_ITEMS.map((item, index) => (
+                            <AccordionItem key={index} value={`item-${index + 1}`} className="border-b border-[#E6E8EE]">
+                                <AccordionTrigger className="gap-4 py-5 text-left text-base font-semibold text-[#14202E] hover:text-[#4043FF] hover:no-underline sm:text-lg">
+                                    {item.question}
+                                </AccordionTrigger>
+                                <AccordionContent className="max-w-2xl pb-5 text-sm leading-relaxed text-[#3A4654] sm:text-base">
+                                    {item.answer}
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                </div>
             </div>
         </section>
     )

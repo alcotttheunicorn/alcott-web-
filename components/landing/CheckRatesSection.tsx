@@ -2,11 +2,56 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Package, Plane, Ship } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LocationAutocompleteInput } from '@/components/ui/location-autocomplete-input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { PickupMarkerIcon, DeliveryPinIcon, TargetIcon, WeightBoxIcon } from '@/components/shared/location-icons'
+import { PickupMarkerIcon, DeliveryPinIcon } from '@/components/shared/location-icons'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { CurrencyCode } from '@/components/providers/currency-provider'
+import { convertCurrency, formatCurrency } from '@/lib/currency'
 import type { PricingResult } from '@/lib/api/types'
+
+interface FreightSelectOption {
+    value: string
+    label: string
+}
+
+function FreightSelectField({
+    label,
+    defaultValue,
+    options,
+}: {
+    label: string
+    defaultValue: string
+    options: FreightSelectOption[]
+}) {
+    return (
+        <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+            {label}
+            <Select defaultValue={defaultValue}>
+                <SelectTrigger className="h-[50px] w-full rounded-[10px] border-[#CBD0DB] bg-white px-3 text-sm font-normal text-[#14202E] shadow-none outline-none focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent
+                    className="rounded-xl border-[#E6E8EE] bg-white p-1.5 shadow-xl"
+                    style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}
+                >
+                    {options.map((option) => (
+                        <SelectItem
+                            key={option.value}
+                            value={option.value}
+                            className="cursor-pointer rounded-lg py-2.5 text-sm text-[#14202E] focus:bg-[#F0F0FF] focus:text-[#4043FF] data-[highlighted]:bg-[#F0F0FF] data-[highlighted]:text-[#4043FF]"
+                        >
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </label>
+    )
+}
 
 interface CheckRatesSectionProps {
     pickupAddress: string
@@ -19,6 +64,8 @@ interface CheckRatesSectionProps {
     isCheckingRates: boolean
     pricingResult: PricingResult | null
     onClearResult?: () => void
+    displayCurrency: CurrencyCode
+    ngnPerUsd?: number
 }
 
 export function CheckRatesSection({
@@ -32,132 +79,136 @@ export function CheckRatesSection({
     isCheckingRates,
     pricingResult,
     onClearResult,
+    displayCurrency,
+    ngnPerUsd,
 }: CheckRatesSectionProps) {
     const [phoneNumber, setPhoneNumber] = useState('')
     const [email, setEmail] = useState('')
+    const [seaLoadType, setSeaLoadType] = useState('LCL')
+    const [includeCustomsDelivery, setIncludeCustomsDelivery] = useState(true)
+    const [airQuoteClicked, setAirQuoteClicked] = useState(false)
+    const [seaQuoteClicked, setSeaQuoteClicked] = useState(false)
     const router = useRouter()
+    const formatRate = (amount: number, sourceCurrency?: string) => {
+        const source: CurrencyCode = sourceCurrency === 'USD' ? 'USD' : 'NGN'
+        const converted = convertCurrency(amount, source, displayCurrency, ngnPerUsd)
+        return formatCurrency(converted ?? amount, converted === null ? source : displayCurrency)
+    }
 
     return (
-        <section className="bg-white py-12 lg:py-16">
-            <div className="max-w-8xl mx-auto px-4 lg:px-12">
-                <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8 lg:gap-12">
-                    <div className="flex-1 flex flex-col items-start">
-                        <div className="relative mb-6 lg:mb-8">
-                            <img src="/check-rates.png" alt="Product packaging" className="w-full max-w-sm lg:max-w-lg rounded-2xl mx-auto" />
-                        </div>
-                    </div>
+        <section id="quote" className="w-full overflow-hidden rounded-3xl border border-[#E6E8EE] bg-white shadow-[0_30px_70px_rgba(30,40,140,.16)]">
+            <div className="flex items-center gap-4 bg-[#4043FF] px-5 py-5 text-white sm:px-6">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2" />
+                        <path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8" />
+                    </svg>
+                </span>
+                <div>
+                    <h2 className="text-xl font-bold sm:text-2xl">Rate calculator</h2>
+                    <p className="text-sm text-[#DDE0FF]">Parcels, air cargo and sea freight into Nigeria.</p>
+                </div>
+            </div>
+            <div className="p-5 sm:p-6">
+                <Tabs defaultValue="parcel">
+                    <TabsList aria-label="Shipping mode" className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-[#F3F5FF] p-1">
+                        <TabsTrigger
+                            value="parcel"
+                            className="h-11 rounded-lg px-2 text-sm text-[#5B6675] data-[state=active]:bg-[#4043FF] data-[state=active]:text-white data-[state=active]:shadow-md"
+                        >
+                            <Package size={18} aria-hidden="true" />
+                            Parcel
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="air"
+                            className="h-11 rounded-lg px-2 text-sm text-[#5B6675] data-[state=active]:bg-[#4043FF] data-[state=active]:text-white data-[state=active]:shadow-md"
+                        >
+                            <Plane size={18} aria-hidden="true" />
+                            Air freight
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="sea"
+                            className="h-11 rounded-lg px-2 text-sm text-[#5B6675] data-[state=active]:bg-[#4043FF] data-[state=active]:text-white data-[state=active]:shadow-md"
+                        >
+                            <Ship size={18} aria-hidden="true" />
+                            Sea freight
+                        </TabsTrigger>
+                    </TabsList>
 
-                    <div className="flex-1 w-full max-w-md mx-auto lg:mx-0">
-                        <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center lg:text-left" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>Check Rates</h2>
-
+                    <TabsContent value="parcel" className="mt-5">
                         <div className="space-y-4">
-                            <div className="flex items-center gap-3">
-                                <div className="shrink-0">
-                                    <PickupMarkerIcon />
-                                </div>
-                                <div className="flex-1 flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                                <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                    From
                                     <LocationAutocompleteInput
                                         value={pickupAddress}
                                         onChange={onPickupChange}
-                                        placeholder="Pick up address"
-                                        containerClassName="flex-1"
-                                        className="w-full bg-transparent text-gray-900 placeholder:text-gray-500 outline-none font-medium"
+                                        placeholder="Pick-up address"
+                                        containerClassName="w-full"
+                                        className="h-[50px] w-full min-w-0 rounded-[10px] border border-[#CBD0DB] bg-white px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
                                         style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}
                                     />
-                                    <div className="shrink-0">
-                                        <TargetIcon />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center pl-3">
-                                <div className="w-0.5 h-6 border-l-2 border-dashed border-gray-300" />
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                                <div className="shrink-0">
-                                    <DeliveryPinIcon />
-                                </div>
-                                <div className="flex-1 flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                </label>
+                                <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                    To
                                     <LocationAutocompleteInput
                                         value={deliveryAddress}
                                         onChange={onDeliveryChange}
-                                        placeholder="Delivery address"
-                                        containerClassName="flex-1"
-                                        className="w-full bg-transparent text-gray-900 placeholder:text-gray-500 outline-none font-medium"
+                                        placeholder="Destination address"
+                                        containerClassName="w-full"
+                                        className="h-[50px] w-full min-w-0 rounded-[10px] border border-[#CBD0DB] bg-white px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
                                         style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}
                                     />
-                                    <div className="shrink-0">
-                                        <TargetIcon />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>Weight</h3>
-                                <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                    <div className="w-6 h-6 rounded flex items-center justify-center shrink-0">
-                                        <WeightBoxIcon />
-                                    </div>
+                                </label>
+                                <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                    Weight (kg)
                                     <input
-                                        type="text"
-                                        placeholder="2.2"
-                                        className="flex-1 bg-transparent text-gray-900 placeholder:text-gray-500 outline-none font-medium"
+                                        type="number"
+                                        min="0"
+                                        step="any"
+                                        inputMode="decimal"
+                                        placeholder="e.g. 5"
+                                        className="h-[50px] w-full min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
                                         style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}
                                         value={weight}
                                         onChange={(e) => onWeightChange(e.target.value)}
                                     />
-                                    <span className="text-gray-500 font-medium" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>kg</span>
-                                </div>
+                                </label>
                             </div>
-
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>Phone number</h3>
-                                <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                    <div className="w-6 h-6 rounded flex items-center justify-center shrink-0">
-                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M11.5241 13.8065C11.6962 13.8855 11.8901 13.9036 12.0738 13.8577C12.2575 13.8118 12.4202 13.7047 12.5349 13.554L12.8307 13.1665C12.986 12.9595 13.1873 12.7915 13.4187 12.6758C13.6501 12.5601 13.9053 12.4998 14.1641 12.4998H16.6641C17.1061 12.4998 17.53 12.6754 17.8426 12.988C18.1551 13.3006 18.3307 13.7245 18.3307 14.1665V16.6665C18.3307 17.1085 18.1551 17.5325 17.8426 17.845C17.53 18.1576 17.1061 18.3332 16.6641 18.3332C12.6858 18.3332 8.87051 16.7528 6.05746 13.9398C3.24442 11.1267 1.66406 7.31142 1.66406 3.33317C1.66406 2.89114 1.83966 2.46722 2.15222 2.15466C2.46478 1.8421 2.8887 1.6665 3.33073 1.6665H5.83073C6.27276 1.6665 6.69668 1.8421 7.00924 2.15466C7.3218 2.46722 7.4974 2.89114 7.4974 3.33317V5.83317C7.4974 6.09191 7.43715 6.3471 7.32144 6.57853C7.20573 6.80995 7.03772 7.01126 6.83073 7.1665L6.44073 7.459C6.28774 7.57582 6.17991 7.74199 6.13555 7.9293C6.0912 8.1166 6.11305 8.31348 6.1974 8.4865C7.3363 10.7997 9.20942 12.6705 11.5241 13.8065Z" fill="#212121" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-                                        </svg>
-
-                                    </div>
+                            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                                <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                    Phone number
                                     <input
                                         type="tel"
+                                        autoComplete="tel"
                                         placeholder="+234 906 000 7571"
-                                        className="flex-1 bg-transparent text-gray-900 placeholder:text-gray-500 outline-none font-medium"
+                                        className="h-[50px] w-full min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
                                         style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}
                                         value={phoneNumber}
                                         onChange={(event) => setPhoneNumber(event.target.value)}
                                     />
-                                </div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>Email</h3>
-                                <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                    <div className="w-6 h-6 rounded flex items-center justify-center shrink-0">
-                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M18.3307 5.8335L10.8382 10.606C10.584 10.7537 10.2952 10.8315 10.0011 10.8315C9.70712 10.8315 9.41832 10.7537 9.16406 10.606L1.66406 5.8335" fill="#212121"/>
-                                            <path d="M16.6641 3.3335H3.33073C2.41025 3.3335 1.66406 4.07969 1.66406 5.00016V15.0002C1.66406 15.9206 2.41025 16.6668 3.33073 16.6668H16.6641C17.5845 16.6668 18.3307 15.9206 18.3307 15.0002V5.00016C18.3307 4.07969 17.5845 3.3335 16.6641 3.3335Z" fill="#212121"/>
-                                            <path d="M18.3307 5.8335L10.8382 10.606C10.584 10.7537 10.2952 10.8315 10.0011 10.8315C9.70712 10.8315 9.41832 10.7537 9.16406 10.606L1.66406 5.8335M3.33073 3.3335H16.6641C17.5845 3.3335 18.3307 4.07969 18.3307 5.00016V15.0002C18.3307 15.9206 17.5845 16.6668 16.6641 16.6668H3.33073C2.41025 16.6668 1.66406 15.9206 1.66406 15.0002V5.00016C1.66406 4.07969 2.41025 3.3335 3.33073 3.3335Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-                                        </svg>
-                                    </div>
+                                </label>
+                                <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                    Email
                                     <input
                                         type="email"
-                                        placeholder="info@alcott.com.ng"
-                                        className="flex-1 bg-transparent text-gray-900 placeholder:text-gray-500 outline-none font-medium"
+                                        autoComplete="email"
+                                        placeholder="you@example.com"
+                                        className="h-[50px] w-full min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
                                         style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}
                                         value={email}
                                         onChange={(event) => setEmail(event.target.value)}
                                     />
-                                </div>
+                                </label>
                             </div>
 
                             <Button
-                                className="bg-[#4043FF] hover:bg-[#3333CC] text-white px-8 py-3 text-base font-semibold rounded-full w-full h-12 mt-6"
+                                type="button"
+                                className="h-12 w-full rounded-full bg-[#4043FF] px-8 text-base font-semibold text-white hover:bg-[#3333CC]"
                                 onClick={() => onCheckRates(phoneNumber, email)}
                                 disabled={isCheckingRates}
                             >
-                                {isCheckingRates ? 'Checking...' : 'Check'}
+                                {isCheckingRates ? 'Checking...' : 'Calculate rate'}
                             </Button>
 
                             {pricingResult && (
@@ -210,8 +261,7 @@ export function CheckRatesSection({
                                                     <div>
                                                         {/* <p className="text-xs font-semibold text-[#4043FF] mb-1" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>{pricingResult.pricing_type}</p> */}
                                                         <p className="text-2xl font-bold text-[#4043FF]" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>
-                                                            {pricingResult.price.currency === 'NGN' ? '₦' : `${pricingResult.price.currency} `}
-                                                            {pricingResult.price.amount.toLocaleString()}
+                                                            {formatRate(pricingResult.price.amount, pricingResult.price.currency)}
                                                         </p>
                                                     </div>
                                                 ) : pricingResult.export_price ? (
@@ -221,16 +271,14 @@ export function CheckRatesSection({
                                                             <div>
                                                                 <p className="text-[10px] font-semibold text-gray-500" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>Export</p>
                                                                 <p className="text-lg font-bold text-[#4043FF]" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>
-                                                                    {pricingResult.export_price.currency === 'NGN' ? '₦' : `${pricingResult.export_price.currency} `}
-                                                                    {pricingResult.export_price.amount.toLocaleString()}
+                                                                    {formatRate(pricingResult.export_price.amount, pricingResult.export_price.currency)}
                                                                 </p>
                                                             </div>
                                                             {pricingResult.import_price && (
                                                                 <div>
                                                                     <p className="text-[10px] font-semibold text-gray-500" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>Import</p>
                                                                     <p className="text-lg font-bold text-[#4043FF]" style={{ fontFamily: 'Urbanist, system-ui, sans-serif' }}>
-                                                                        {pricingResult.import_price.currency === 'NGN' ? '₦' : `${pricingResult.import_price.currency} `}
-                                                                        {pricingResult.import_price.amount.toLocaleString()}
+                                                                        {formatRate(pricingResult.import_price.amount, pricingResult.import_price.currency)}
                                                                     </p>
                                                                 </div>
                                                             )}
@@ -260,7 +308,233 @@ export function CheckRatesSection({
                                 </Dialog>
                             )}
                         </div>
-                    </div>
+                    </TabsContent>
+
+                    <TabsContent value="air" className="mt-5 space-y-4">
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                            <FreightSelectField
+                                label="Origin airport"
+                                defaultValue="can"
+                                options={[
+                                    { value: 'can', label: 'Guangzhou (CAN)' },
+                                    { value: 'pvg', label: 'Shanghai (PVG)' },
+                                    { value: 'szx', label: 'Shenzhen (SZX)' },
+                                    { value: 'hkg', label: 'Hong Kong (HKG)' },
+                                    { value: 'dxb', label: 'Dubai (DXB)' },
+                                    { value: 'lhr', label: 'London (LHR)' },
+                                    { value: 'jfk', label: 'New York (JFK)' },
+                                    { value: 'other', label: 'Other' },
+                                ]}
+                            />
+                            <FreightSelectField
+                                label="Destination"
+                                defaultValue="los"
+                                options={[
+                                    { value: 'los', label: 'Lagos (LOS)' },
+                                    { value: 'abv', label: 'Abuja (ABV)' },
+                                    { value: 'phc', label: 'Port Harcourt (PHC)' },
+                                    { value: 'kan', label: 'Kano (KAN)' },
+                                ]}
+                            />
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Gross weight (kg)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    inputMode="decimal"
+                                    placeholder="e.g. 250"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Volume (CBM)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    inputMode="decimal"
+                                    placeholder="e.g. 1.2"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                        </div>
+                        <p className="text-xs leading-relaxed text-[#5B6675]">
+                            We charge on the higher of actual weight or volume weight (1 CBM = 167 kg).
+                        </p>
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Phone number
+                                <input
+                                    type="tel"
+                                    autoComplete="tel"
+                                    placeholder="+234 906 000 7571"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Email
+                                <input
+                                    type="email"
+                                    autoComplete="email"
+                                    placeholder="you@example.com"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                        </div>
+                        <Button
+                            type="button"
+                            onClick={() => setAirQuoteClicked(true)}
+                            className="h-12 w-full rounded-full bg-[#4043FF] text-base font-semibold text-white"
+                        >
+                            {airQuoteClicked ? 'Coming soon' : 'Calculate rate'}
+                        </Button>
+                        <p role="status" className="text-center text-xs text-[#5B6675]">
+                            {airQuoteClicked
+                                ? 'Air freight quoting is coming soon.'
+                                : 'Air freight quotes will be available when our freight quoting service launches.'}
+                        </p>
+                    </TabsContent>
+
+                    <TabsContent value="sea" className="mt-5 space-y-4">
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                            <FreightSelectField
+                                label="Port of loading"
+                                defaultValue="shanghai"
+                                options={[
+                                    { value: 'shanghai', label: 'Shanghai, China' },
+                                    { value: 'ningbo', label: 'Ningbo, China' },
+                                    { value: 'shenzhen', label: 'Shenzhen, China' },
+                                    { value: 'qingdao', label: 'Qingdao, China' },
+                                    { value: 'antwerp', label: 'Antwerp, Belgium' },
+                                    { value: 'rotterdam', label: 'Rotterdam, Netherlands' },
+                                    { value: 'hamburg', label: 'Hamburg, Germany' },
+                                    { value: 'jebel-ali', label: 'Jebel Ali, UAE' },
+                                    { value: 'houston', label: 'Houston, USA' },
+                                    { value: 'other', label: 'Other' },
+                                ]}
+                            />
+                            <FreightSelectField
+                                label="Port of discharge"
+                                defaultValue="apapa"
+                                options={[
+                                    { value: 'apapa', label: 'Apapa, Lagos' },
+                                    { value: 'tin-can', label: 'Tin Can Island, Lagos' },
+                                    { value: 'lekki', label: 'Lekki Deep Sea Port, Lagos' },
+                                    { value: 'onne', label: 'Onne, Port Harcourt' },
+                                ]}
+                            />
+                        </div>
+                        <fieldset className="space-y-2">
+                            <legend className="text-sm font-semibold text-[#14202E]">Load type</legend>
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                {[
+                                    ['LCL', 'Shared container'],
+                                    ['20ft', 'Full container'],
+                                    ['40ft', 'Full / high cube'],
+                                    ['RoRo', 'Vehicles & machinery'],
+                                ].map(([value, description]) => (
+                                    <label key={value} className="cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="sea-load-type"
+                                            value={value}
+                                            checked={seaLoadType === value}
+                                            onChange={() => setSeaLoadType(value)}
+                                            className="peer sr-only"
+                                        />
+                                        <span className="flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-[#DDE0EA] px-2 text-center transition-colors peer-checked:border-[#4043FF] peer-checked:bg-[#EEF0FF] peer-checked:shadow-[inset_0_0_0_1px_#4043FF] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#E5332A]">
+                                            <b className="text-sm text-[#14202E]">{value}</b>
+                                            <small className="mt-1 text-[10px] leading-tight text-[#5B6675]">{description}</small>
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Volume (CBM)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    inputMode="decimal"
+                                    placeholder="e.g. 3.0"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Weight (kg)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    inputMode="decimal"
+                                    placeholder="e.g. 850"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                            <div className="col-span-2 sm:col-span-1">
+                                <FreightSelectField
+                                    label="Cargo type"
+                                    defaultValue="general"
+                                    options={[
+                                        { value: 'general', label: 'General' },
+                                        { value: 'dangerous-goods', label: 'Dangerous goods (DG)' },
+                                        { value: 'perishable', label: 'Perishable' },
+                                        { value: 'vehicles', label: 'Vehicles' },
+                                        { value: 'machinery', label: 'Machinery' },
+                                    ]}
+                                />
+                            </div>
+                        </div>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm text-[#3A4654]">
+                            <input
+                                type="checkbox"
+                                checked={includeCustomsDelivery}
+                                onChange={(event) => setIncludeCustomsDelivery(event.target.checked)}
+                                className="h-5 w-5 accent-[#4043FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4043FF]"
+                            />
+                            Add customs clearing and delivery in Lagos
+                        </label>
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Phone number
+                                <input
+                                    type="tel"
+                                    autoComplete="tel"
+                                    placeholder="+234 906 000 7571"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                            <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#14202E]">
+                                Email
+                                <input
+                                    type="email"
+                                    autoComplete="email"
+                                    placeholder="you@example.com"
+                                    className="h-[50px] min-w-0 rounded-[10px] border border-[#CBD0DB] px-3 text-sm font-normal text-[#14202E] outline-none placeholder:text-[#8A94A6] focus-visible:border-[#4043FF] focus-visible:ring-2 focus-visible:ring-[#4043FF]/20"
+                                />
+                            </label>
+                        </div>
+                        <Button
+                            type="button"
+                            onClick={() => setSeaQuoteClicked(true)}
+                            className="h-12 w-full rounded-full bg-[#4043FF] text-base font-semibold text-white"
+                        >
+                            {seaQuoteClicked ? 'Coming soon' : 'Calculate rate'}
+                        </Button>
+                        <p role="status" className="text-center text-xs text-[#5B6675]">
+                            {seaQuoteClicked
+                                ? 'Sea freight quoting is coming soon.'
+                                : 'Sea freight quotes will be available when our freight quoting service launches.'}
+                        </p>
+                    </TabsContent>
+                </Tabs>
+                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#EEF0F5] pt-4 text-xs text-[#5B6675]">
+                    <span>Fully insured</span>
+                    <span>Real-time tracking</span>
+                    <span>220+ global destinations</span>
                 </div>
             </div>
         </section>
