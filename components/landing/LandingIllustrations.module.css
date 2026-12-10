@@ -1,0 +1,218 @@
+.hero {
+  background: linear-gradient(180deg, #f3f5ff 0%, #f3f5ff 78%, #8e95f7 90%, #3d47f2 100%);
+}
+
+.hero::before {
+  position: absolute;
+  top: 40px;
+  right: -120px;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: #e6e8ff;
+  content: "";
+}
+
+.portScene {
+  overflow: hidden;
+}
+
+.lift {
+  animation: lift 14s ease-in-out infinite;
+}
+
+.trolley {
+  animation: trolley 14s ease-in-out infinite;
+}
+
+.cable {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: cable 14s ease-in-out infinite;
+}
+
+.spreader {
+  animation: spreader 14s ease-in-out infinite;
+}
+
+.truck {
+  animation: truck 14s ease-in-out infinite;
+}
+
+.farship {
+  animation: farship 40s linear infinite;
+}
+
+.airplane {
+  transform: translate(670px, 130px);
+  animation: airplane 16s linear infinite;
+}
+
+.waves {
+  animation: waves 6s linear infinite;
+}
+
+.portWaves {
+  animation: portWaves 6s linear infinite;
+}
+
+@keyframes lift {
+  0%, 8% { transform: translate(-230px, -76px); opacity: 1; }
+  16% { transform: translate(-230px, -170px); }
+  28% { transform: translate(0, -170px); }
+  38%, 42% { transform: translate(0, 0); }
+  72% { transform: translate(1000px, 0); opacity: 1; }
+  72.5%, 95% { transform: translate(-230px, -76px); opacity: 0; }
+  100% { transform: translate(-230px, -76px); opacity: 1; }
+}
+
+@keyframes trolley {
+  0%, 16% { transform: translateX(-230px); }
+  28%, 42% { transform: translateX(0); }
+  55%, 100% { transform: translateX(-230px); }
+}
+
+@keyframes cable {
+  0%, 8% { transform: scaleY(.587); }
+  16%, 28% { transform: scaleY(.076); }
+  38%, 42% { transform: scaleY(1); }
+  50%, 88% { transform: scaleY(.076); }
+  100% { transform: scaleY(.587); }
+}
+
+@keyframes spreader {
+  0%, 8% { transform: translateY(-76px); }
+  16%, 28% { transform: translateY(-170px); }
+  38%, 42% { transform: translateY(0); }
+  50%, 88% { transform: translateY(-170px); }
+  100% { transform: translateY(-76px); }
+}
+
+@keyframes truck {
+  0%, 42% { transform: translateX(0); }
+  72% { transform: translateX(1000px); }
+  72.5% { transform: translateX(-1100px); }
+  88%, 100% { transform: translateX(0); }
+}
+
+@keyframes farship {
+  from { transform: translateX(0); }
+  to { transform: translateX(560px); }
+}
+
+@keyframes airplane {
+  from { transform: translate(-120px, 150px); }
+  to { transform: translate(1560px, -60px); }
+}
+
+@keyframes waves {
+  to { transform: translateX(-120px); }
+}
+
+@keyframes portWaves {
+  to { transform: translateX(-20px); }
+}
+
+.chapter {
+  animation: chapter 16s infinite;
+}
+
+.chapter:nth-child(2) { animation-delay: 4s; }
+.chapter:nth-child(3) { animation-delay: 8s; }
+.chapter:nth-child(4) { animation-delay: 12s; }
+
+@keyframes chapter {
+  0%, 22% {
+    border-color: #3d47f2;
+    box-shadow: 0 20px 44px rgb(61 71 242 / 18%);
+    transform: translateY(-6px);
+  }
+  26%, 100% {
+    border-color: #e6e8ee;
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+.drive {
+  animation: drive 4s ease-in-out infinite alternate;
+}
+
+@keyframes drive {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(40px); }
+}
+
+.bob {
+  animation: bob 4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% { transform: translateY(-8px); }
+}
+
+.stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp 4s ease-out infinite;
+}
+
+@keyframes stamp {
+  0%, 30% { transform: scale(1.8) rotate(-14deg); opacity: 0; }
+  42% { transform: scale(.95) rotate(-10deg); opacity: 1; }
+  48%, 100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+}
+
+.progressDot {
+  animation: progress 16s linear infinite;
+}
+
+@keyframes progress {
+  from { left: 0; }
+  to { left: 100%; }
+}
+
+.ship {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sail 18s ease-in-out infinite alternate;
+}
+
+.shipScene {
+  transform: translateY(-221px);
+}
+
+@keyframes sail {
+  from { transform: translate(-40px, 10px); }
+  to { transform: translate(40px, -10px); }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    background: linear-gradient(180deg, #f3f5ff 0%, #f3f5ff 64%, #8e95f7 80%, #3d47f2 100%);
+  }
+
+  .shipScene {
+    transform: translateY(-178px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .trolley,
+  .cable,
+  .spreader,
+  .truck,
+  .farship,
+  .airplane,
+  .waves,
+  .portWaves,
+  .chapter,
+  .drive,
+  .bob,
+  .stamp,
+  .progressDot,
+  .ship {
+    animation: none !important;
+  }
+}

@@ -1,6 +1,11 @@
 import type { CurrencyCode } from '@/components/providers/currency-provider'
 
-export function convertCurrency(amount: number, from: CurrencyCode, to: CurrencyCode, ngnPerUsd?: number): number | null {
+export function convertCurrency(
+  amount: number,
+  from: CurrencyCode,
+  to: CurrencyCode,
+  ngnPerUsd?: number,
+): number | null {
   if (from === to) return amount
   if (!ngnPerUsd || !Number.isFinite(ngnPerUsd) || ngnPerUsd <= 0) return null
   return from === 'NGN' ? amount / ngnPerUsd : amount * ngnPerUsd

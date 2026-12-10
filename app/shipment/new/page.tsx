@@ -154,7 +154,7 @@ export default function NewShipmentPage() {
     moveToPrevious()
   }
 
-  
+
   useEffect(() => {
     trackInitiateCheckout()
   }, [])
