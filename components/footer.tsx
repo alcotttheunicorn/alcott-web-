@@ -28,7 +28,7 @@ export function Footer() {
           <ul className="space-y-3">
             <li><a href="/#services" className={linkStyle}>For business</a></li>
             <li><Link href="/shop-and-ship" className={linkStyle}>Shop &amp; Ship</Link></li>
-            <li><a href="/#quote" className={linkStyle}>Check rates</a></li>
+            <li><a href="/#quote" className={linkStyle}>Get a quote</a></li>
             <li><Link href="/search" className={linkStyle}>Track a shipment</Link></li>
           </ul>
         </div>

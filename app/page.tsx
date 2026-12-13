@@ -34,13 +34,15 @@ export default function HomePage() {
   const [category, setCategory] = useState('')
   const [pricingResult, setPricingResult] = useState<PricingResult | null>(null)
   const [isCheckingRates, setIsCheckingRates] = useState(false)
-  const handleCheckRates = async (phoneNumber: string, email: string) => {
+  const handleCheckRates = async (phoneNumber: string, email: string, chargeableKg?: number) => {
     if (!pickupAddress.trim() || !deliveryAddress.trim() || !weight.trim()) {
       toast({ title: 'Missing information', description: 'Please fill in all fields.' })
       return
     }
 
-    const weightValue = parseFloat(weight)
+    // The calculator sends the chargeable weight in kg (higher of actual and
+    // volume weight, converted from lb if needed).
+    const weightValue = chargeableKg ?? parseFloat(weight)
     if (!Number.isFinite(weightValue) || weightValue <= 0) {
       toast({ title: 'Invalid weight', description: 'Please enter a valid weight.' })
       return
@@ -58,7 +60,7 @@ export default function HomePage() {
       })
       setPricingResult(response.data)
     } catch {
-      toast({ title: 'Could not fetch rates', description: 'Please try again later.' })
+      toast({ title: 'Could not get a quote', description: 'Please try again later.' })
     } finally {
       setIsCheckingRates(false)
     }
