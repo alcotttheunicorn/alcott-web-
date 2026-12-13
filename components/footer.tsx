@@ -18,23 +18,25 @@ export function Footer() {
         <div>
           <h2 className="mb-4 text-base font-bold text-[#14202E]">Company</h2>
           <ul className="space-y-3">
-            <li><a href="#services" className={linkStyle}>About Alcott</a></li>
-            <li><a href="#services" className={linkStyle}>Our services</a></li>
+            <li><a href="/#services" className={linkStyle}>About Alcott</a></li>
+            <li><a href="/#services" className={linkStyle}>Our services</a></li>
             <li><a href="mailto:info@alcott.com.ng" className={linkStyle}>Contact us</a></li>
           </ul>
         </div>
         <div>
           <h2 className="mb-4 text-base font-bold text-[#14202E]">Services</h2>
           <ul className="space-y-3">
-            <li><a href="#services" className={linkStyle}>For business</a></li>
+            <li><a href="/#services" className={linkStyle}>For business</a></li>
             <li><Link href="/shop-and-ship" className={linkStyle}>Shop &amp; Ship</Link></li>
-            <li><a href="#quote" className={linkStyle}>Check rates</a></li>
+            <li><a href="/#quote" className={linkStyle}>Check rates</a></li>
+            <li><Link href="/search" className={linkStyle}>Track a shipment</Link></li>
           </ul>
         </div>
         <div>
           <h2 className="mb-4 text-base font-bold text-[#14202E]">Help</h2>
           <ul className="space-y-3">
             <li><Link href="/help" className={linkStyle}>Customer support</Link></li>
+            <li><Link href="/help#guides" className={linkStyle}>Shipping guides</Link></li>
             <li><Link href="/terms" className={linkStyle}>Terms and conditions</Link></li>
             <li><Link href="/policies" className={linkStyle}>Privacy policy</Link></li>
           </ul>

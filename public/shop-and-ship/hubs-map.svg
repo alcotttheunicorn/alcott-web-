@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Routes from hubs in the US, UK, Europe and China to Lagos" viewBox="0 0 640 380"><style>.route{stroke-dasharray:6 8;animation:dash 2.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}@keyframes pulse{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <defs><pattern id="ssdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(255,255,255,.22)"></circle></pattern></defs>
+  <path d="M40 80 C 90 40, 170 40, 200 90 C 220 130, 180 170, 150 190 C 120 210, 70 180, 50 140 Z" fill="url(#ssdots)"></path>
+  <path d="M290 60 C 330 40, 380 50, 390 80 C 400 110, 360 120, 330 115 C 300 110, 280 85, 290 60 Z" fill="url(#ssdots)"></path>
+  <path d="M300 150 C 350 140, 400 170, 400 230 C 400 300, 360 340, 330 330 C 300 320, 290 260, 280 220 C 270 180, 280 155, 300 150 Z" fill="url(#ssdots)"></path>
+  <path d="M420 60 C 500 30, 600 60, 610 120 C 620 170, 560 190, 500 180 C 450 170, 410 120, 420 60 Z" fill="url(#ssdots)"></path>
+  <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+    <path class="route" d="M140 110 C 200 180, 270 230, 318 238"></path>
+    <path class="route" d="M318 72 C 300 140, 305 200, 318 238"></path>
+    <path class="route" d="M358 88 C 350 150, 335 200, 318 238"></path>
+    <path class="route" d="M540 110 C 480 170, 400 220, 318 238"></path>
+  </g>
+  <g font-family="Urbanist, Outfit, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff">
+    <circle cx="140" cy="110" r="7" fill="#fff"></circle><text x="104" y="96">US hub</text>
+    <circle cx="318" cy="72" r="7" fill="#fff"></circle><text x="276" y="58">UK hub</text>
+    <circle cx="358" cy="88" r="7" fill="#fff"></circle><text x="368" y="84">EU hub</text>
+    <circle cx="540" cy="110" r="7" fill="#fff"></circle><text x="506" y="96">China hub</text>
+    <circle class="pulse" cx="318" cy="238" r="10" fill="#E5332A"></circle>
+    <circle cx="318" cy="238" r="10" fill="#E5332A" stroke="#fff" stroke-width="3"></circle>
+    <rect x="334" y="226" width="76" height="26" rx="13" fill="#E5332A"></rect><text x="348" y="244" fill="#fff">Lagos</text>
+  </g>
+  <g transform="translate(215 200) rotate(28)"><path d="M0 0 C 10 -1, 22 -1, 30 0 L 35 -3 L 37 0 L 30 3 C 22 4, 10 4, 0 3 Z M 12 1 L 6 10 L 10 10 L 20 2 Z M 12 1 L 8 -8 L 12 -8 L 19 0 Z" fill="#fff"></path></g>
+</svg>

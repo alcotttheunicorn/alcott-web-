@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Running sneaker" viewBox="0 0 240 200"><ellipse cx="120" cy="176" rx="78" ry="9" fill="rgba(20,32,46,.13)"></ellipse>
+<defs><linearGradient id="g0u" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A63F7"></stop><stop offset="1" stop-color="#2A33D6"></stop></linearGradient></defs>
+<path d="M30 146 Q28 160 42 162 L204 162 Q222 162 222 148 L222 140 L32 136 Z" fill="#fff" stroke="#D5D9E4" stroke-width="2"></path>
+<path d="M32 138 L222 142 L222 150 L32 146 Z" fill="#E5332A"></path>
+<path d="M36 138 C34 112 48 86 76 78 L102 70 C118 66 128 78 140 88 C162 104 196 108 214 118 C224 124 224 136 222 142 Z" fill="url(#g0u)"></path>
+<path d="M70 82 C80 70 100 66 112 74 C104 80 90 86 76 90 Z" fill="#14202E"></path>
+<path d="M120 90 C150 112 180 120 214 122" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"></path>
+<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M116 84 L128 76"></path><path d="M126 92 L138 84"></path><path d="M136 100 L148 92"></path></g>
+<path d="M44 124 C60 122 76 126 86 134" stroke="rgba(255,255,255,.35)" stroke-width="4" fill="none" stroke-linecap="round"></path>
+<g fill="#C9CEDA"><rect x="60" y="154" width="10" height="4" rx="2"></rect><rect x="90" y="154" width="10" height="4" rx="2"></rect><rect x="120" y="154" width="10" height="4" rx="2"></rect><rect x="150" y="154" width="10" height="4" rx="2"></rect><rect x="180" y="154" width="10" height="4" rx="2"></rect></g></svg>

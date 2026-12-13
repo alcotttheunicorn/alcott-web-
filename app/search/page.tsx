@@ -2,10 +2,9 @@
 
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
+import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { useShipmentByTrackingId } from '@/hooks/use-shipments'
 import type { ShipmentData } from '@/lib/api/types'
-import { SearchResultsSkeleton } from '@/components/shared/skeletons/SearchSkeletons'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,12 +54,26 @@ function readableStatus(status?: string) {
 
 function statusColor(status?: string) {
   switch ((status || '').toUpperCase()) {
-    case 'DELIVERED': return 'bg-emerald-100 text-emerald-800'
+    case 'DELIVERED': return 'bg-[#E6F4EC] text-[#1E6B3C]'
     case 'CANCELLED':
-    case 'FAILED': return 'bg-rose-100 text-rose-800'
-    case 'UNPAID': return 'bg-amber-100 text-amber-800'
-    default: return 'bg-blue-100 text-blue-800'
+    case 'FAILED': return 'bg-[#FDECEA] text-[#B42318]'
+    case 'UNPAID':
+    case 'PENDING': return 'bg-[#FFF1E6] text-[#B4470C]'
+    default: return 'bg-[#EEF0FF] text-[#3D47F2]'
   }
+}
+
+/** Rough share of the journey completed, for the progress bar. */
+function progressFor(status?: string, eventCount = 0) {
+  const value = (status || '').toUpperCase()
+  if (value === 'DELIVERED') return 100
+  if (value === 'CANCELLED' || value === 'FAILED') return 0
+  if (/OUT_FOR_DELIVERY|OUT FOR DELIVERY/.test(value)) return 88
+  if (/CUSTOMS|CLEAR|ARRIVED/.test(value)) return 70
+  if (/TRANSIT|DEPART|SHIPPED/.test(value)) return 50
+  if (/PICK/.test(value)) return 25
+  if (value === 'UNPAID' || value === 'PENDING') return 8
+  return Math.min(60, 15 + eventCount * 10)
 }
 
 function loadRecentSearches(): string[] {
@@ -93,9 +106,8 @@ function SearchContent() {
 
   const {
     data: searchData,
-    isPending: isLoading,
+    isLoading,
     error: queryError,
-    refetch,
   } = useShipmentByTrackingId(submittedQuery)
 
   useEffect(() => {
@@ -104,7 +116,6 @@ function SearchContent() {
 
   useEffect(() => {
     const query = searchParams.get('tracking-id') || searchParams.get('q')
-    const submit = searchParams.get('submit')
     if (query) {
       setSearchQuery(query)
       performSearch(query)
@@ -115,12 +126,13 @@ function SearchContent() {
   useEffect(() => {
     if (!submittedQuery) return
     if (queryError) {
+      const status = (queryError as { response?: { status?: number } })?.response?.status
       setSearchResults([])
       setSearchError(
-        (queryError as any)?.response?.status === 404
-          ? 'No shipment found for that tracking ID.'
-          : (queryError as any)?.response?.status === 401
-            ? 'Public tracking is not available for this shipment yet. Please contact Alcott support.'
+        status === 404
+          ? 'No shipment found for that tracking number.'
+          : status === 401
+            ? 'Public tracking is not available for this shipment yet.'
             : 'Something went wrong while searching. Please try again.'
       )
       return
@@ -136,7 +148,6 @@ function SearchContent() {
   const performSearch = (query: string) => {
     const trackingId = query.trim()
     if (!trackingId) return
-
     setSearchError('')
     setSearchResults([])
     setSubmittedQuery(trackingId)
@@ -154,7 +165,6 @@ function SearchContent() {
     e.preventDefault()
     if (searchQuery.trim()) {
       performSearch(searchQuery)
-      // Update URL with search query
       router.push(`/search?tracking-id=${encodeURIComponent(searchQuery.trim())}&submit=1`)
     }
   }
@@ -165,106 +175,111 @@ function SearchContent() {
     router.push(`/search?tracking-id=${encodeURIComponent(search)}&submit=1`)
   }
 
-  return (
-    <main className="min-h-screen bg-[#F5F8FA] text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Alcott home"><img src="/alcott-small.png" alt="Alcott" className="h-8 w-auto" /></Link>
-          <Link href="/" className="text-sm font-semibold text-gray-600 hover:text-[#4043FF]">Home</Link>
-        </div>
-      </header>
+  const errorStatus = (queryError as { response?: { status?: number } } | null)?.response?.status
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#4043FF]">Alcott tracking</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">Track your shipment</h1>
-          <p className="mt-2 text-sm leading-6 text-gray-600">Enter your tracking number to see the latest shipment status and delivery progress.</p>
-        </div>
-
-        <form onSubmit={handleSearchSubmit} className="mb-8 flex max-w-4xl flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:flex-row sm:p-4">
-            <div className="relative">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Enter tracking number"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Tracking number"
-                className="h-12 w-full rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/20 sm:min-w-88"
-                autoFocus
-              />
-            </div>
-            <button type="submit" disabled={!searchQuery.trim() || isLoading} className="h-12 rounded-lg bg-[#4043FF] px-7 text-sm font-bold text-white hover:bg-[#3333CC] disabled:cursor-not-allowed disabled:opacity-50">
-              {isLoading ? 'Searching…' : 'Track shipment'}
+  const searchForm = (
+    <div>
+      <form
+        onSubmit={handleSearchSubmit}
+        className="flex h-16 w-full max-w-[720px] items-center gap-2 rounded-full border border-[#DDE0EA] bg-white p-2 pl-5 shadow-sm"
+      >
+        <svg className="h-5 w-5 shrink-0 text-[#8A94A6]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <label htmlFor="tracking-search" className="sr-only">Tracking number</label>
+        <input
+          id="tracking-search"
+          type="text"
+          placeholder="Enter your tracking number"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="min-w-0 flex-1 bg-transparent text-base text-[#14202E] outline-none placeholder:text-[#8A94A6] sm:text-lg"
+          autoFocus
+        />
+        <button
+          type="submit"
+          disabled={!searchQuery.trim() || isLoading}
+          className="h-12 shrink-0 rounded-full bg-[#3D47F2] px-6 text-sm font-bold text-white transition-colors hover:bg-[#2A33D6] disabled:cursor-not-allowed disabled:opacity-60 sm:px-8 sm:text-base"
+        >
+          {isLoading ? 'Searching…' : 'Track'}
+        </button>
+      </form>
+      {recentSearches.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold text-[#5B6675]">Recent:</span>
+          {recentSearches.map((search) => (
+            <button
+              key={search}
+              type="button"
+              onClick={() => handleRecentSearchClick(search)}
+              className="rounded-full border border-[#DDE0EA] bg-white px-3 py-1.5 font-semibold text-[#14202E] hover:border-[#3D47F2] hover:text-[#3D47F2]"
+            >
+              {search}
             </button>
-        </form>
+          ))}
+          <button type="button" onClick={handleClearRecent} className="px-2 py-1.5 font-semibold text-[#3D47F2] hover:underline">
+            Clear
+          </button>
+        </div>
+      )}
+    </div>
+  )
 
-        {/* Search Content */}
-        {submittedQuery ? (
-          <section aria-live="polite">
-            {isLoading ? (
-              <SearchResultsSkeleton count={1} />
-            ) : searchResults.length > 0 ? (
-              <div className="max-w-4xl space-y-4">
-                {searchResults.map((result) => (
+  return (
+    <PublicPageShell title="Track a shipment" heroContent={searchForm}>
+      <section className="bg-white">
+        <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
+          {submittedQuery ? (
+            <div aria-live="polite">
+              {isLoading ? (
+                <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]" aria-busy="true">
+                  <div className="h-64 animate-pulse rounded-[20px] bg-[#F3F5FF]" />
+                  <div className="h-96 animate-pulse rounded-[20px] bg-[#F3F5FF]" />
+                </div>
+              ) : searchResults.length > 0 ? (
+                searchResults.map((result) => (
                   <TrackingResult key={result.id || result.tracking_id || submittedQuery} shipment={result} />
-                ))}
-              </div>
-            ) : (
-              <div className="max-w-4xl rounded-xl border border-gray-200 bg-white px-6 py-10 text-center">
-                <h2 className="text-lg font-bold text-gray-900">{searchError || 'No shipment found'}</h2>
-                <p className="mt-2 text-sm text-gray-600">
-                  {(queryError as any)?.response?.status === 401
-                    ? 'Tracking details are currently unavailable. Please try again later or contact Alcott support.'
-                    : 'Check the tracking number and try again. Tracking numbers can contain letters or digits.'}
-                </p>
-              </div>
-            )}
-          </section>
-        ) : (
-          <section className="max-w-4xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-gray-700">Recent tracking numbers</h2>
-              {recentSearches.length > 0 && (
-                <button
-                  onClick={handleClearRecent}
-                  className="text-xs font-semibold text-[#4043FF] hover:text-[#3333CC]"
-                >
-                  Clear history
-                </button>
+                ))
+              ) : (
+                <div className="mx-auto max-w-2xl rounded-[20px] border border-[#E6E8EE] bg-white px-6 py-12 text-center">
+                  <h2 className="text-xl font-bold text-[#14202E]">{searchError || 'No shipment found'}</h2>
+                  <p className="mt-2 text-[15px] text-[#5B6675]">
+                    {errorStatus === 401
+                      ? 'Sign in to see this shipment, or contact Alcott support with your tracking number.'
+                      : 'Check the tracking number and try again. Tracking numbers can contain letters or digits.'}
+                  </p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <a href="https://wa.me/2349060007571" className="inline-flex h-11 items-center rounded-full bg-[#3D47F2] px-6 text-sm font-bold text-white hover:bg-[#2A33D6]">Ask on WhatsApp</a>
+                    <a href="mailto:info@alcott.com.ng" className="inline-flex h-11 items-center rounded-full border border-[#3D47F2] px-6 text-sm font-bold text-[#3D47F2] hover:bg-[#F3F5FF]">Email support</a>
+                  </div>
+                </div>
               )}
             </div>
-
-            <div className="space-y-2">
-              {recentSearches.map((search, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleRecentSearchClick(search)}
-                  className="flex w-full items-center justify-between border-b border-gray-200 bg-white px-4 py-3 text-left text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  <span className="text-gray-700">
-                    {search}
-                  </span>
-                  <svg className="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-3">
+              {[
+                ['Where is my tracking number?', 'It is on your booking confirmation, your receipt and the label on the parcel.'],
+                ['How often does tracking update?', 'Every time your parcel is scanned at pick-up, a hub, a port or customs, and out for delivery.'],
+                ['Need help with a shipment?', 'Chat with us on WhatsApp or call +234 906 000 7571 with your tracking number.'],
+              ].map(([heading, text]) => (
+                <div key={heading} className="rounded-[20px] border border-[#E6E8EE] bg-white p-6">
+                  <h2 className="text-lg font-bold text-[#14202E]">{heading}</h2>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#5B6675]">{text}</p>
+                </div>
               ))}
             </div>
-          </section>
-        )}
-      </div>
-    </main>
+          )}
+        </div>
+      </section>
+    </PublicPageShell>
   )
 }
 
 export default function SearchPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4043FF]"></div>
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#3D47F2]"></div>
       </div>
     }>
       <SearchContent />
@@ -273,87 +288,128 @@ export default function SearchPage() {
 }
 
 function TrackingResult({ shipment }: { shipment: ShipmentData }) {
-  const [activeTab, setActiveTab] = useState<'overview' | 'timeline'>('overview')
+  const [copied, setCopied] = useState(false)
   const events = trackingEvents(shipment)
-  const estimate = formatDeliveryDate(shipment.estimated_delivery_date) || 'Not available yet'
-  const latestEvent = events[0]
+  const estimate = formatDeliveryDate(shipment.estimated_delivery_date)
   const pickupEvent = events.slice().reverse().find((event) =>
     /picked up|pickup|collected/i.test(event.event_name ?? event.event ?? '') && event.location,
   )
-  const origin = shipment.sender_address || shipment.sender_city || pickupEvent?.location
-  const destination = shipment.receiver_address || shipment.receiver_city
-  const createdDate = formatDate(shipment.created_at)
+  const origin = shipment.sender_city || pickupEvent?.location || shipment.sender_address
+  const destination = shipment.receiver_city || shipment.receiver_address
+  const progress = progressFor(shipment.status, events.length)
+  const delivered = (shipment.status || '').toUpperCase() === 'DELIVERED'
+  const trackingId = shipment.tracking_id || ''
+
+  const shareLink = async () => {
+    const url = `${window.location.origin}/search?tracking-id=${encodeURIComponent(trackingId)}`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Alcott shipment ${trackingId}`, url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* user cancelled the share sheet */
+    }
+  }
+
+  const whatsappHref = `https://wa.me/2349060007571?text=${encodeURIComponent(`Hello Alcott, please send me updates on shipment ${trackingId}.`)}`
 
   return (
-    <article className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-      <div className="border-b border-gray-200 p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Tracking number</p>
-            <h2 className="mt-1 text-xl font-bold tracking-wide text-gray-950">{shipment.tracking_id || 'Tracking update'}</h2>
+    <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="space-y-6">
+        <article className="rounded-[20px] border border-[#E6E8EE] bg-white p-6 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-sm text-[#5B6675]">Tracking number</p>
+              <h2 className="mt-1 break-all text-2xl font-extrabold tracking-tight text-[#14202E] sm:text-3xl">{trackingId || 'Tracking update'}</h2>
+            </div>
+            <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${statusColor(shipment.status)}`}>{readableStatus(shipment.status)}</span>
           </div>
-          <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${statusColor(shipment.status)}`}>{readableStatus(shipment.status)}</span>
-        </div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">From</p>
-            <p className="mt-1 text-sm font-semibold text-gray-900">{origin || 'Origin not provided'}</p>
+
+          <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div>
+              <dt className="text-xs text-[#5B6675]">From</dt>
+              <dd className="mt-1 font-bold text-[#14202E]">{origin || 'Not shown'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5B6675]">To</dt>
+              <dd className="mt-1 font-bold text-[#14202E]">{destination || 'Not shown'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5B6675]">{delivered ? 'Delivered' : 'Arrives'}</dt>
+              <dd className="mt-1 font-bold text-[#14202E]">{estimate || (delivered ? 'Yes' : 'To be confirmed')}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-6 h-2 overflow-hidden rounded-full bg-[#EEF0F5]" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Delivery progress">
+            <div className={`h-full rounded-full ${delivered ? 'bg-[#1E7A43]' : 'bg-[#3D47F2]'}`} style={{ width: `${progress}%` }} />
           </div>
-          <div className="hidden h-px w-16 bg-gray-300 sm:block" aria-hidden="true" />
-          <div className="sm:text-right">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">To</p>
-            <p className="mt-1 text-sm font-semibold text-gray-900">{destination || 'Destination not included in tracking data'}</p>
-          </div>
-        </div>
-        <div className="mt-6 grid gap-3 border-t border-gray-100 pt-4 sm:grid-cols-2">
-          <div>
-              <p className="text-xs text-gray-500">Estimated delivery</p>
-            <p className="mt-1 text-sm font-bold text-gray-900">{estimate}</p>
-          </div>
-          <div className="sm:text-right">
-            <p className="text-xs text-gray-500">Latest scan</p>
-            <p className="mt-1 text-sm font-semibold text-gray-900">{latestEvent?.event_name || latestEvent?.event || 'No scan recorded yet'}</p>
-            <p className="mt-0.5 text-xs text-gray-500">{latestEvent?.location ? `${latestEvent.location} · ` : ''}{formatDate(latestEvent?.created_at || latestEvent?.timestamp) || 'Awaiting first scan'}</p>
-          </div>
-        </div>
+        </article>
+
+        <article className="rounded-[20px] border border-[#E6E8EE] bg-white p-6 sm:p-7">
+          <h3 className="text-lg font-bold text-[#14202E]">Shipment details</h3>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <dt className="text-xs text-[#5B6675]">Package</dt>
+              <dd className="mt-1 text-sm font-semibold text-[#14202E]">{shipment.package_category ? readableStatus(shipment.package_category) : 'Shipment'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5B6675]">Weight</dt>
+              <dd className="mt-1 text-sm font-semibold text-[#14202E]">{shipment.package_weight ? `${shipment.package_weight} kg` : '—'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5B6675]">Booked</dt>
+              <dd className="mt-1 text-sm font-semibold text-[#14202E]">{formatDate(shipment.created_at) || '—'}</dd>
+            </div>
+          </dl>
+        </article>
       </div>
 
-      <div className="border-b border-gray-200 px-5 sm:px-7">
-        <div className="flex gap-6" role="tablist" aria-label="Tracking details">
-          {(['overview', 'timeline'] as const).map((tab) => (
-            <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`border-b-2 py-3 text-sm font-semibold capitalize ${activeTab === tab ? 'border-[#4043FF] text-[#4043FF]' : 'border-transparent text-gray-500 hover:text-gray-900'}`}>
-              {tab === 'timeline' ? 'Shipment timeline' : 'Shipment details'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {activeTab === 'overview' ? (
-        <dl className="grid gap-4 p-5 sm:grid-cols-3 sm:p-7">
-          <div><dt className="text-xs text-gray-500">Service status</dt><dd className="mt-1 text-sm font-semibold text-gray-900">{readableStatus(shipment.status)}</dd></div>
-          <div><dt className="text-xs text-gray-500">Package</dt><dd className="mt-1 text-sm font-semibold text-gray-900">{shipment.package_category || 'Shipment'}{shipment.package_weight ? ` · ${shipment.package_weight} kg` : ''}</dd></div>
-          <div><dt className="text-xs text-gray-500">Booked</dt><dd className="mt-1 text-sm font-semibold text-gray-900">{createdDate || '—'}</dd></div>
-        </dl>
-      ) : (
-        <div className="p-5 sm:p-7">
-          {events.length ? (
-            <ol className="space-y-0">
-              {events.map((event, index) => (
-                <li key={event.id || `${event.created_at}-${index}`} className="relative flex gap-4 pb-6 last:pb-0">
-                  {index < events.length - 1 && <span className="absolute left-[5px] top-3 h-full w-px bg-gray-200" aria-hidden="true" />}
-                  <span className={`relative mt-1.5 h-3 w-3 shrink-0 rounded-full ring-4 ring-white ${index === 0 ? 'bg-[#4043FF]' : 'bg-gray-300'}`} />
+      <article className="rounded-[20px] border border-[#E6E8EE] bg-white p-6 sm:p-7">
+        <h3 className="text-xl font-bold text-[#14202E]">Journey</h3>
+        {events.length ? (
+          <ol className="mt-5">
+            {events.map((event, index) => (
+              <li key={event.id || `${event.created_at}-${index}`} className="relative flex gap-4 pb-6 last:pb-0">
+                {index < events.length - 1 && <span className="absolute left-[9px] top-6 h-[calc(100%-12px)] w-px bg-[#DDE0EA]" aria-hidden="true" />}
+                <span
+                  className={`relative mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 ${index === 0 ? 'border-[#3D47F2] bg-[#3D47F2] ring-4 ring-[#EEF0FF]' : 'border-[#3D47F2] bg-[#AEB3FA]'}`}
+                  aria-hidden="true"
+                />
+                <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4 gap-y-1">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-gray-900">{event.event_name || event.event || event.status || 'Shipment update'}</p>
-                    <p className="mt-1 text-xs text-gray-500">{formatDate(event.created_at || event.timestamp)}{event.location ? ` · ${event.location}` : ''}</p>
+                    <p className={`font-semibold ${index === 0 ? 'text-[#14202E]' : 'text-[#3A4654]'}`}>{event.event_name || event.event || readableStatus(event.status) || 'Shipment update'}</p>
+                    {event.location && <p className="text-sm text-[#5B6675]">{event.location}</p>}
                   </div>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="text-sm text-gray-600">Shipment scans will appear here as the parcel moves through the network.</p>
-          )}
+                  <p className="text-sm text-[#5B6675]">{formatDate(event.created_at || event.timestamp)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-4 text-[15px] text-[#5B6675]">Scans will appear here as your parcel moves: pick-up, hubs, ports, customs and delivery.</p>
+        )}
+
+        <div className="mt-7 grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={shareLink}
+            className="h-12 rounded-full border border-[#3D47F2] px-5 text-sm font-bold text-[#3D47F2] transition-colors hover:bg-[#F3F5FF]"
+          >
+            {copied ? 'Link copied' : 'Share link'}
+          </button>
+          <a
+            href={whatsappHref}
+            className="inline-flex h-12 items-center justify-center rounded-full bg-[#3D47F2] px-5 text-sm font-bold text-white transition-colors hover:bg-[#2A33D6]"
+          >
+            Get WhatsApp updates
+          </a>
         </div>
-      )}
-    </article>
+        <p className="mt-4 text-xs text-[#5B6675]">Proof of delivery (photo and signature) shows once the parcel is delivered.</p>
+      </article>
+    </div>
   )
 }

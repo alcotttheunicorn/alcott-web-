@@ -7,18 +7,25 @@ import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CurrencySelector } from '@/components/ui/CurrencySelector'
 import { useAuth } from '@/hooks/use-auth'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 const navigation = [
     { label: 'Home', href: '/' },
-    { label: 'Ship', href: '#quote' },
-    { label: 'Track', href: '#track' },
+    { label: 'Ship', href: '/#quote' },
+    { label: 'Track', href: '/search' },
+    { label: 'Help', href: '/help' },
     { label: 'Shop & Ship', href: '/shop-and-ship' },
 ]
 
 export function LandingHeader() {
     const { isAuthenticated, logout } = useAuth()
     const router = useRouter()
+    const pathname = usePathname() || '/'
+    const isActive = (href: string) => {
+        if (href === '/') return pathname === '/'
+        if (href.startsWith('/#')) return false
+        return pathname === href || pathname.startsWith(`${href}/`)
+    }
     const [menuOpen, setMenuOpen] = useState(false)
     const [scrolled, setScrolled] = useState(false)
 
@@ -43,7 +50,8 @@ export function LandingHeader() {
                         <Link
                             key={label}
                             href={href}
-                            className={`transition-colors hover:text-[#4043FF] ${label === 'Home' ? 'text-[#4043FF]' : 'text-[#14202E]'}`}
+                            aria-current={isActive(href) ? 'page' : undefined}
+                            className={`transition-colors hover:text-[#4043FF] ${isActive(href) ? 'text-[#4043FF]' : 'text-[#14202E]'}`}
                         >
                             {label}
                         </Link>
