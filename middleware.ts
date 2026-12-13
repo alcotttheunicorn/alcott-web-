@@ -11,6 +11,9 @@ const publicRoutes = [
   '/verify-email',
   '/search',
   '/shop-and-ship',
+  '/terms',
+  '/policies',
+  '/help',
   '/(auth)',
 ]
 
