@@ -35,11 +35,12 @@ export function SidebarLink({ href, icon: Icon, label, active, onClick, hasBadge
                 onClick={onClick}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold transition-colors ${
-                    active ? 'bg-[#EEF0FF] text-[#3D47F2]' : 'text-[#14202E] hover:bg-[#F3F5FF] hover:text-[#3D47F2]'
+                    active ? 'bg-[#3D47F2] text-white shadow-[0_6px_16px_-6px_rgba(61,71,242,0.6)]' : 'text-[#14202E] hover:bg-[#F3F5FF] hover:text-[#3D47F2]'
                 }`}
             >
                 <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{label}</span>
+                {active && <span className="h-1.5 w-1.5 rounded-full bg-[#E5332A] ring-2 ring-white/80" aria-hidden="true" />}
                 {hasBadge && <span className="h-2.5 w-2.5 rounded-full bg-[#E5332A]" aria-label="New messages" />}
             </Link>
         </li>

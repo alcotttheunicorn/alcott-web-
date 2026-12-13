@@ -38,7 +38,8 @@ export function SidebarNav({ activeNav, inboxBadge, onNavigate }: SidebarNavProp
                 </ul>
             </nav>
             <div className="p-3">
-                <div className="rounded-2xl bg-[#3D47F2] p-4 text-white">
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#3D47F2] to-[#2A2FC4] p-4 text-white">
+                    <span className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full border-[10px] border-[#E5332A]/80" aria-hidden="true" />
                     <p className="font-bold">Shipping for a business?</p>
                     <p className="mt-1 text-xs leading-relaxed text-[#DDE0FF]">Credit terms, team access and monthly invoices.</p>
                     <span className="mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide">Business accounts coming soon</span>

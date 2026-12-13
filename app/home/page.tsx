@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { Bot, FileText, Package, Plane, ShoppingCart } from 'lucide-react'
+import { ArrowRight, Bot, CalendarCheck, FileText, Package, Plane, Plus, ShoppingCart, Truck, Wallet } from 'lucide-react'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { useProfile } from '@/hooks/use-profile'
 import { useWalletBalance } from '@/hooks/use-wallet'
@@ -76,59 +76,123 @@ function DashboardContent() {
   ].filter(Boolean)
 
   const stats = [
-    { label: 'Wallet', value: balanceLoading ? '…' : naira(Number(balance) || 0), note: <Link href="/topup" className="font-semibold text-[#3D47F2] hover:underline">Top up</Link> },
-    { label: 'On the way', value: shipmentsLoading ? '…' : String(onTheWay.length), note: nextArrival ? `Next arrives ${shortDate(nextArrival)}` : 'Nothing in transit' },
+    {
+      label: 'On the way',
+      value: shipmentsLoading ? '…' : String(onTheWay.length),
+      note: nextArrival ? `Next arrives ${shortDate(nextArrival)}` : 'Nothing in transit',
+      icon: Truck,
+      accent: 'blue' as const,
+      href: '/orders',
+    },
     {
       label: 'Quotes waiting',
       value: String(quotesWaiting.length),
       note: quotesWaiting[0] ? `${quotesWaiting[0].reference} · valid to ${shortDate(quotesWaiting[0].valid_until)}` : 'No quotes to review',
-      highlight: quotesWaiting.length > 0,
+      icon: Plane,
+      accent: 'red' as const,
+      href: '/freight-quotes',
     },
-    { label: 'Shipped this year', value: shipmentsLoading ? '…' : String(shippedThisYear.length), note: `${naira(spentThisYear)} spent` },
+    {
+      label: 'Shipped this year',
+      value: shipmentsLoading ? '…' : String(shippedThisYear.length),
+      note: `${naira(spentThisYear)} spent`,
+      icon: CalendarCheck,
+      accent: 'blue' as const,
+      href: '/orders',
+    },
   ]
 
   const actions = [
-    { label: 'Send a parcel', href: '/shipment/new', icon: Package, tint: 'bg-[#EEF0FF] text-[#3D47F2]' },
-    { label: 'Freight quote', href: '/freight-quotes?new=1', icon: Plane, tint: 'bg-[#EEF0FF] text-[#3D47F2]' },
-    { label: 'Documents', href: '/wallet?tab=documents', icon: FileText, tint: 'bg-[#E6F4EC] text-[#1E6B3C]' },
+    { label: 'Send a parcel', sub: 'Local and international', href: '/shipment/new', icon: Package, tile: 'bg-[#3D47F2] text-white' },
+    { label: 'Freight quote', sub: 'Air and sea cargo', href: '/freight-quotes?new=1', icon: Plane, tile: 'bg-[#E5332A] text-white' },
+    { label: 'Documents', sub: 'Receipts and papers', href: '/wallet?tab=documents', icon: FileText, tile: 'bg-[#14202E] text-white' },
   ]
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#14202E] sm:text-3xl">
-          {greeting}{firstName ? `, ${firstName}` : ''}
-        </h1>
-        <p className="mt-1 text-[15px] text-[#5B6675]">{summaryParts.length ? `${summaryParts.join(' and ')}.` : 'Everything is up to date.'}</p>
-      </div>
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#3D47F2] via-[#3640E0] to-[#232AB8] p-5 text-white shadow-[0_18px_40px_-18px_rgba(61,71,242,0.75)] sm:p-7">
+        {/* Alcott red swoosh and soft rings for a branded backdrop */}
+        <svg className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 sm:h-80 sm:w-80" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <path d="M30 150 C 60 40, 150 20, 190 70" stroke="#E5332A" strokeWidth="14" strokeLinecap="round" />
+          <circle cx="140" cy="120" r="70" stroke="white" strokeOpacity="0.08" strokeWidth="22" />
+        </svg>
+        <span className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-white/[0.06]" aria-hidden="true" />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className={`${CARD} p-4 sm:p-5`}>
-            <p className="text-sm text-[#5B6675]">{s.label}</p>
-            <p className={`mt-1 text-2xl font-extrabold sm:text-3xl ${s.highlight ? 'text-[#B4470C]' : 'text-[#14202E]'}`}>{s.value}</p>
-            <p className="mt-1 truncate text-xs text-[#5B6675] sm:text-sm">{s.note}</p>
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#C9CCFF]">Your Alcott dashboard</p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {greeting}{firstName ? `, ${firstName}` : ''}
+            </h1>
+            <p className="mt-1 text-[15px] text-[#DDE0FF]">{summaryParts.length ? `${summaryParts.join(' and ')}.` : 'Everything is up to date.'}</p>
           </div>
-        ))}
+
+          <div className="flex flex-col gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#3D47F2]"><Wallet size={20} aria-hidden="true" /></span>
+              <div>
+                <p className="text-sm text-[#DDE0FF]">Wallet balance</p>
+                <p className="text-2xl font-extrabold sm:text-3xl">{balanceLoading ? '…' : naira(Number(balance) || 0)}</p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Link href="/topup" className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-[#3D47F2] hover:bg-[#EEF0FF] sm:flex-none">
+                <Plus size={16} aria-hidden="true" /> Top up
+              </Link>
+              <Link href="/shipment/new" className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#E5332A] px-4 text-sm font-bold text-white shadow-[0_6px_16px_-6px_rgba(229,51,42,0.8)] hover:bg-[#C9241C] sm:flex-none">
+                Ship now <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        {stats.map(({ label, value, note, icon: Icon, accent, href }) => {
+          const hot = accent === 'red' && value !== '0'
+          return (
+            <Link
+              key={label}
+              href={href}
+              className={`${CARD} group relative flex items-center gap-4 overflow-hidden p-4 transition-shadow hover:shadow-md sm:p-5`}
+            >
+              <span className={`absolute inset-y-0 left-0 w-1.5 ${accent === 'red' ? 'bg-[#E5332A]' : 'bg-[#3D47F2]'}`} aria-hidden="true" />
+              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${accent === 'red' ? 'bg-[#FDECEA] text-[#E5332A]' : 'bg-[#EEF0FF] text-[#3D47F2]'}`}>
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm text-[#5B6675]">{label}</p>
+                <p className={`text-2xl font-extrabold sm:text-3xl ${hot ? 'text-[#E5332A]' : 'text-[#14202E]'}`}>{value}</p>
+                <p className="truncate text-xs text-[#5B6675] sm:text-sm">{note}</p>
+              </div>
+            </Link>
+          )
+        })}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {actions.map(({ label, href, icon: Icon, tint }) => (
-          <Link key={label} href={href} className={`${CARD} flex items-center gap-3 p-4 font-bold text-[#14202E] transition-colors hover:border-[#3D47F2] sm:p-5`}>
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint}`}><Icon size={20} aria-hidden="true" /></span>
-            {label}
+        {actions.map(({ label, sub, href, icon: Icon, tile }) => (
+          <Link key={label} href={href} className={`${CARD} group flex items-center gap-3 p-4 transition-all hover:-translate-y-0.5 hover:border-[#3D47F2] hover:shadow-md sm:p-5`}>
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${tile}`}><Icon size={20} aria-hidden="true" /></span>
+            <span className="min-w-0">
+              <span className="block font-bold text-[#14202E] group-hover:text-[#3D47F2]">{label}</span>
+              <span className="hidden truncate text-xs text-[#5B6675] sm:block">{sub}</span>
+            </span>
           </Link>
         ))}
-        <div aria-disabled="true" className={`${CARD} flex cursor-not-allowed items-center gap-3 p-4 font-bold text-[#8A94A6] sm:p-5`}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDECEA] text-[#E5332A] opacity-60"><ShoppingCart size={20} aria-hidden="true" /></span>
-          <span className="min-w-0">Shop &amp; Ship<span className="block text-xs font-semibold">Coming soon</span></span>
+        <div aria-disabled="true" className="relative flex cursor-not-allowed items-center gap-3 overflow-hidden rounded-[20px] border border-dashed border-[#F4B4B0] bg-[#FFF6F5] p-4 sm:p-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FDECEA] text-[#E5332A]"><ShoppingCart size={20} aria-hidden="true" /></span>
+          <span className="min-w-0">
+            <span className="block font-bold text-[#14202E]">Shop &amp; Ship</span>
+            <span className="text-xs font-semibold text-[#E5332A]">Coming soon</span>
+          </span>
         </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.45fr_1fr]">
         <section className={`${CARD} overflow-hidden`} aria-labelledby="recent-activity">
           <div className="flex items-center justify-between px-5 py-4">
-            <h2 id="recent-activity" className="text-lg font-bold text-[#14202E]">Recent activity</h2>
+            <h2 id="recent-activity" className="flex items-center gap-2 text-lg font-bold text-[#14202E]"><span className="h-5 w-1.5 rounded-full bg-[#E5332A]" aria-hidden="true" />Recent activity</h2>
             <Link href="/orders" className="text-sm font-bold text-[#3D47F2] hover:underline">All shipments</Link>
           </div>
           {rows.length === 0 ? (
@@ -141,12 +205,12 @@ function DashboardContent() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="bg-[#F8F9FC] text-[11px] font-bold uppercase tracking-wider text-[#5B6675]">
+                <thead className="bg-[#EEF0FF] text-[11px] font-bold uppercase tracking-wider text-[#3D47F2]">
                   <tr><th className="px-5 py-2.5">Reference</th><th className="px-3 py-2.5">Route</th><th className="px-3 py-2.5">Status</th><th className="px-3 py-2.5">When</th><th className="px-5 py-2.5"><span className="sr-only">Open</span></th></tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.key} className="border-t border-[#EEF0F5]">
+                    <tr key={r.key} className="border-t border-[#EEF0F5] transition-colors hover:bg-[#F7F8FF]">
                       <td className="px-5 py-3.5 font-bold text-[#14202E]">{r.reference}</td>
                       <td className="px-3 py-3.5 text-[#3A4654]">{r.route}</td>
                       <td className="px-3 py-3.5"><StatusPill tone={r.status.tone}>{r.status.label}</StatusPill></td>
@@ -161,7 +225,8 @@ function DashboardContent() {
         </section>
 
         <section className={`${CARD} overflow-hidden`} aria-labelledby="assistant">
-          <div className="flex items-center gap-3 bg-[#3D47F2] px-5 py-4 text-white">
+          <div className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-r from-[#3D47F2] to-[#2A2FC4] px-5 py-4 text-white">
+            <span className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full border-[8px] border-[#E5332A]/80" aria-hidden="true" />
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15"><Bot size={18} aria-hidden="true" /></span>
             <div>
               <h2 id="assistant" className="font-bold">Alcott assistant</h2>
