@@ -10,24 +10,37 @@ interface SidebarLinkProps {
     active?: boolean
     onClick?: () => void
     hasBadge?: boolean
+    comingSoon?: boolean
 }
 
-export function SidebarLink({ href, icon: Icon, label, active, onClick, hasBadge }: SidebarLinkProps) {
+export function SidebarLink({ href, icon: Icon, label, active, onClick, hasBadge, comingSoon }: SidebarLinkProps) {
+    if (comingSoon) {
+        return (
+            <li>
+                <span
+                    aria-disabled="true"
+                    className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#8A94A6]"
+                >
+                    <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                    <span className="shrink-0 rounded-full bg-[#F1F3F7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#5B6675]">Soon</span>
+                </span>
+            </li>
+        )
+    }
     return (
         <li>
             <Link
                 href={href}
                 onClick={onClick}
-                className={`flex items-center px-4 py-3 rounded-lg transition-colors font-bold relative ${
-                    active ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                    active ? 'bg-[#EEF0FF] text-[#3D47F2]' : 'text-[#14202E] hover:bg-[#F3F5FF] hover:text-[#3D47F2]'
                 }`}
-
             >
-                <Icon className="w-5 h-5 mr-3" />
-                {label}
-                {hasBadge && (
-                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-blue-400 rounded-full" />
-                )}
+                <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+                {hasBadge && <span className="h-2.5 w-2.5 rounded-full bg-[#E5332A]" aria-label="New messages" />}
             </Link>
         </li>
     )

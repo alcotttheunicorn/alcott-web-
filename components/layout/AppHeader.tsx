@@ -1,8 +1,10 @@
-﻿'use client'
+'use client'
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useProfile } from '@/hooks/use-profile'
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
 import { HeaderActions } from './HeaderActions'
 
 interface HeaderTitleConfig {
@@ -67,7 +69,7 @@ export function AppHeader({
     }
 
     return (
-        <header className="bg-white border-b border-gray-200 px-6 py-4 shrink-0">
+        <header className="sticky top-0 z-30 shrink-0 border-b border-[#EEF0F5] bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
             <div className="mx-auto flex w-full max-w-8xl items-center justify-between gap-2">
                 <button onClick={onToggleMobileMenu} className="lg:hidden p-2 rounded-lg hover:bg-gray-100 shrink-0">
                     <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,11 +100,11 @@ export function AppHeader({
                         </svg>
                         <input
                             type="text"
-                            placeholder={searchPlaceholder ?? 'Enter Tracking Number, Name or Email'}
+                            placeholder={searchPlaceholder ?? 'Track a shipment or search'}
                             value={searchValue}
                             onChange={(e) => setSearchValue(e.target.value)}
                             onFocus={handleSearchFocus}
-                            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border-0 rounded-lg focus:ring-2 focus:ring-[#4043FF] focus:bg-white text-gray-900 placeholder:text-gray-500 font-bold"
+                            className="w-full rounded-full border-0 bg-[#F3F5FF] py-2.5 pl-10 pr-4 text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:bg-white focus:ring-2 focus:ring-[#3D47F2]"
 
                         />
                         {isSearchFocused && !searchOnNavigateToSearchPage && (
@@ -133,6 +135,15 @@ export function AppHeader({
                 )}
 
                 {!headerTitle && !showSearch && <div className="flex-1" />}
+
+                {!isAdmin && (
+                    <Link
+                        href="/shipment/new"
+                        className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-[#3D47F2] px-5 text-sm font-bold text-white transition-colors hover:bg-[#2A33D6] md:inline-flex"
+                    >
+                        <Plus size={18} aria-hidden="true" /> New shipment
+                    </Link>
+                )}
 
                 <HeaderActions showCurrencySelector={showCurrencySelector} showNotifications={showNotifications} isAdmin={isAdmin} />
             </div>

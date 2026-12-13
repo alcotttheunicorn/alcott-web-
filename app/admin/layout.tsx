@@ -9,6 +9,7 @@ import { useState } from 'react'
 
 const sidebarLinks = [
     { href: '/admin/orders', label: 'Orders', icon: 'orders' },
+    { href: '/admin/freight-quotes', label: 'Freight Quotes', icon: 'freight' },
     { href: '/admin/rates', label: 'Rates Check', icon: 'rates' },
     { href: '/admin/surcharges', label: 'Surcharges', icon: 'surcharge' },
     { href: '/admin/categories', label: 'Categories', icon: 'categories' },
@@ -18,6 +19,7 @@ const sidebarLinks = [
 
 const settingsLinks = [
     { href: '/admin/settings/policies', label: 'Policies', icon: 'policies' },
+    { href: '/admin/settings/insurance', label: 'Insurance', icon: 'policies' },
     { href: '/admin/settings/activity-logs', label: 'Activity Logs', icon: 'logs' },
 ]
 
@@ -34,6 +36,12 @@ function SidebarIcon({ type }: { type: string }) {
             return (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            )
+        case 'freight':
+            return (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
                 </svg>
             )
         case 'rates':

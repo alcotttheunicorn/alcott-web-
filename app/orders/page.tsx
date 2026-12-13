@@ -1,165 +1,170 @@
 'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { useShipments } from '@/hooks/use-shipments'
+import { useFreightQuotes } from '@/hooks/use-dashboard'
+import { CARD, EmptyRow, PageHeader, StatusPill, Tabs, longDate, naira, quoteStatus, shipmentStatus, shortDate } from '@/components/dashboard/ui'
 import type { ShipmentData } from '@/lib/api/types'
 
-type OrderStatus = 'all' | 'pending' | 'onprocess' | 'delivered'
+type Filter = 'all' | 'unpaid' | 'moving' | 'delivered' | 'freight'
 
-interface Order {
-  id: string
-  trackingNumber: string
-  status: OrderStatus
-  statusText: string
-  statusLabel: string
-  statusColor: string
-  raw: ShipmentData
+const city = (value?: string | null) => (value || '').split(',')[0].trim() || '—'
+
+function matches(s: ShipmentData, filter: Filter) {
+  if (filter === 'all') return true
+  if (filter === 'unpaid') return s.status === 'UNPAID'
+  if (filter === 'moving') return s.status === 'SUBMITTED' || s.status === 'ON_PROCESS'
+  if (filter === 'delivered') return s.status === 'DELIVERED'
+  return false
 }
 
-function normalizeShipmentStatus(status?: string) {
-  return String(status ?? '').trim().toUpperCase()
+function ShipmentPanel({ s }: { s: ShipmentData }) {
+  const status = shipmentStatus(s.status)
+  const pickupDate = s.pickup_date as string | undefined
+  const rows: [string, string][] = [
+    ['From', s.sender_address || '—'],
+    ['To', s.receiver_address || '—'],
+    ['Receiver', s.receiver_name || '—'],
+    ['Package', `${s.package_category ? String(s.package_category).replace(/_/g, ' ').toLowerCase() : 'Parcel'} · ${s.package_weight ?? '—'} kg`],
+    ['Price', naira(Number(s.price))],
+  ]
+  if (pickupDate) rows.push(['Pick-up', `${longDate(pickupDate)} · ${String(s.pickup_window || '').replace('-', '–')}`])
+  if (s.insured) rows.push(['Insurance', `Insured${s.insurance_fee ? ` (${naira(Number(s.insurance_fee))})` : ''}`])
+  rows.push(['Arrives', s.estimated_delivery_date ? longDate(s.estimated_delivery_date) : s.status === 'DELIVERED' ? 'Delivered' : 'To be confirmed'])
+
+  return (
+    <aside className={`${CARD} p-6 lg:sticky lg:top-24`} aria-label="Shipment summary">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs text-[#5B6675]">{s.tracking_id ? 'Tracking number' : 'Draft'}</p>
+          <h2 className="text-xl font-extrabold text-[#14202E]">{s.tracking_id || `Booked ${shortDate(s.created_at)}`}</h2>
+        </div>
+        <StatusPill tone={status.tone}>{status.label}</StatusPill>
+      </div>
+      <dl className="mt-4 divide-y divide-[#EEF0F5]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[90px_1fr] gap-3 py-2.5 text-sm">
+            <dt className="text-[#5B6675]">{k}</dt>
+            <dd className="font-semibold text-[#14202E]">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-5 grid grid-cols-2 gap-2.5">
+        {s.status === 'UNPAID' ? (
+          <Link href={`/orders/${s.id}`} className="col-span-2 flex h-12 items-center justify-center rounded-full bg-[#3D47F2] font-bold text-white hover:bg-[#2A33D6]">Review and pay</Link>
+        ) : (
+          <>
+            <Link href={`/search?tracking-id=${encodeURIComponent(s.tracking_id || '')}`} className="flex h-12 items-center justify-center rounded-full bg-[#3D47F2] text-sm font-bold text-white hover:bg-[#2A33D6]">Full tracking</Link>
+            <Link href={`/orders/${s.id}`} className="flex h-12 items-center justify-center rounded-full border border-[#3D47F2] text-sm font-bold text-[#3D47F2] hover:bg-[#F3F5FF]">Order details</Link>
+          </>
+        )}
+      </div>
+      <Link href="/inbox" className="mt-4 inline-block text-sm font-semibold text-[#3D47F2] underline underline-offset-2">Report a problem with this shipment</Link>
+    </aside>
+  )
 }
 
-function mapShipmentToOrder(s: ShipmentData): Order {
-  const statusKey = normalizeShipmentStatus(s.status)
-  const statusMap: Record<string, { status: OrderStatus; text: string; label: string; color: string }> = {
-    UNPAID: { status: 'pending', text: 'Awaiting payment', label: 'Unpaid', color: 'bg-gray-100 text-gray-700' },
-    PAYMENT_PENDING: { status: 'pending', text: 'Awaiting payment', label: 'Unpaid', color: 'bg-gray-100 text-gray-700' },
-    SUBMITTED: { status: 'pending', text: 'Awaiting pickup', label: 'Submitted', color: 'bg-yellow-100 text-yellow-700' },
-    PENDING: { status: 'pending', text: 'Awaiting pickup', label: 'Pending', color: 'bg-yellow-100 text-yellow-700' },
-    PICKUP_SCHEDULED: { status: 'pending', text: 'Pickup scheduled', label: 'Pending', color: 'bg-yellow-100 text-yellow-700' },
-    ON_PROCESS: { status: 'onprocess', text: 'On transit', label: 'On Process', color: 'bg-[#4043FF] text-white' },
-    IN_TRANSIT: { status: 'onprocess', text: 'On transit', label: 'On Process', color: 'bg-[#4043FF] text-white' },
-    SHIPPED: { status: 'onprocess', text: 'On transit', label: 'Shipped', color: 'bg-[#4043FF] text-white' },
-    DELIVERED: { status: 'delivered', text: 'Package received', label: 'Completed', color: 'bg-green-100 text-green-700' },
-    COMPLETED: { status: 'delivered', text: 'Package received', label: 'Completed', color: 'bg-green-100 text-green-700' },
-  }
+function ShipmentsContent() {
+  const router = useRouter()
+  const [filter, setFilter] = useState<Filter>('all')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const { data = [], isLoading } = useShipments({ limit: 100 })
+  const { data: quoteData } = useFreightQuotes()
+  const shipments = data as ShipmentData[]
+  const visible = useMemo(() => shipments.filter((s) => matches(s, filter)), [shipments, filter])
+  const selected = visible.find((s) => s.id === selectedId) ?? visible[0]
+  const quotes = quoteData?.data ?? []
 
-  const mapped = statusMap[statusKey] ?? {
-    status: statusKey === 'DELIVERED' || statusKey === 'COMPLETED' ? 'delivered' : 'pending',
-    text: s.status || 'Processing',
-    label: s.status || 'Pending',
-    color: 'bg-gray-100 text-gray-600',
-  }
+  return (
+    <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <PageHeader
+        title="Shipments"
+        actions={
+          <Tabs
+            label="Filter shipments"
+            value={filter}
+            onChange={(f) => { setFilter(f); setSelectedId(null) }}
+            options={[['all', 'All'], ['unpaid', 'Awaiting payment'], ['moving', 'On the way'], ['delivered', 'Delivered'], ['freight', 'Freight']]}
+          />
+        }
+      />
 
-  return {
-    id: s.id,
-    trackingNumber: s.tracking_id || '—',
-    status: mapped.status,
-    statusText: mapped.text,
-    statusLabel: mapped.label,
-    statusColor: mapped.color,
-    raw: s,
-  }
+      {filter === 'freight' ? (
+        <section className={`${CARD} overflow-hidden`}>
+          {quotes.length === 0 ? (
+            <EmptyRow>No freight quotes yet. <Link href="/freight-quotes?new=1" className="font-bold text-[#3D47F2]">Request one</Link>.</EmptyRow>
+          ) : (
+            <ul className="divide-y divide-[#EEF0F5]">
+              {quotes.map((q) => {
+                const s = quoteStatus(q.status)
+                return (
+                  <li key={q.id}>
+                    <Link href={`/freight-quotes/${q.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#F8F9FC]">
+                      <span className="min-w-0">
+                        <b className="block text-[#14202E]">{q.reference}</b>
+                        <span className="block truncate text-sm text-[#5B6675]">{city(q.origin_address)} → {city(q.destination_address)} · {q.mode === 'AIR' ? 'Air' : 'Sea'} freight</span>
+                      </span>
+                      <StatusPill tone={s.tone}>{s.label}</StatusPill>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+          <section className={`${CARD} overflow-hidden`}>
+            {isLoading ? (
+              <EmptyRow>Loading…</EmptyRow>
+            ) : visible.length === 0 ? (
+              <EmptyRow>
+                {filter === 'all' ? <>No shipments yet. <Link href="/shipment/new" className="font-bold text-[#3D47F2]">Send a parcel</Link>.</> : 'No shipments here.'}
+              </EmptyRow>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] text-left text-sm">
+                  <thead className="bg-[#F8F9FC] text-[11px] font-bold uppercase tracking-wider text-[#5B6675]">
+                    <tr><th className="px-5 py-2.5">Reference</th><th className="px-3 py-2.5">Route</th><th className="px-3 py-2.5">Status</th></tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((s) => {
+                      const st = shipmentStatus(s.status)
+                      const active = selected?.id === s.id
+                      return (
+                        <tr
+                          key={s.id}
+                          tabIndex={0}
+                          aria-selected={active}
+                          onClick={() => (window.innerWidth < 1024 ? router.push(`/orders/${s.id}`) : setSelectedId(s.id))}
+                          onKeyDown={(e) => { if (e.key === 'Enter') setSelectedId(s.id) }}
+                          className={`cursor-pointer border-t border-[#EEF0F5] outline-none focus-visible:bg-[#F3F5FF] ${active ? 'bg-[#F3F5FF]' : 'hover:bg-[#F8F9FC]'}`}
+                        >
+                          <td className="px-5 py-3.5"><b className="block text-[#14202E]">{s.tracking_id || 'Draft'}</b><span className="text-xs text-[#5B6675]">{shortDate(s.created_at)}</span></td>
+                          <td className="px-3 py-3.5 text-[#3A4654]">{city(s.sender_city || s.sender_address)} → {city(s.receiver_city || s.receiver_address)}</td>
+                          <td className="px-3 py-3.5"><StatusPill tone={st.tone}>{st.label}</StatusPill></td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <div className="hidden lg:block">{selected && <ShipmentPanel s={selected} />}</div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function OrdersPage() {
-  const router = useRouter()
-  const [activeStatus, setActiveStatus] = useState<OrderStatus>('all')
-  const { data: shipmentData = [], isLoading: loading } = useShipments({ limit: 100 })
-
-  const orders = shipmentData.map(mapShipmentToOrder)
-  const visibleOrders = activeStatus === 'all' ? orders : orders.filter((order) => order.status === activeStatus)
-
   return (
-    <UserAppLayout activeNav="orders">
-      <div className="mx-auto w-full max-w-8xl px-4 py-4 lg:px-6 lg:py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <button
-            onClick={() => router.back()}
-            className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-          >
-            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Orders</h1>
-        </div>
-
-        <div className="flex flex-wrap gap-2 sm:gap-3 mb-6">
-          {(['all', 'pending', 'onprocess', 'delivered'] as OrderStatus[]).map((status) => (
-            <button
-              key={status}
-              onClick={() => setActiveStatus(status)}
-              className={`px-4 sm:px-6 py-2.5 rounded-full font-semibold text-sm transition-colors whitespace-nowrap ${
-                activeStatus === status
-                  ? 'bg-[#4043FF] text-white'
-                  : 'bg-white border border-gray-300 text-gray-600 hover:border-[#4043FF] hover:text-[#4043FF]'
-              }`}
-
-            >
-              {status === 'all' ? 'All' : status === 'pending' ? 'Pending' : status === 'onprocess' ? 'On Process' : 'Delivered'}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-4">
-          {loading ? (
-            <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4043FF]"></div>
-            </div>
-          ) : visibleOrders.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-500">No orders found</p>
-            </div>
-          ) : (
-            visibleOrders.map((order, index) => (
-              <div
-                key={order.id}
-                onClick={() => router.push(`/orders/${order.id}`)}
-                className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 flex-1 min-w-0">
-                    <div className="w-12 h-12 flex items-center justify-center rounded-full bg-[#E8E9FF] shrink-0">
-                      {order.status === 'onprocess' ? (
-                        <svg className="w-6 h-6 text-[#4043FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
-                        </svg>
-                      ) : (
-                        <svg className="w-6 h-6 text-[#4043FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-gray-900 truncate">
-                        {order.trackingNumber}
-                      </h3>
-                      <p className="text-sm text-gray-500 truncate">
-                        {order.statusText}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0">
-                    <span className={`px-4 py-1.5 rounded-full text-xs font-semibold ${order.statusColor}`}>
-                      {order.statusLabel}
-                    </span>
-                  </div>
-                </div>
-
-                {index === 0 && (
-                  <div className="mt-4">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        router.push(`/search?q=${encodeURIComponent(order.trackingNumber)}`)
-                      }}
-                      className="w-full bg-[#4043FF] text-white py-3 rounded-lg font-semibold hover:bg-[#3333CC] transition-colors"
-
-                    >
-                      Track
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+    <UserAppLayout activeNav="orders" contentBgClass="bg-[#F6F7FB]">
+      <ShipmentsContent />
     </UserAppLayout>
   )
 }

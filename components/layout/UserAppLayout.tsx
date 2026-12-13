@@ -74,7 +74,7 @@ function UserAppLayoutInner({
     }
   }, [hasProfileName, setupPromptedOnMount])
   const returnedFromSetup = needsProfileSetup && setupPromptedOnMount
-  const onLandingPage = pathname === '/home' || pathname === '/settings' || pathname === '/orders' || pathname === '/inbox'
+  const onLandingPage = ['/home', '/settings', '/orders', '/inbox', '/wallet', '/freight-quotes'].includes(pathname)
   const showWelcomeModal = needsProfileSetup && onLandingPage && !returnedFromSetup
   const forceSetupRedirect = needsProfileSetup && (!onLandingPage || returnedFromSetup)
 
@@ -88,6 +88,7 @@ function UserAppLayoutInner({
   let resolvedActiveNav = activeNav
   if (!resolvedActiveNav) {
     for (const item of NAV_ITEMS) {
+      if (item.comingSoon) continue
       if (pathname === item.href || pathname.startsWith(item.href + '/')) {
         resolvedActiveNav = item.key
         break

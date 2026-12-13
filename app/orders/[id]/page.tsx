@@ -177,6 +177,12 @@ function OrderDetailContent() {
                 {shipment.shipment_value != null && (
                   <div className="flex justify-between"><dt>Declared value</dt><dd className="text-gray-900">{shipment.shipment_value.toLocaleString()} {shipment.shipment_value_currency ?? 'NGN'}</dd></div>
                 )}
+                {Boolean(shipment.insured) && (
+                  <div className="flex justify-between"><dt>Insurance</dt><dd className="text-gray-900">Insured{shipment.insurance_fee ? ` · ₦${Number(shipment.insurance_fee).toLocaleString()}` : ''}</dd></div>
+                )}
+                {typeof shipment.pickup_date === 'string' && shipment.pickup_date && (
+                  <div className="flex justify-between"><dt>Pick-up</dt><dd className="text-gray-900">{new Date(shipment.pickup_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}{shipment.pickup_window ? ` · ${String(shipment.pickup_window).replace('-', '–')}` : ''}</dd></div>
+                )}
                 {shipment.price != null && (
                   <div className="flex justify-between"><dt>Price</dt><dd className="text-gray-900">₦{Number(shipment.price).toLocaleString()}</dd></div>
                 )}
