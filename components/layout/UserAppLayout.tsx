@@ -14,6 +14,9 @@ import { MobileBottomNav } from './MobileBottomNav'
 import { AppHeader } from './AppHeader'
 import { ProfileWelcomeModal } from '@/components/shared/profile-welcome-modal'
 import { VerifyPaymentHandler } from '@/components/wallet/verify-payment-handler'
+import { TopContactBar } from '@/components/landing/TopContactBar'
+import { LandingHeader } from '@/components/landing/LandingHeader'
+import { Footer } from '@/components/footer'
 
 interface HeaderTitleConfig {
   title: string
@@ -31,6 +34,9 @@ interface UserAppLayoutProps {
   showSearch?: boolean
   contentBgClass?: string
   inboxBadge?: boolean
+  // Lets logged-out visitors see the page inside the public site header and
+  // footer instead of being sent to sign-in (Terms, Privacy, Help).
+  allowGuests?: boolean
 }
 
 function UserAppLayoutInner({
@@ -143,7 +149,41 @@ function UserAppLayoutInner({
   )
 }
 
-export function UserAppLayout(props: UserAppLayoutProps) {
+function hasStoredToken(): boolean {
+  try {
+    return Boolean(
+      window.localStorage.getItem('authToken') ?? window.sessionStorage.getItem('authToken'),
+    )
+  } catch {
+    return false
+  }
+}
+
+export function UserAppLayout({ allowGuests, ...props }: UserAppLayoutProps) {
+  // null until mounted, so server and first client render match.
+  const [signedIn, setSignedIn] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    setSignedIn(hasStoredToken())
+  }, [])
+
+  if (allowGuests) {
+    if (signedIn === null) return null
+    if (!signedIn) {
+      return (
+        <div className="min-h-screen flex flex-col bg-white">
+          <TopContactBar />
+          <LandingHeader />
+          <main className={`flex-1 w-full ${props.contentBgClass ?? 'bg-white'}`}>
+            <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">{props.children}</div>
+          </main>
+          <Footer />
+        </div>
+      )
+    }
+    return <UserAppLayoutInner {...props} />
+  }
+
   return (
     <AuthGuard>
       <UserAppLayoutInner {...props} />

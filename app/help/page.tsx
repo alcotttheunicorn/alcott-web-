@@ -71,7 +71,7 @@ export default function HelpCenterPage() {
   })
 
   return (
-    <UserAppLayout activeNav="home" contentBgClass="bg-white">
+    <UserAppLayout activeNav="home" contentBgClass="bg-white" allowGuests>
         <div className="mx-auto w-full max-w-8xl px-4 py-4 lg:px-6 lg:py-6">
             {/* Page Header */}
             <div className="flex items-center gap-3 mb-6">
