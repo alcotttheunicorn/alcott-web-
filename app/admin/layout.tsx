@@ -37,7 +37,7 @@ const GROUPS: NavGroup[] = [
       { href: '/admin/users', label: 'Users', icon: Users, area: 'users' },
       { href: '/admin/inbox', label: 'Support inbox', icon: Headphones, area: 'users' },
       { href: '/admin/rates', label: 'Rate checks', icon: Scale, area: 'users' },
-      { href: '#messages', label: 'Messages & promos', icon: Megaphone, area: 'users', soon: true },
+      { href: '/admin/messages', label: 'Messages & promos', icon: Megaphone, area: 'users' },
       { href: '#business', label: 'Business accounts', icon: Building2, area: 'users', soon: true },
     ],
   },
@@ -65,7 +65,7 @@ const GROUPS: NavGroup[] = [
   },
   {
     title: 'Insights',
-    items: [{ href: '#reports', label: 'Reports', icon: BarChart3, area: 'finance', soon: true }],
+    items: [{ href: '/admin/reports', label: 'Reports', icon: BarChart3, area: 'finance' }],
   },
   {
     title: 'System',

@@ -10,7 +10,7 @@ import { useProfile } from '@/hooks/use-profile'
 
 const settings = [
   { label: 'Edit Profile', Icon: UserRound, href: '/profile-setup' }, 
-  { label: 'Notification', Icon: Bell }, 
+  { label: 'Notifications', Icon: Bell, href: '/settings/notifications' },
   { label: 'Payment', Icon: CreditCard }, 
   { label: 'Security', Icon: Shield }, 
   { label: 'Language', Icon: Languages, subtitle: 'English (US)' }, 
