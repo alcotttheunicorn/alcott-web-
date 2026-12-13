@@ -30,6 +30,10 @@ export interface CreateShipmentRequest {
   package_height?: number
   shipment_value?: number
   shipment_value_currency?: string
+  insured?: boolean
+  pickup_date?: string
+  pickup_window?: string
+  pickup_instructions?: string
 }
 
 export interface CategorySurcharge {

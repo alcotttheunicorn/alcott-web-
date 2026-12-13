@@ -105,6 +105,11 @@ export interface ShipmentData {
   currency?: string
   estimated_delivery_date?: string | null
   created_at?: string
+  pickup_date?: string | null
+  pickup_window?: string | null
+  pickup_instructions?: string | null
+  insured?: boolean
+  insurance_fee?: number | null
   [key: string]: unknown
 }
 

@@ -76,7 +76,7 @@ export default function TransactionHistoryPage() {
   }
 
   return (
-    <UserAppLayout activeNav="home" headerTitle={{ title: 'Transaction History' }}>
+    <UserAppLayout activeNav="wallet" headerTitle={{ title: "Transaction History" }}>
       <div className="mx-auto w-full max-w-8xl px-4 py-4 lg:px-6 lg:py-6">
         {/* Transaction List */}
         <div className="space-y-0">

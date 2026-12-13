@@ -23,6 +23,8 @@ import { TextareaRow } from '@/components/shipment/TextareaRow'
 import { CountryCodeSelect } from '@/components/shipment/CountryCodeSelect'
 import { getDialCode, validatePhoneNumber } from '@/lib/countries'
 import { useShipmentWizard } from '@/hooks/use-shipment-wizard'
+import { BookingExtras, EMPTY_EXTRAS, SavedAddressPicker, useInsuranceFee, type BookingExtrasValue } from '@/components/dashboard/BookingExtras'
+import type { SavedAddress } from '@/lib/api/dashboard-api'
 import type {
   ShipmentContact,
   ShipmentPaymentSelection,
@@ -137,6 +139,21 @@ export default function NewShipmentPage() {
     initialPayment,
   })
 
+  const [extras, setExtras] = useState<BookingExtrasValue>(EMPTY_EXTRAS)
+  const insurance = useInsuranceFee(pkg.declaredValue, pkg.declaredValueCurrency, exchangeRate?.ngn_per_usd)
+  const insuranceFee = extras.insured && insurance.available ? insurance.fee : 0
+
+  const fromSaved = (a: SavedAddress, current: ShipmentContact): ShipmentContact => ({
+    ...current,
+    name: a.contact_name,
+    phone: a.phone_number,
+    email: a.email || current.email,
+    city: a.city,
+    address: a.address,
+    zipCode: a.zip_code || '',
+    addressDetails: a.address_details || '',
+  })
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [quotedAmountNGN, setQuotedAmountNGN] = useState<number | null>(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
@@ -168,7 +185,8 @@ export default function NewShipmentPage() {
     }
   }, [currentStep])
 
-  const totalAmount = quotedAmountNGN
+  // The quote covers shipping; insurance is added on top when chosen.
+  const totalAmount = quotedAmountNGN != null ? quotedAmountNGN + insuranceFee : null
 
   useEffect(() => {
     // The quote is needed on the payment step too, so the amount is visible
@@ -305,6 +323,9 @@ export default function NewShipmentPage() {
       package_height: parseFloat(heightInCm.toFixed(2)),
       shipment_value: declaredValue != null ? declaredValue : undefined,
       shipment_value_currency: declaredValue != null ? (pkg.declaredValueCurrency || 'NGN') : undefined,
+      insured: insuranceFee > 0,
+      ...(extras.pickupDate && extras.pickupWindow ? { pickup_date: extras.pickupDate, pickup_window: extras.pickupWindow } : {}),
+      pickup_instructions: extras.pickupInstructions.trim() || undefined,
     }
 
     try {
@@ -404,19 +425,17 @@ export default function NewShipmentPage() {
   }
 
   return (
-    <UserAppLayout activeNav="orders" searchOnNavigateToSearchPage={false}>
-      <div className="mx-auto w-full max-w-8xl px-4 py-4 lg:px-6 lg:py-6">
+    <UserAppLayout activeNav="ship" searchOnNavigateToSearchPage={false} contentBgClass="bg-[#F6F7FB]">
+      <div className="mx-auto w-full max-w-[1000px] px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={handleBack} className="p-2 rounded-full hover:bg-gray-100 transition-colors">
+          <button onClick={handleBack} aria-label="Back" className="p-2 rounded-full hover:bg-white transition-colors">
             <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
           <div>
-            <h1 className="text-xl lg:text-2xl font-bold text-gray-900">
-              {currentStep === 'sender' ? 'New Shipment' : 'Make Order'}
-            </h1>
-            <p className="text-sm text-gray-500">Step {activeIndex + 1} of {steps.length}</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#14202E] sm:text-3xl">Send a parcel</h1>
+            <p className="text-sm text-[#5B6675]">Step {activeIndex + 1} of {steps.length} · Every charge shown before you pay.</p>
           </div>
         </div>
 
@@ -424,6 +443,12 @@ export default function NewShipmentPage() {
           <Stepper steps={steps} activeIndex={activeIndex} />
 
           <div className="max-w-8xl w-full mx-auto space-y-5 lg:space-y-6">
+            {currentStep === 'sender' && (
+              <SavedAddressPicker label="Pick up from a saved address" onPick={(a) => setSender(fromSaved(a, sender))} />
+            )}
+            {currentStep === 'receiver' && (
+              <SavedAddressPicker label="Deliver to a saved address" onPick={(a) => setReceiver(fromSaved(a, receiver))} />
+            )}
             {currentStep === 'sender' && (
               <SenderForm
                 data={sender}
@@ -442,6 +467,15 @@ export default function NewShipmentPage() {
                 canContinue={receiverCanContinue}
                 sanitizePhone={sanitizePhoneInput}
                 phoneError={receiverPhoneValidation.valid ? undefined : receiverPhoneValidation.message}
+              />
+            )}
+            {currentStep === 'package' && (
+              <BookingExtras
+                value={extras}
+                onChange={setExtras}
+                declaredValue={pkg.declaredValue}
+                declaredCurrency={pkg.declaredValueCurrency}
+                ngnPerUsd={exchangeRate?.ngn_per_usd}
               />
             )}
             {currentStep === 'package' && (
@@ -471,6 +505,16 @@ export default function NewShipmentPage() {
                   setQuoteRetry((current) => current + 1)
                 }}
               />
+            )}
+            {currentStep === 'finish' && (extras.insured || extras.pickupDate) && (
+              <div className="rounded-2xl border border-[#E6E8EE] bg-white p-5 text-sm">
+                {extras.pickupDate && extras.pickupWindow && (
+                  <p className="flex justify-between gap-4 py-1"><span className="text-[#5B6675]">Pick-up</span><b className="text-[#14202E]">{new Date(`${extras.pickupDate}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })} · {extras.pickupWindow.replace('-', '–')}</b></p>
+                )}
+                {insuranceFee > 0 && (
+                  <p className="flex justify-between gap-4 py-1"><span className="text-[#5B6675]">Insurance (included in total)</span><b className="text-[#14202E]">₦{insuranceFee.toLocaleString()}</b></p>
+                )}
+              </div>
             )}
             {currentStep === 'finish' && (
               <ReviewSummary

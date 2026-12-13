@@ -9,6 +9,7 @@ import { OrderInfoBar } from '@/components/admin/OrderInfoBar'
 import { DetailInfoCard } from '@/components/admin/DetailInfoCard'
 import { ActionsCard, type CompleteMethod } from '@/components/admin/ActionsCard'
 import { DeliveryInfoCard } from '@/components/admin/DeliveryInfoCard'
+import { CustomerDocumentsPanel } from '@/components/admin/CustomerDocumentsPanel'
 import { EventLogCard } from '@/components/admin/EventLogCard'
 import { FinanceCard } from '@/components/admin/FinanceCard'
 import { EmptyState } from '@/components/shared/EmptyState'
@@ -345,6 +346,28 @@ export default function OrderDetailsPage() {
             disabled={busy}
             onSave={handleSaveFinance}
           />
+
+          {(Boolean(shipment.insured) || Boolean(shipment.pickup_date)) && (
+            <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm lg:p-5">
+              <h3 className="text-sm font-bold text-gray-900">Pick-up and insurance</h3>
+              {typeof shipment.pickup_date === 'string' && shipment.pickup_date && (
+                <p className="mt-2 text-gray-700">
+                  Pick-up: <b>{new Date(shipment.pickup_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</b>
+                  {shipment.pickup_window ? ` · ${String(shipment.pickup_window).replace('-', '–')}` : ''}
+                </p>
+              )}
+              {typeof shipment.pickup_instructions === 'string' && shipment.pickup_instructions && (
+                <p className="mt-1 text-gray-700">Rider note: {shipment.pickup_instructions}</p>
+              )}
+              {Boolean(shipment.insured) && (
+                <p className="mt-2 text-gray-700">
+                  Insured · fee ₦{Number(shipment.insurance_fee || 0).toLocaleString()} on a declared value of {Number(shipment.shipment_value || 0).toLocaleString()} {String(shipment.shipment_value_currency || 'NGN')} (included in the price)
+                </p>
+              )}
+            </div>
+          )}
+
+          <CustomerDocumentsPanel shipmentId={String(shipment.id)} />
         </div>
       </div>
     </div>
