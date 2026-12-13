@@ -21,7 +21,7 @@ const urbanist = Urbanist({
 });
 
 export const metadata: Metadata = {
-  title: 'Alcott Shipping Service',
+  title: 'Alcott Logistics | Shipping, Freight & Delivery in Nigeria',
   description: 'Ship and track packages worldwide with Alcott.',
 }
 
