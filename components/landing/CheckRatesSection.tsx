@@ -557,7 +557,7 @@ export function CheckRatesSection({
                     </TabsContent>
                 </Tabs>
                 <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#EEF0F5] pt-4 text-xs text-[#5B6675]">
-                    <span>Fully insured</span>
+                    <span>Insurance available</span>
                     <span>Real-time tracking</span>
                     <span>220+ global destinations</span>
                 </div>

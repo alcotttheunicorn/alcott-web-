@@ -35,7 +35,7 @@ const stats = [
   { value: '220+', label: 'Global destinations' },
 ]
 
-const trustItems = ['Fully insured', 'Real-time tracking', '220+ global destinations']
+const trustItems = ['Insurance available', 'Real-time tracking', '220+ global destinations']
 
 export function ShipmentBookingHero({
   pickupAddress,
