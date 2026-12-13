@@ -80,6 +80,7 @@ export function useAdminAllUsers() {
 export function useAdminShipments(params?: {
   status?: string | string[]
   user_id?: string
+  search?: string
   page?: number
   limit?: number
 }) {
@@ -93,15 +94,16 @@ export function useAdminShipments(params?: {
       : undefined
 
   return useQuery({
-    queryKey: [...queryKeys.admin.shipments, JSON.stringify(statuses), params?.user_id, params?.page, params?.limit],
+    queryKey: [...queryKeys.admin.shipments, JSON.stringify(statuses), params?.user_id, params?.search, params?.page, params?.limit],
     queryFn: async () => {
       if (!statuses) {
-        const res = await getAdminShipments({ user_id: params?.user_id, page: params?.page, limit: params?.limit })
+        const res = await getAdminShipments({ user_id: params?.user_id, search: params?.search, page: params?.page, limit: params?.limit })
         return extractShipments(res)
       }
       const results = await Promise.all(
         statuses.map((s) => getAdminShipments({
           user_id: params?.user_id,
+          search: params?.search,
           page: params?.page,
           limit: params?.limit,
           status: s,

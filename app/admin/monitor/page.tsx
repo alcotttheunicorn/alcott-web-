@@ -1,396 +1,178 @@
 'use client'
 
-import { useMemo } from 'react'
 import Link from 'next/link'
-import { useAuth } from '@/hooks/use-auth'
-import {
-  useAdminAllShipments,
-  useAdminAllUsers,
-  useAdminActivityLogs,
-  useAdminRateChecks,
-  useFinanceSummary,
-} from '@/hooks/use-admin'
-import type { ActivityLog, RateCheck } from '@/lib/api/admin-api'
+import { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { useAdminAllShipments, useAdminAllUsers, useAdminActivityLogs, useAdminRateChecks, useFinanceSummary } from '@/hooks/use-admin'
+import { useProfile } from '@/hooks/use-profile'
+import { ABTN, ACARD, Stat, personName } from '@/components/admin/ui'
+import { StatusPill, naira, shipmentStatus } from '@/components/dashboard/ui'
+import { adminFinanceMonthly, adminListClaims, adminListAdjustments } from '@/lib/api/admin-ops-api'
+import { adminListFreightQuotes } from '@/lib/api/dashboard-api'
 import type { ShipmentData } from '@/lib/api/types'
-import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { EmptyState } from '@/components/shared/EmptyState'
-import { formatDateTime } from '@/lib/utils'
+import type { AdminArea } from '@/lib/api/types'
 
+const city = (v?: string | null) => (v || '').split(',')[0].trim() || '—'
+const when = (v?: string) => (v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—')
+const PIPE: [string, string, string][] = [['UNPAID', 'Unpaid', 'bg-[#AEB3BF]'], ['SUBMITTED', 'Submitted', 'bg-[#3D47F2]'], ['ON_PROCESS', 'Processing', 'bg-[#F08A3C]'], ['DELIVERED', 'Delivered', 'bg-[#1E9E55]'], ['CANCELLED', 'Cancelled', 'bg-[#E5332A]']]
 
-const PIPELINE_STAGES = [
-  { key: 'UNPAID', label: 'Unpaid' },
-  { key: 'SUBMITTED', label: 'Submitted' },
-  { key: 'ON_PROCESS', label: 'Processing' },
-  { key: 'DELIVERED', label: 'Delivered' },
-  { key: 'CANCELLED', label: 'Cancelled' },
-] as const
+export default function AdminOverviewPage() {
+  const { profile } = useProfile()
+  const perms = profile?.admin_permissions
+  const can = (a: AdminArea) => !perms || Boolean(perms.areas[a])
+  const [greeting, setGreeting] = useState('Hello')
+  useEffect(() => { const h = new Date().getHours(); setGreeting(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') }, [])
 
-type StageKey = (typeof PIPELINE_STAGES)[number]['key']
+  const shipmentsQ = useAdminAllShipments()
+  const usersQ = useAdminAllUsers()
+  const rateQ = useAdminRateChecks({ limit: 50 })
+  const logsQ = useAdminActivityLogs({ page: 1, limit: 6 })
+  const monthStart = useMemo(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString() }, [])
+  const financeQ = useFinanceSummary({ start_date: monthStart })
+  const monthlyQ = useQuery({ queryKey: ['admin', 'finance', 'monthly'], queryFn: () => adminFinanceMonthly(6), enabled: can('finance'), retry: false })
+  const rfqQ = useQuery({ queryKey: ['admin', 'freight-quotes', 'REQUESTED', ''], queryFn: () => adminListFreightQuotes({ status: 'REQUESTED', limit: 50 }), retry: false })
+  const claimsQ = useQuery({ queryKey: ['admin', 'claims', 'open-count'], queryFn: () => adminListClaims({ open: true }), retry: false })
+  const adjQ = useQuery({ queryKey: ['admin', 'adjustments', 'PENDING'], queryFn: () => adminListAdjustments('PENDING'), enabled: can('finance'), retry: false })
 
-function normalizeStatus(status?: string): StageKey {
-  const s = (status ?? '').toUpperCase()
-  if (s === 'DELIVERED' || s === 'SUCCESSFUL') return 'DELIVERED'
-  if (s === 'ON_PROCESS' || s === 'ONGOING') return 'ON_PROCESS'
-  if (s === 'CANCELLED' || s === 'FAILED') return 'CANCELLED'
-  if (s === 'UNPAID') return 'UNPAID'
-  return 'SUBMITTED' // PENDING / SUBMITTED / unknown
-}
-
-function plural(count: number, singular: string, pluralWord = `${singular}s`) {
-  return count === 1 ? singular : pluralWord
-}
-
-const STAGE_STYLES: Record<StageKey, { text: string; bar: string; badge: string }> = {
-  UNPAID: { text: 'text-gray-500', bar: 'bg-gray-400', badge: 'bg-gray-100 text-gray-600' },
-  SUBMITTED: { text: 'text-blue-600', bar: 'bg-blue-500', badge: 'bg-blue-50 text-blue-600' },
-  ON_PROCESS: { text: 'text-amber-600', bar: 'bg-amber-500', badge: 'bg-amber-50 text-amber-600' },
-  DELIVERED: { text: 'text-green-600', bar: 'bg-green-500', badge: 'bg-green-50 text-green-600' },
-  CANCELLED: { text: 'text-red-600', bar: 'bg-red-500', badge: 'bg-red-50 text-red-600' },
-}
-
-function isSameDay(a: string | undefined, b: Date) {
-  if (!a) return false
-  const d = new Date(a)
-  return (
-    d.getFullYear() === b.getFullYear() && d.getMonth() === b.getMonth() && d.getDate() === b.getDate()
-  )
-}
-
-function isSameMonth(a: string | undefined, b: Date) {
-  if (!a) return false
-  const d = new Date(a)
-  return d.getFullYear() === b.getFullYear() && d.getMonth() === b.getMonth()
-}
-
-function logUserLabel(log: ActivityLog) {
-  const name = [log.user?.first_name, log.user?.last_name].map((x) => x?.trim()).filter(Boolean).join(' ')
-  if (name && log.user?.email) return `${name} (${log.user.email})`
-  if (name) return name
-  if (log.user?.email) return log.user.email
-  return log.user_id ?? 'Unknown user'
-}
-
-function shortId(id?: string) {
-  if (!id) return '—'
-  return id.length > 12 ? `${id.slice(0, 8)}…` : id
-}
-
-function RateCheckRow({ check }: { check: RateCheck }) {
-  const createdAt = typeof check.created_at === 'string' ? formatDateTime(check.created_at) : ''
-  const from = typeof check.sender_address === 'string' ? check.sender_address : ''
-  const to = typeof check.receiver_address === 'string' ? check.receiver_address : ''
-  const price = typeof check.price === 'number' ? check.price : typeof check.total_price === 'number' ? check.total_price : null
-  return (
-    <div className="flex items-center justify-between gap-3 py-2.5 border-b border-gray-100 last:border-0">
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-gray-900 truncate">{from || '—'} → {to || '—'}</p>
-        <p className="text-xs text-gray-500">{createdAt || '—'}</p>
-      </div>
-      {price != null && (
-        <span className="text-sm font-bold text-[#4043FF] shrink-0">
-          {check.currency === 'USD' ? '$' : '₦'}{price.toLocaleString()}
-        </span>
-      )}
-    </div>
-  )
-}
-
-export default function MonitorPage() {
-  const { token, isLoading: authLoading } = useAuth()
-
-  const shipmentsQuery = useAdminAllShipments()
-  const allUsersQuery = useAdminAllUsers()
-  const rateChecksQuery = useAdminRateChecks({ limit: 50 })
-  const activityQuery = useAdminActivityLogs({ page: 1, limit: 20 })
-  const financeQuery = useFinanceSummary()
-
-  const shipments = useMemo(
-    () => (Array.isArray(shipmentsQuery.data) ? shipmentsQuery.data : []),
-    [shipmentsQuery.data],
-  )
-  const rateChecks = rateChecksQuery.data?.rateChecks ?? []
-  const logs = activityQuery.data?.data?.logs ?? []
-  const allUsers = useMemo(
-    () => (Array.isArray(allUsersQuery.data?.users) ? allUsersQuery.data!.users! : []),
-    [allUsersQuery.data],
-  )
-
-  const loading = authLoading || shipmentsQuery.isLoading || allUsersQuery.isLoading || rateChecksQuery.isLoading || activityQuery.isLoading
-  const queryError = shipmentsQuery.error ?? allUsersQuery.error ?? rateChecksQuery.error ?? activityQuery.error
-  const error = authLoading
-    ? ''
-    : !token
-      ? 'You need to be signed in as an admin to view the monitor.'
-      : queryError
-        ? ((queryError as any)?.response?.status === 403
-          ? "You don't have admin access to the monitor."
-          : (queryError as any)?.response?.status === 401
-            ? 'Your session has expired — please sign in again.'
-            : 'Could not load monitor data.')
-        : ''
-
+  const shipments = useMemo(() => (Array.isArray(shipmentsQ.data) ? (shipmentsQ.data as ShipmentData[]) : []), [shipmentsQ.data])
+  const users = (usersQ.data?.users ?? []) as { created_at?: string }[]
   const now = new Date()
+  const thisMonth = (d?: string) => { if (!d) return false; const x = new Date(d); return x.getMonth() === now.getMonth() && x.getFullYear() === now.getFullYear() }
+  const count = (st: string) => shipments.filter((s) => s.status === st).length
+  const inTransit = count('SUBMITTED') + count('ON_PROCESS')
+  const deliveredMonth = shipments.filter((s) => s.status === 'DELIVERED' && thisMonth((s.updated_at as string) || s.created_at)).length
+  const cancelled = count('CANCELLED')
+  const today = new Date().toDateString()
+  const rateChecks = rateQ.data?.rateChecks ?? []
+  const rateToday = rateChecks.filter((r) => r.created_at && new Date(r.created_at).toDateString() === today).length
+  const newUsersMonth = users.filter((u) => thisMonth(u.created_at)).length
+  const f = financeQ.data
+  const uncostedPaid = shipments.filter((s) => ['SUBMITTED', 'ON_PROCESS', 'DELIVERED'].includes(s.status) && (s.cost === null || s.cost === undefined)).length
+  const monthly = monthlyQ.data ?? []
+  const max = Math.max(1, ...monthly.map((m) => m.revenue))
+  const total = shipments.length || 1
+  const recent = shipments.slice(0, 6)
+  const logs = logsQ.data?.data?.logs ?? []
 
-  // ---- KPIs ----
-  const byStatus = useMemo(() => {
-    const counts: Record<StageKey, number> = { UNPAID: 0, SUBMITTED: 0, ON_PROCESS: 0, DELIVERED: 0, CANCELLED: 0 }
-    for (const shipment of shipments) counts[normalizeStatus(shipment.status)] += 1
-    return counts
-  }, [shipments])
-
-  const inTransit = byStatus.SUBMITTED + byStatus.ON_PROCESS
-  const deliveredThisMonth = shipments.filter((s) => normalizeStatus(s.status) === 'DELIVERED' && isSameMonth(s.created_at, now)).length
-
-  const totalUsers = allUsersQuery.data?.totalItems ?? allUsers.length
-  const newUsersToday = allUsers.filter((u) => isSameDay(u.created_at, now)).length
-  const rateChecksToday = rateChecks.filter((rc) => isSameDay(rc.created_at, now)).length
-  // Finance KPIs come from /admin/finance/summary (server-authoritative), not
-  // from summing shipments here: revenue counts only paid shipments, and
-  // profit ≠ revenue − cost (it only spans shipments an admin has costed).
-  const finance = financeQuery.data
-  const totalRevenue = finance?.revenue ?? 0
-  const totalCost = finance?.cost ?? 0
-  const profit = finance?.profit ?? null
-  const uncostedShipments = finance?.uncosted?.shipments ?? 0
-  const uncostedRevenue = finance?.uncosted?.revenue ?? 0
-  const refundedCount = finance?.cancelled_after_payment?.shipments ?? 0
-  const refundedAmount = finance?.cancelled_after_payment?.amount ?? 0
-  const financeCurrency = finance?.currency === 'USD' ? 'USD' : 'NGN'
-  const formatNaira = (amount: number) =>
-    `${financeCurrency === 'USD' ? '$' : '₦'}${amount.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`
-
-  // ---- Pipeline ----
-  const pipelineCounts = useMemo(() => {
-    const records: Record<StageKey, number> = { ...byStatus }
-    return PIPELINE_STAGES.map((stage) => ({ ...stage, count: records[stage.key], pct: 0 })).map((entry) => {
-      const total = shipments.length
-      const pct = total > 0 ? (entry.count / total) * 100 : 0
-      return { ...entry, pct }
-    })
-  }, [byStatus, shipments.length])
-
-  // ---- Recent shipments (most recent first as returned) ----
-  const recentShipments = useMemo(
-    () =>
-      shipments
-        .slice()
-        .sort((a, b) => ((b.created_at ?? '') < (a.created_at ?? '') ? -1 : ((b.created_at ?? '') > (a.created_at ?? '') ? 1 : 0))),
-    [shipments],
-  ).slice(0, 8)
+  const todo = [
+    rfqQ.data?.totalItems ? { text: `${rfqQ.data.totalItems} freight RFQ${rfqQ.data.totalItems === 1 ? '' : 's'} to price`, href: '/admin/freight-quotes' } : null,
+    claimsQ.data?.summary?.open ? { text: `${claimsQ.data.summary.open} open claim${claimsQ.data.summary.open === 1 ? '' : 's'}`, href: '/admin/claims' } : null,
+    adjQ.data?.data.length ? { text: `${adjQ.data.data.length} wallet adjustment${adjQ.data.data.length === 1 ? '' : 's'} to approve`, href: '/admin/payments' } : null,
+    can('finance') && uncostedPaid ? { text: `${uncostedPaid} paid shipment${uncostedPaid === 1 ? '' : 's'} have no cost recorded`, href: '/admin/finance' } : null,
+  ].filter(Boolean) as { text: string; href: string }[]
 
   return (
     <div className="p-4 lg:p-6">
-      <AdminPageHeader title="MONITOR" backHref="/home" />
-
-      {loading ? (
-        <div className="flex justify-center py-24">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#4043FF]" />
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#14202E]">{greeting}{profile?.first_name ? `, ${profile.first_name}` : ''}</h1>
+          <p className="mt-1 text-sm text-[#5B6675]">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · here is how Alcott is doing</p>
         </div>
-      ) : error ? (
-        <EmptyState message={error} />
-      ) : (
-        <div className="space-y-6">
-          {/* ---------------------------- KPI cards ---------------------------- */}
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">In Transit</p>
-              <p className="text-3xl font-bold text-gray-900">{inTransit}</p>
-              <p className="text-xs text-gray-500 mt-1">{plural(inTransit, 'shipment')} submitted or processing</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Delivered This Month</p>
-              <p className="text-3xl font-bold text-gray-900">{deliveredThisMonth}</p>
-              <p className="text-xs text-gray-500 mt-1">{now.toLocaleDateString(undefined, { month: 'long' })} {plural(deliveredThisMonth, 'delivery')}</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Cancelled / Failed</p>
-              <p className="text-3xl font-bold text-gray-900">{byStatus.CANCELLED}</p>
-              <p className="text-xs text-gray-500 mt-1">{plural(byStatus.CANCELLED, 'order')} cancelled</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Total Users</p>
-              <p className="text-3xl font-bold text-gray-900">{totalUsers}</p>
-              <p className="text-xs text-green-600 font-semibold mt-1">
-                +{newUsersToday} {plural(newUsersToday, 'new', 'new')} today
-              </p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Rate Checks Today</p>
-              <p className="text-3xl font-bold text-gray-900">{rateChecksToday}</p>
-              <p className="text-xs text-gray-500 mt-1">{plural(rateChecksToday, 'quote')} requested</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Total Revenue</p>
-              <p className="text-2xl font-bold text-gray-900">{formatNaira(totalRevenue)}</p>
-              <p className="text-xs text-gray-500 mt-1">Paid shipments</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Total Cost</p>
-              <p className="text-2xl font-bold text-red-600">{formatNaira(totalCost)}</p>
-              <p className="text-xs text-gray-500 mt-1">Recorded shipment costs</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Total Profit</p>
-              <p className={`text-2xl font-bold ${profit == null ? 'text-gray-400' : profit < 0 ? 'text-red-600' : 'text-green-700'}`}>
-                {profit == null ? '—' : formatNaira(profit)}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                {profit == null ? 'No costs recorded yet' : 'Over costed shipments'}
-              </p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Uncosted Revenue</p>
-              <p className="text-2xl font-bold text-gray-900">{formatNaira(uncostedRevenue)}</p>
-              <p className="text-xs text-gray-500 mt-1">{uncostedShipments} {plural(uncostedShipments, 'shipment')} without a cost</p>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <p className="text-sm text-gray-500 mb-1">Refunded</p>
-              <p className="text-2xl font-bold text-amber-600">{formatNaira(refundedAmount)}</p>
-              <p className="text-xs text-gray-500 mt-1">{refundedCount} {plural(refundedCount, 'order')} refunded to wallets</p>
-            </div>
-          </div>
+        <Link href="/admin/orders" className={ABTN}><Plus size={16} /> Orders</Link>
+      </div>
 
-          {/* ------------------------- Pipeline funnel ------------------------- */}
-          <div className="bg-white border border-gray-200 rounded-xl p-4 lg:p-5">
-            <h2 className="text-sm font-bold text-gray-900 mb-4">Shipment Pipeline</h2>
-            {shipments.length === 0 ? (
-              <p className="text-sm text-gray-500">No shipments yet.</p>
-            ) : (
-              <>
-                <div className="flex h-3 rounded-full overflow-hidden mb-4 w-full">
-                  {pipelineCounts.map((stage) =>
-                    stage.count === 0 ? null : (
-                      <div
-                        key={stage.key}
-                        title={`${stage.label}: ${stage.count}`}
-                        className={STAGE_STYLES[stage.key].bar}
-                        style={{ width: `${stage.pct}%` }}
-                      />
-                    ),
-                  )}
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                  {pipelineCounts.map((stage) => (
-                    <div key={stage.key} className="flex items-center justify-between gap-1 rounded-lg bg-gray-50 px-3 py-2">
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${STAGE_STYLES[stage.key].bar}`} />
-                        <span className="text-xs font-medium text-gray-600 truncate">{stage.label}</span>
-                      </span>
-                      <span className={`text-sm font-bold shrink-0 ${STAGE_STYLES[stage.key].text}`}>{stage.count}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* ---------------------- Recent shipments + feed ---------------------- */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Recent shipments */}
-            <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-4 lg:p-5">
-              <h2 className="text-sm font-bold text-gray-900 mb-4">Recent Shipments</h2>
-              {recentShipments.length === 0 ? (
-                <p className="text-sm text-gray-500">No shipments yet.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px]">
-                    <thead>
-                      <tr className="border-b border-gray-200">
-                        <th className="text-left text-xs font-bold text-gray-900 pb-2">Tracking</th>
-                        <th className="text-left text-xs font-bold text-gray-900 pb-2">Route</th>
-                        <th className="text-left text-xs font-bold text-gray-900 pb-2">Status</th>
-                        <th className="text-right text-xs font-bold text-gray-900 pb-2">Created</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recentShipments.map((shipment) => {
-                        const stage = normalizeStatus(shipment.status)
-                        const style = STAGE_STYLES[stage]
-                        return (
-                          <tr key={shipment.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                            <td className="py-3 pr-3">
-                              <Link
-                                href={`/admin/orders/${shipment.id}`}
-                                className="text-sm font-semibold text-[#4043FF] hover:underline"
-                              >
-                                {shipment.tracking_id || '—'}
-                              </Link>
-                            </td>
-                            <td className="py-3 pr-3">
-                              <p className="text-sm text-gray-700 truncate">
-                                {shipment.sender_city || '?'} → {shipment.receiver_city || '?'}
-                              </p>
-                              {shipment.receiver_name && (
-                                <p className="text-xs text-gray-500 truncate">To: {shipment.receiver_name}</p>
-                              )}
-                            </td>
-                            <td className="py-3 pr-3">
-                              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${style.badge}`}>
-                                {stage}
-                              </span>
-                            </td>
-                            <td className="py-3 text-right">
-                              <span className="text-xs text-gray-500">
-                                {formatDateTime(shipment.created_at) || '—'}
-                              </span>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            {/* Activity feed + rate checks */}
-            <div className="space-y-6">
-              <div className="bg-white border border-gray-200 rounded-xl p-4 lg:p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-bold text-gray-900">Activity</h2>
-                  <Link href="/admin/settings/activity-logs" className="text-xs font-semibold text-[#4043FF] hover:underline">
-                    View all
-                  </Link>
-                </div>
-                {logs.length === 0 ? (
-                  <p className="text-sm text-gray-500">No activity yet.</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {logs.slice(0, 8).map((log) => (
-                      <li key={log.id ?? `${log.user_id}-${log.created_at}`} className="flex items-start gap-3">
-                        <span className="mt-1.5 w-2 h-2 rounded-full bg-[#4043FF] shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-sm text-gray-700 leading-snug">
-                            <span className="font-semibold text-gray-900">{logUserLabel(log)}</span>
-                            <span className="text-gray-500"> — {log.action ?? 'Action'}</span>
-                          </p>
-                          <p className="text-xs text-gray-400 mt-0.5">
-                            {formatDateTime(log.created_at)} · {shortId(log.id)}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="bg-white border border-gray-200 rounded-xl p-4 lg:p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-bold text-gray-900">Recent Rate Checks</h2>
-                  <Link href="/admin/rates" className="text-xs font-semibold text-[#4043FF] hover:underline">
-                    View all
-                  </Link>
-                </div>
-                {rateChecks.length === 0 ? (
-                  <p className="text-sm text-gray-500">No rate checks yet.</p>
-                ) : (
-                  rateChecks.slice(0, 6).map((check) => <RateCheckRow key={check.id} check={check} />)
-                )}
-              </div>
-            </div>
-          </div>
+      {todo.length > 0 && (
+        <div className="mb-5 flex flex-wrap gap-2">
+          {todo.map((t) => <Link key={t.href} href={t.href} className="rounded-full border border-[#F5C9A8] bg-[#FFF6EE] px-3 py-1.5 text-sm font-semibold text-[#B4470C] hover:border-[#B4470C]">{t.text} →</Link>)}
         </div>
       )}
+
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Stat label="In transit" value={shipmentsQ.isLoading ? '…' : inTransit} note="submitted or processing" />
+        <Stat label="Delivered this month" value={shipmentsQ.isLoading ? '…' : deliveredMonth} note={now.toLocaleDateString('en-GB', { month: 'long' })} />
+        <Stat label="Cancelled" value={shipmentsQ.isLoading ? '…' : cancelled} note="orders" tone={cancelled ? 'red' : undefined} />
+        <Stat label="Rate checks today" value={rateQ.isLoading ? '…' : rateToday} note="quotes requested" />
+        <Stat label="Total users" value={usersQ.isLoading ? '…' : users.length} note={`+${newUsersMonth} this month`} />
+      </div>
+
+      {can('finance') && f && (
+        <div className={`${ACARD} mb-5 grid grid-cols-2 gap-4 p-4 lg:grid-cols-5`}>
+          {[
+            ['Revenue', naira(f.revenue), 'paid shipments this month', ''],
+            ['Cost', naira(f.cost), 'recorded', ''],
+            ['Profit', f.profit === null ? '—' : naira(f.profit), 'on costed shipments', 'text-[#1E7A43]'],
+            ['Uncosted revenue', naira(f.uncosted.revenue), `${f.uncosted.shipments} need a cost`, 'text-[#B4470C]'],
+            ['Refunded to wallets', naira(f.cancelled_after_payment.amount), `${f.cancelled_after_payment.shipments} orders`, ''],
+          ].map(([k, v, n, c]) => <div key={k}><p className="text-xs text-[#5B6675]">{k}</p><p className={`text-xl font-extrabold ${c || 'text-[#14202E]'}`}>{v}</p><p className="text-xs text-[#5B6675]">{n}</p></div>)}
+        </div>
+      )}
+
+      <div className="mb-5 grid items-start gap-5 xl:grid-cols-[1.4fr_1fr]">
+        {can('finance') ? (
+          <section className={`${ACARD} p-5`}>
+            <h2 className="font-bold text-[#14202E]">Revenue by month</h2>
+            <div className="mt-5 flex h-44 items-end gap-3" role="img" aria-label="Revenue by month">
+              {monthly.map((m, i) => (
+                <div key={m.month} className="flex flex-1 flex-col items-center gap-1">
+                  <div className="flex h-36 w-full items-end justify-center"><div title={naira(m.revenue)} className={`w-3/5 rounded-t ${i === monthly.length - 1 ? 'bg-[#3D47F2]' : 'bg-[#C7CBFB]'}`} style={{ height: `${(m.revenue / max) * 100}%` }} /></div>
+                  <span className="text-xs text-[#5B6675]">{new Date(`${m.month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'short' })}</span>
+                </div>
+              ))}
+            </div>
+            <Link href="/admin/finance" className="mt-2 inline-block text-sm font-bold text-[#3D47F2] hover:underline">Open finance</Link>
+          </section>
+        ) : <div />}
+        <section className={`${ACARD} p-5`}>
+          <div className="flex items-center justify-between"><h2 className="font-bold text-[#14202E]">Shipment pipeline</h2><span className="text-xs text-[#5B6675]">{shipments.length} shipments</span></div>
+          <div className="mt-4 flex h-3 overflow-hidden rounded-full">
+            {PIPE.map(([st, , bg]) => <div key={st} className={bg} style={{ width: `${(count(st) / total) * 100}%` }} />)}
+          </div>
+          <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
+            {PIPE.map(([st, label, bg]) => <li key={st} className="flex items-center gap-2"><i className={`h-2.5 w-2.5 rounded-sm ${bg}`} />{label} <b className="ml-auto pr-4">{count(st)}</b></li>)}
+          </ul>
+        </section>
+      </div>
+
+      <div className="grid items-start gap-5 xl:grid-cols-[1.4fr_1fr]">
+        <section className={`${ACARD} overflow-hidden`}>
+          <div className="flex items-center justify-between p-4"><h2 className="font-bold text-[#14202E]">Recent shipments</h2><Link href="/admin/orders" className="text-sm font-bold text-[#3D47F2] hover:underline">View all</Link></div>
+          <div className="overflow-x-auto border-t border-[#EEF0F5]">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-[#F8F9FC] text-[11px] font-bold uppercase tracking-wider text-[#5B6675]"><tr><th className="px-4 py-2.5">Tracking</th><th className="px-3 py-2.5">Route</th><th className="px-3 py-2.5">Status</th><th className="px-3 py-2.5">Created</th></tr></thead>
+              <tbody>
+                {recent.map((s) => { const st = shipmentStatus(s.status); return (
+                  <tr key={s.id} className="border-t border-[#EEF0F5]">
+                    <td className="px-4 py-3"><Link href={`/admin/orders/${s.id}`} className="font-bold text-[#14202E] hover:text-[#3D47F2]">{s.tracking_id || '—'}</Link></td>
+                    <td className="px-3 py-3"><span className="block text-[#14202E]">{city(s.sender_city || s.sender_address)} → {city(s.receiver_city || s.receiver_address)}</span><span className="text-xs text-[#5B6675]">To: {s.receiver_name || '—'}</span></td>
+                    <td className="px-3 py-3"><StatusPill tone={st.tone}>{st.label}</StatusPill></td>
+                    <td className="px-3 py-3 text-[#3A4654]">{when(s.created_at)}</td>
+                  </tr>
+                ) })}
+                {!recent.length && <tr><td colSpan={4} className="p-6 text-center text-[#5B6675]">{shipmentsQ.isLoading ? 'Loading…' : 'No shipments yet.'}</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div className="space-y-5">
+          {can('settings') && (
+            <section className={`${ACARD} overflow-hidden`}>
+              <div className="flex items-center justify-between p-4"><h2 className="font-bold text-[#14202E]">Activity</h2><Link href="/admin/settings/activity-logs" className="text-sm font-bold text-[#3D47F2] hover:underline">View all</Link></div>
+              <ul className="divide-y divide-[#EEF0F5] border-t border-[#EEF0F5]">
+                {logs.slice(0, 5).map((l, i) => (
+                  <li key={l.id ?? i} className="flex items-center gap-3 px-4 py-3 text-sm">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-xs font-bold text-[#3D47F2]">{(personName(l.user as never).match(/\b\w/g) || []).slice(0, 2).join('').toUpperCase()}</span>
+                    <span className="min-w-0"><b className="block truncate text-[#14202E]">{personName(l.user as never)}</b><span className="text-xs text-[#5B6675]">{String(l.action || '').replace(/_/g, ' ').toLowerCase()} · {when(l.created_at as string)}</span></span>
+                  </li>
+                ))}
+                {!logs.length && <li className="p-4 text-sm text-[#5B6675]">No activity yet.</li>}
+              </ul>
+            </section>
+          )}
+          <section className={`${ACARD} overflow-hidden`}>
+            <div className="flex items-center justify-between p-4"><h2 className="font-bold text-[#14202E]">Recent rate checks</h2><Link href="/admin/rates" className="text-sm font-bold text-[#3D47F2] hover:underline">View all</Link></div>
+            <ul className="divide-y divide-[#EEF0F5] border-t border-[#EEF0F5]">
+              {rateChecks.slice(0, 5).map((r, i) => (
+                <li key={r.id ?? i} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span className="min-w-0"><b className="block truncate text-[#14202E]">{city(r.sender_address)} → {city(r.receiver_address)}</b><span className="text-xs text-[#5B6675]">{r.weight} kg</span></span>
+                  <b>{typeof r.price === 'number' ? naira(r.price) : '—'}</b>
+                </li>
+              ))}
+              {!rateChecks.length && <li className="p-4 text-sm text-[#5B6675]">No rate checks yet.</li>}
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
   )
 }

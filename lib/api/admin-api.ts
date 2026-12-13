@@ -70,7 +70,7 @@ export async function getAdminUsers(
 }
 
 export async function getAdminShipments(
-  params?: { status?: string; user_id?: string; page?: number; limit?: number },
+  params?: { status?: string; user_id?: string; search?: string; page?: number; limit?: number },
 ): Promise<PaginatedResponse<{ shipments: ShipmentData[] }>> {
   const { data } = await apiClient.get('/admin/shipments', { params })
   return data

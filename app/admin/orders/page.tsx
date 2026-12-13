@@ -28,6 +28,7 @@ function mapShipmentStatus(status: string): Exclude<OrderStatus, 'all'> {
 function AdminOrdersContent() {
     const searchParams = useSearchParams()
     const userIdFilter = searchParams.get('user_id')
+    const searchFilter = searchParams.get('q')
     const [activeTab, setActiveTab] = useState<OrderStatus>('all')
 
     const status = activeTab === 'all' ? undefined : statusToApiValue[activeTab]
@@ -35,6 +36,7 @@ function AdminOrdersContent() {
     const { data: orders = [], isLoading: loading, error: queryError } = useAdminShipments({
         status,
         user_id: userIdFilter ?? undefined,
+        search: searchFilter ?? undefined,
         limit: 50,
     })
 
@@ -47,6 +49,12 @@ function AdminOrdersContent() {
     return (
         <div className="p-4 lg:p-6">
             <AdminPageHeader title="ORDERS" backHref="/home">
+                {searchFilter && (
+                    <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
+                        Search: {searchFilter}
+                        <Link href="/admin/orders" className="text-[#4043FF] hover:underline">Clear</Link>
+                    </span>
+                )}
                 {userIdFilter && (
                     <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
                         Filtered by user: {userIdFilter}
