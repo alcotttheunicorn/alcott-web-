@@ -118,6 +118,7 @@ export interface ShipmentData {
   pickup_window?: string | null
   pickup_instructions?: string | null
   insured?: boolean
+  promo_code?: string
   insurance_fee?: number | null
   [key: string]: unknown
 }

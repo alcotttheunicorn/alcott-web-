@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { listNotifications, markNotificationsRead } from '@/lib/api/notifications-api'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/use-auth'
 import { useProfile } from '@/hooks/use-profile'
@@ -28,13 +30,24 @@ const currencies: { code: CurrencyCode; symbol: string; name: string }[] = [
   { code: 'USD', symbol: '$', name: 'US Dollar' },
 ]
 
-const notifications = [
-  ['Today', 'Payment Successful!', 'You have made a shopping payment', 'bg-emerald-100 text-emerald-500'],
-  ["Yesterday", "Today's Special Offers", 'You got a special promo today!', 'bg-amber-100 text-amber-500'],
-  ['Yesterday', 'New Services Available!', 'Now you can search the nearby drop', 'bg-red-100 text-red-500'],
-  ['December 20, 2024', 'Credit Card Connected!', 'Credit Card has been linked', 'bg-indigo-100 text-indigo-500'],
-  ['December 20, 2024', 'Account Setup Successful!', 'Your account has been created', 'bg-emerald-100 text-emerald-500'],
-] as const
+const NOTIFICATION_TONE: Record<string, string> = {
+  SHIPMENT_BOOKED: 'bg-indigo-100 text-indigo-500',
+  SHIPMENT_UPDATE: 'bg-indigo-100 text-indigo-500',
+  SHIPMENT_DELIVERED: 'bg-emerald-100 text-emerald-500',
+  QUOTE_READY: 'bg-amber-100 text-amber-500',
+  CLAIM_UPDATE: 'bg-red-100 text-red-500',
+  WALLET: 'bg-emerald-100 text-emerald-500',
+  MESSAGE: 'bg-amber-100 text-amber-500',
+}
+
+const dayLabel = (iso: string) => {
+  const d = new Date(iso)
+  const today = new Date()
+  const yesterday = new Date(Date.now() - 86400000)
+  if (d.toDateString() === today.toDateString()) return 'Today'
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday'
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
 
 export function HeaderActions({ showCurrencySelector = true, showNotifications = true, isAdmin = false, compact = false }: HeaderActionsProps) {
   const router = useRouter()
@@ -47,6 +60,21 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
   const [notificationsPos, setNotificationsPos] = useState<{ top: number; right: number } | null>(null)
 
   const closeMenu = () => setOpenMenu(null)
+  const queryClient = useQueryClient()
+  const notificationsQuery = useQuery({
+    queryKey: ['notifications'],
+    queryFn: listNotifications,
+    enabled: showNotifications && Boolean(profile),
+    refetchInterval: 60000,
+    retry: false,
+  })
+  const notifications = notificationsQuery.data?.items ?? []
+  const unread = notificationsQuery.data?.unread ?? 0
+  const markAllRead = async () => {
+    if (!unread) return
+    await markNotificationsRead().catch(() => undefined)
+    queryClient.invalidateQueries({ queryKey: ['notifications'] })
+  }
 
   const toggleNotifications = () => {
     if (openMenu === 'notifications') {
@@ -118,7 +146,7 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
           className="relative rounded-lg p-2 hover:bg-gray-100"
         >
           <svg className="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-          <span className="absolute right-1 top-1 block h-2 w-2 rounded-full bg-red-500" />
+          {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
         </button>
         {openMenu === 'notifications' && (
           <div
@@ -126,20 +154,46 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
             style={notificationsPos ? { top: notificationsPos.top, right: notificationsPos.right } : undefined}
           >
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-              <div className="flex items-center gap-2"><button type="button" onClick={closeMenu} aria-label="Close notifications" className="text-gray-500 hover:text-gray-900">←</button><h2 className="text-sm font-bold text-gray-900">Notification</h2></div>
-              <button type="button" onClick={closeMenu} aria-label="Close notifications" className="text-gray-400 hover:text-gray-700">×</button>
+              <h2 className="text-sm font-bold text-gray-900">Notifications</h2>
+              <div className="flex items-center gap-3">
+                {unread > 0 && <button type="button" onClick={markAllRead} className="text-xs font-semibold text-[#4043FF] hover:underline">Mark all read</button>}
+                <button type="button" onClick={closeMenu} aria-label="Close notifications" className="text-gray-400 hover:text-gray-700">×</button>
+              </div>
             </div>
             <div className="max-h-88 space-y-4 overflow-y-auto p-3 scrollbar-hidden">
-              {notifications.map(([group, title, description, color], index) => (
-                <div key={`${title}-${index}`}>
-                  {(index === 0 || group !== notifications[index - 1][0]) && <p className="mb-2 text-[10px] font-semibold text-gray-700">{group}</p>}
-                  <div className="flex items-center gap-3 rounded-lg border border-gray-100 p-3 shadow-sm">
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${color}`}><span className="text-sm font-bold">•</span></div>
-                    <div className="min-w-0"><p className="truncate text-xs font-bold text-gray-900">{title}</p><p className="truncate text-[10px] text-gray-500">{description}</p></div>
+              {notificationsQuery.isLoading && <p className="p-4 text-center text-xs text-gray-500">Loading…</p>}
+              {!notificationsQuery.isLoading && notifications.length === 0 && (
+                <p className="p-6 text-center text-xs text-gray-500">No notifications yet. We'll let you know when your shipments move.</p>
+              )}
+              {notifications.map((n, index) => {
+                const group = dayLabel(n.created_at)
+                const showGroup = index === 0 || group !== dayLabel(notifications[index - 1].created_at)
+                return (
+                  <div key={n.id}>
+                    {showGroup && <p className="mb-2 text-[10px] font-semibold text-gray-700">{group}</p>}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        closeMenu()
+                        if (!n.read_at) {
+                          await markNotificationsRead(n.id).catch(() => undefined)
+                          queryClient.invalidateQueries({ queryKey: ['notifications'] })
+                        }
+                        if (n.link) router.push(n.link)
+                      }}
+                      className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left shadow-sm hover:bg-gray-50 ${n.read_at ? 'border-gray-100' : 'border-[#C9CCFF] bg-[#F7F7FF]'}`}
+                    >
+                      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${NOTIFICATION_TONE[n.type] ?? 'bg-gray-100 text-gray-500'}`}><span className="text-sm font-bold">•</span></div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-gray-900">{n.title}</p>
+                        <p className="line-clamp-2 text-[11px] text-gray-500">{n.body}</p>
+                      </div>
+                    </button>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
+            <button type="button" onClick={() => { closeMenu(); router.push('/settings/notifications') }} className="w-full border-t border-gray-100 px-4 py-2.5 text-center text-xs font-semibold text-gray-600 hover:bg-gray-50">Notification settings</button>
           </div>
         )}
       </div>}

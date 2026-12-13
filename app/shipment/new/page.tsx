@@ -185,8 +185,11 @@ export default function NewShipmentPage() {
     }
   }, [currentStep])
 
-  // The quote covers shipping; insurance is added on top when chosen.
-  const totalAmount = quotedAmountNGN != null ? quotedAmountNGN + insuranceFee : null
+  // Promo codes come off the shipping price; insurance is added on top when chosen.
+  const [promo, setPromo] = useState<{ code: string; discount: number; forPrice: number } | null>(null)
+  // A new quote can change a percent discount, so the code is checked again.
+  const promoDiscount = promo && quotedAmountNGN != null && promo.forPrice === quotedAmountNGN ? promo.discount : 0
+  const totalAmount = quotedAmountNGN != null ? quotedAmountNGN - promoDiscount + insuranceFee : null
 
   useEffect(() => {
     // The quote is needed on the payment step too, so the amount is visible
@@ -324,6 +327,7 @@ export default function NewShipmentPage() {
       shipment_value: declaredValue != null ? declaredValue : undefined,
       shipment_value_currency: declaredValue != null ? (pkg.declaredValueCurrency || 'NGN') : undefined,
       insured: insuranceFee > 0,
+      ...(promo && promoDiscount > 0 ? { promo_code: promo.code } : {}),
       ...(extras.pickupDate && extras.pickupWindow ? { pickup_date: extras.pickupDate, pickup_window: extras.pickupWindow } : {}),
       pickup_instructions: extras.pickupInstructions.trim() || undefined,
     }
@@ -491,6 +495,14 @@ export default function NewShipmentPage() {
               />
             )}
             {currentStep === 'payment' && (
+              <PromoCodeBox
+                price={quotedAmountNGN}
+                applied={promo && promoDiscount > 0 ? promo : null}
+                onApply={setPromo}
+                onRemove={() => setPromo(null)}
+              />
+            )}
+            {currentStep === 'payment' && (
               <PaymentForm
                 data={payment}
                 onChange={setPayment}
@@ -506,10 +518,13 @@ export default function NewShipmentPage() {
                 }}
               />
             )}
-            {currentStep === 'finish' && (extras.insured || extras.pickupDate) && (
+            {currentStep === 'finish' && (extras.insured || extras.pickupDate || promoDiscount > 0) && (
               <div className="rounded-2xl border border-[#E6E8EE] bg-white p-5 text-sm">
                 {extras.pickupDate && extras.pickupWindow && (
                   <p className="flex justify-between gap-4 py-1"><span className="text-[#5B6675]">Pick-up</span><b className="text-[#14202E]">{new Date(`${extras.pickupDate}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })} · {extras.pickupWindow.replace('-', '–')}</b></p>
+                )}
+                {promoDiscount > 0 && promo && (
+                  <p className="flex justify-between gap-4 py-1"><span className="text-[#5B6675]">Promo {promo.code} (taken off total)</span><b className="text-emerald-700">−₦{promoDiscount.toLocaleString()}</b></p>
                 )}
                 {insuranceFee > 0 && (
                   <p className="flex justify-between gap-4 py-1"><span className="text-[#5B6675]">Insurance (included in total)</span><b className="text-[#14202E]">₦{insuranceFee.toLocaleString()}</b></p>
@@ -1185,5 +1200,65 @@ function DimensionInput({
       }
       suffixClassName="pr-1 text-gray-900"
     />
+  )
+}
+
+function PromoCodeBox({
+  price,
+  applied,
+  onApply,
+  onRemove,
+}: {
+  price: number | null
+  applied: { code: string; discount: number } | null
+  onApply: (p: { code: string; discount: number; forPrice: number }) => void
+  onRemove: () => void
+}) {
+  const [code, setCode] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const apply = async () => {
+    if (!code.trim() || price == null) return
+    setChecking(true)
+    setError(null)
+    try {
+      const { validatePromo } = await import('@/lib/api/notifications-api')
+      const result = await validatePromo(code.trim(), price)
+      onApply({ code: result.code, discount: result.discount, forPrice: price })
+      setCode('')
+    } catch (err) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      setError(msg || "That code didn't work.")
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  return (
+    <div className="mb-4 rounded-2xl border border-[#E6E8EE] bg-white p-4">
+      <p className="text-sm font-bold text-[#14202E]">Promo code</p>
+      {applied ? (
+        <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm">
+          <span className="text-emerald-800"><b>{applied.code}</b> applied: −₦{applied.discount.toLocaleString()}</span>
+          <button type="button" onClick={onRemove} className="text-xs font-semibold text-[#5B6675] hover:text-red-600">Remove</button>
+        </div>
+      ) : (
+        <div className="mt-2 flex gap-2">
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply() } }}
+            placeholder="Enter code"
+            aria-label="Promo code"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-[#DDE0EA] px-3 text-sm uppercase outline-none focus:border-[#3D47F2]"
+          />
+          <button type="button" onClick={apply} disabled={checking || !code.trim() || price == null} className="h-11 rounded-full bg-[#14202E] px-5 text-sm font-bold text-white disabled:opacity-50">
+            {checking ? 'Checking…' : 'Apply'}
+          </button>
+        </div>
+      )}
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+    </div>
   )
 }
