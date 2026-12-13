@@ -47,6 +47,15 @@ export interface ProfileData {
   address?: string
   gender?: string
   created_at?: string
+  role?: 'USER' | 'ADMIN'
+  admin_permissions?: AdminPermissions | null
+}
+
+export type AdminArea = 'orders' | 'dispatch' | 'users' | 'finance' | 'pricing' | 'settings'
+export type AdminRole = 'SUPER_ADMIN' | 'OPERATIONS' | 'FINANCE' | 'SUPPORT' | 'DISPATCHER'
+export interface AdminPermissions {
+  role: AdminRole
+  areas: Record<AdminArea, 'VIEW' | 'EDIT' | null>
 }
 
 export interface WalletBalance {

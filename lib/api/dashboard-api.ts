@@ -70,6 +70,13 @@ export interface FreightQuote {
   accepted_at?: string | null
   paid_at?: string | null
   admin_notes?: string | null
+  quote_lines?: { label: string; amount: number }[] | null
+  quote_currency?: 'NGN' | 'USD' | null
+  quote_amount_foreign?: number | null
+  exchange_rate_used?: number | null
+  cost_amount?: number | null
+  cost_currency?: string | null
+  selected_rate_id?: string | null
   created_at: string
   updated_at: string
   user?: { id: string; email: string; first_name?: string | null; last_name?: string | null; phone_number?: string | null }
@@ -227,7 +234,19 @@ export async function adminGetFreightQuote(id: string): Promise<FreightQuote> {
 
 export async function adminPriceFreightQuote(
   id: string,
-  payload: { quoted_amount: number; valid_until: string; quote_notes?: string; transit_time?: string; notify?: boolean },
+  payload: {
+    quoted_amount?: number
+    valid_until: string
+    quote_notes?: string
+    transit_time?: string
+    notify?: boolean
+    quote_lines?: { label: string; amount: number }[]
+    quote_currency?: 'NGN' | 'USD'
+    exchange_rate?: number
+    selected_rate_id?: string
+    cost_amount?: number
+    cost_currency?: string
+  },
 ): Promise<FreightQuote> {
   const { data } = await apiClient.post(`/admin/freight-quotes/${id}/price`, payload)
   return data.data

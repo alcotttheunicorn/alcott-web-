@@ -62,7 +62,9 @@ function ShipmentPanel({ s }: { s: ShipmentData }) {
           </>
         )}
       </div>
-      <Link href="/inbox" className="mt-4 inline-block text-sm font-semibold text-[#3D47F2] underline underline-offset-2">Report a problem with this shipment</Link>
+      {s.status !== 'UNPAID' && s.status !== 'CANCELLED' && (
+        <Link href={`/claims/new?shipment=${s.id}`} className="mt-4 inline-block text-sm font-semibold text-[#3D47F2] underline underline-offset-2">Report a problem with this shipment</Link>
+      )}
     </aside>
   )
 }
