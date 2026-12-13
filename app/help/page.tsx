@@ -1,301 +1,294 @@
 ﻿'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { UserAppLayout } from '@/components/layout/UserAppLayout'
+import Link from 'next/link'
+import { useMemo, useState } from 'react'
+import { PublicPageShell } from '@/components/public/PublicPageShell'
 
-type FAQCategory = 'general' | 'account' | 'shipping' | 'cost'
+type Tone = 'ok' | 'limit' | 'no'
 
-interface FAQItem {
-  id: string
-  question: string
-  answer: string
-  category: FAQCategory
+const TOPICS = [
+  { id: 'what-can-i-ship', label: 'Prohibited and restricted items', icon: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z' },
+  { id: 'packing', label: 'How to pack', icon: 'm21 16-9 5-9-5V8l9-5 9 5v8ZM3.3 7 12 12l8.7-5M12 22V12' },
+  { id: 'customs', label: 'Customs and duty explained', icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 13h8M8 17h5' },
+  { id: 'faq', label: 'Delivery times and quotes', icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2' },
+  { id: 'payments', label: 'Payments and refunds', icon: 'M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7ZM2 10h20' },
+  { id: 'claims', label: 'Insurance and claims', icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z' },
+]
+
+const ITEMS: { item: string; rule: string; tone: Tone }[] = [
+  { item: 'Clothes, shoes, books', rule: 'Allowed', tone: 'ok' },
+  { item: 'Phones and laptops', rule: 'Allowed, declare the battery', tone: 'ok' },
+  { item: 'Lithium batteries (loose)', rule: 'Restricted, ask us first', tone: 'limit' },
+  { item: 'Perfume and aerosols', rule: 'Restricted, ask us first', tone: 'limit' },
+  { item: 'Food and herbs', rule: 'Depends on destination', tone: 'limit' },
+  { item: 'Medicines', rule: 'Prescription or permit needed', tone: 'limit' },
+  { item: 'Cash, gold, gemstones', rule: 'Not allowed', tone: 'no' },
+  { item: 'Weapons and ammunition', rule: 'Not allowed', tone: 'no' },
+  { item: 'Drugs and counterfeit goods', rule: 'Not allowed', tone: 'no' },
+]
+
+const TONE_CLASS: Record<Tone, string> = {
+  ok: 'bg-[#E6F4EC] text-[#1E6B3C]',
+  limit: 'bg-[#FFF1E6] text-[#B4470C]',
+  no: 'bg-[#FDECEA] text-[#B42318]',
 }
 
-export default function HelpCenterPage() {
-  const router = useRouter()
-  const [activeTab, setActiveTab] = useState<'faq' | 'contact'>('faq')
-  const [activeCategory, setActiveCategory] = useState<FAQCategory>('general')
-  const [expandedFAQ, setExpandedFAQ] = useState<string>('what-is-alcott')
-  const [faqSearch, setFaqSearch] = useState('')
-  const [message, setMessage] = useState('')
+const GUIDES = [
+  {
+    id: 'packing',
+    title: 'Packing tips',
+    points: ['Use a strong double-wall box', 'Fill gaps so nothing moves', 'Wrap liquids in plastic and seal the lid', 'Remove old labels and barcodes'],
+  },
+  {
+    id: 'customs',
+    title: 'Customs and duty',
+    points: [
+      'Duty is set by customs from the item value, HS code and shipping cost',
+      'We estimate duty and charges before you ship',
+      'Commercial imports into Nigeria need Form M and PAAR',
+      'Keep your invoice or receipt for every item',
+    ],
+  },
+  {
+    id: 'payments',
+    title: 'Payments and refunds',
+    points: [
+      'Pay by card, bank transfer or your Alcott Wallet',
+      'Cancel before pick-up for a full refund',
+      'Refunds go to your Wallet at once, or to your card within 10 business days',
+      'Duties and taxes are billed separately unless your quote includes them',
+    ],
+  },
+  {
+    id: 'claims',
+    title: 'Claims',
+    points: [
+      'Report damage within 48 hours of delivery',
+      'Report a lost parcel within 21 days of the expected date',
+      'Keep the box and packaging, and take photos',
+      'Insured items are covered under the insurance policy you bought',
+    ],
+  },
+]
 
-  const faqs: FAQItem[] = [
-    {
-      id: 'what-is-alcott',
-      question: 'What is Alcott?',
-      answer: 'Alcott is a shipping platform that lets you send, track and receive packages across Nigeria and internationally. Create your own shipment, compare rates, and manage everything from one dashboard.',
-      category: 'general',
-    },
-    {
-      id: 'create-shipping',
-      question: 'Can I create my own shipping?',
-      answer: 'Yes, you can create your own shipping orders through the "New Shipment" feature. Fill in the sender and receiver details, package information, and select your preferred shipping option.',
-      category: 'shipping',
-    },
-    {
-      id: 'how-to-use',
-      question: 'How to use Alcott?',
-      answer: 'To use Alcott, simply create an account, add your shipping details, and start creating shipments. You can track your packages in real-time and manage all your shipping needs from one dashboard.',
-      category: 'general',
-    },
-    {
-      id: 'is-free',
-      question: 'Is Alcott free to use?',
-      answer: 'Alcott offers both free and premium features. Basic shipping services are available with a free account, while advanced features may require a subscription.',
-      category: 'account',
-    },
-    {
-      id: 'make-offer',
-      question: 'How to make offer on Alcott?',
-      answer: 'You can make offers on shipments through the marketplace feature. Browse available shipments and submit your bid through the offer system.',
-      category: 'general',
-    },
-    {
-      id: 'free-shipping',
-      question: 'Can I get free shipping?',
-      answer: 'Free shipping may be available for certain promotions or subscription plans. Check our current offers and subscription benefits for more details.',
-      category: 'cost',
-    },
-  ]
+const FAQS = [
+  {
+    q: 'How do I get a quote for shipping?',
+    a: 'Use the rate calculator on our homepage for parcels. For larger cargo, send us the origin, destination, weight, dimensions and what is inside, and we will quote you.',
+  },
+  {
+    q: 'How long does shipping take?',
+    a: 'It depends on the origin, the destination and whether it goes by air or sea. We give you an estimated time with every quote.',
+  },
+  {
+    q: 'Where can I ship foodstuff to?',
+    a: 'Tell us the destination country and the items. Rules differ by country, and we will confirm what can go before you ship.',
+  },
+  {
+    q: 'What does cargo shipping cost?',
+    a: 'Cost depends on weight, size, route and mode. Get an instant rate for parcels on our homepage, or request a quote for larger cargo.',
+  },
+  {
+    q: 'How much is customs duty?',
+    a: "Duty depends on the item's HS code and value. We estimate duty and charges before you ship, so there are no surprises.",
+  },
+  {
+    q: 'How do I track my shipment?',
+    a: 'Enter your tracking number on the Track page. You can also ask us on WhatsApp for updates at every step.',
+  },
+  {
+    q: 'How do I use the web app?',
+    a: 'Register with your email or phone number, then book, pay and track shipments from your dashboard.',
+  },
+  {
+    q: 'Is my shipment insured?',
+    a: 'Shipping charges do not include insurance of the full value. You can add cargo insurance when you book. Without it, our liability is limited as set out in our Terms of use.',
+  },
+]
 
-  const toggleFAQ = (id: string) => {
-    setExpandedFAQ(expandedFAQ === id ? '' : id)
-  }
-
-  const filteredFAQs = faqs.filter((faq) => {
-    const matchesCategory = faq.category === activeCategory
-    const matchesSearch = faq.question.toLowerCase().includes(faqSearch.toLowerCase()) || faq.answer.toLowerCase().includes(faqSearch.toLowerCase())
-    return matchesCategory && matchesSearch
-  })
-
+function Icon({ d, className = 'h-5 w-5' }: { d: string; className?: string }) {
   return (
-    <UserAppLayout activeNav="home" contentBgClass="bg-white" allowGuests>
-        <div className="mx-auto w-full max-w-8xl px-4 py-4 lg:px-6 lg:py-6">
-            {/* Page Header */}
-            <div className="flex items-center gap-3 mb-6">
-              <button
-                onClick={() => router.back()}
-                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-              >
-                <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Help Center</h1>
-            </div>
-
-            {/* Tabs */}
-            <div className="flex mb-6 border-b-2 border-gray-200">
-              <button
-                onClick={() => setActiveTab('faq')}
-                className={`flex-1 pb-3 px-1 font-semibold transition-colors ${
-                  activeTab === 'faq'
-                    ? 'text-[#4043FF] border-b-3 border-[#4043FF]'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-
-              >
-                FAQ
-              </button>
-              <button
-                onClick={() => setActiveTab('contact')}
-                className={`flex-1 pb-3 px-1 font-semibold transition-colors ${
-                  activeTab === 'contact'
-                    ? 'text-[#4043FF] border-b-3 border-[#4043FF]'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-
-              >
-                Contact us
-              </button>
-            </div>
-
-            {activeTab === 'faq' && (
-              <>
-                {/* Category Filters */}
-                <div className="flex flex-wrap gap-3 mb-6">
-                  {(['general', 'account', 'shipping', 'cost'] as FAQCategory[]).map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => setActiveCategory(category)}
-                      className={`flex-1 px-4 py-2 rounded-full font-semibold text-sm transition-colors ${
-                        activeCategory === category
-                          ? 'bg-[#4043FF] text-white'
-                          : 'bg-white border border-[#4043FF] text-[#4043FF] hover:bg-[#4043FF] hover:text-white'
-                      }`}
-
-                    >
-                      {category.charAt(0).toUpperCase() + category.slice(1)}
-                    </button>
-                  ))}
-                </div>
-
-                {/* FAQ Search */}
-                <div className="relative mb-6">
-                  <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  <input
-                    type="text"
-                    placeholder="Search"
-                    value={faqSearch}
-                    onChange={(e) => setFaqSearch(e.target.value)}
-                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
-
-                  />
-                  <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                  </button>
-                </div>
-
-                {/* FAQ List */}
-                <div className="space-y-3 mb-8">
-                  {filteredFAQs.map((faq) => {
-                    const isExpanded = expandedFAQ === faq.id
-                    return (
-                      <div
-                        key={faq.id}
-                        className="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden transition-all"
-                      >
-                        <button
-                          onClick={() => toggleFAQ(faq.id)}
-                          className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-100 transition-colors"
-                        >
-                          <span className="font-semibold text-gray-900 pr-4">
-                            {faq.question}
-                          </span>
-                          <svg
-                            className={`w-5 h-5 text-gray-400 shrink-0 transition-transform ${
-                              isExpanded ? 'rotate-180' : ''
-                            }`}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </button>
-                        {isExpanded && (
-                          <div className="px-4 pb-4 text-gray-600">
-                            {faq.answer}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              </>
-            )}
-
-            {activeTab === 'contact' && (
-              <div className="mb-8">
-                <div className="space-y-3">
-                  {/* Customer Service */}
-                  <button className="w-full flex items-center gap-4 px-4 py-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-white">
-                      <svg className="w-5 h-5 text-[#4043FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414" />
-                      </svg>
-                    </div>
-                    <span className="font-semibold text-gray-900">
-                      Customer Service
-                    </span>
-                  </button>
-
-                  {/* WhatsApp */}
-                  <button className="w-full flex items-center gap-4 px-4 py-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-white">
-                      <svg className="w-5 h-5 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                      </svg>
-                    </div>
-                    <span className="font-semibold text-gray-900">
-                      WhatsApp
-                    </span>
-                  </button>
-
-                  {/* Website */}
-                  <button className="w-full flex items-center gap-4 px-4 py-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-white">
-                      <svg className="w-5 h-5 text-[#4043FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                      </svg>
-                    </div>
-                    <span className="font-semibold text-gray-900">
-                      Website
-                    </span>
-                  </button>
-
-                  {/* Facebook */}
-                  <button className="w-full flex items-center gap-4 px-4 py-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-white">
-                      <svg className="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                      </svg>
-                    </div>
-                    <span className="font-semibold text-gray-900">
-                      Facebook
-                    </span>
-                  </button>
-
-                  {/* Twitter */}
-                  <button className="w-full flex items-center gap-4 px-4 py-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-white">
-                      <svg className="w-5 h-5 text-[#1DA1F2]" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
-                      </svg>
-                    </div>
-                    <span className="font-semibold text-gray-900">
-                      Twitter
-                    </span>
-                  </button>
-
-                  {/* Instagram */}
-                  <button className="w-full flex items-center gap-4 px-4 py-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-white">
-                      <svg className="w-5 h-5 text-[#E4405F]" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/>
-                      </svg>
-                    </div>
-                    <span className="font-semibold text-gray-900">
-                      Instagram
-                    </span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Message Input */}
-            <div className="sticky bottom-0 bg-white border-t border-gray-200 pt-4 mt-8">
-              <div className="flex items-center gap-3">
-                <div className="flex-1 relative">
-                  <input
-                    type="text"
-                    placeholder="Message..."
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
-
-                  />
-                  <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                    </svg>
-                  </button>
-                </div>
-                <button className="w-12 h-12 bg-[#4043FF] text-white rounded-full flex items-center justify-center hover:bg-[#3333CC] transition-colors">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-        </div>
-    </UserAppLayout>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
   )
 }
 
+export default function HelpCenterPage() {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState<string>(FAQS[0].q)
+
+  const needle = query.trim().toLowerCase()
+  const matchingFaqs = useMemo(
+    () => (needle ? FAQS.filter((f) => `${f.q} ${f.a}`.toLowerCase().includes(needle)) : FAQS),
+    [needle],
+  )
+  const matchingItems = useMemo(
+    () => (needle ? ITEMS.filter((i) => `${i.item} ${i.rule}`.toLowerCase().includes(needle)) : []),
+    [needle],
+  )
+
+  const searchBox = (
+    <div className="text-left">
+      <label htmlFor="help-search" className="sr-only">Search the help centre</label>
+      <div className="flex h-16 items-center gap-3 rounded-full border border-[#DDE0EA] bg-white px-5 shadow-sm">
+        <Icon d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" className="h-5 w-5 shrink-0 text-[#8A94A6]" />
+        <input
+          id="help-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search, e.g. perfume, duty, refund"
+          className="min-w-0 flex-1 bg-transparent text-base text-[#14202E] outline-none placeholder:text-[#8A94A6] sm:text-lg"
+        />
+      </div>
+      {needle && (
+        <div className="mt-3 rounded-2xl bg-white p-4 text-[15px] leading-relaxed shadow-sm" aria-live="polite">
+          {matchingItems.length === 0 && matchingFaqs.length === 0 ? (
+            <p className="text-[#3A4654]">
+              No answer found. Ask us on{' '}
+              <a href="https://wa.me/2349060007571" className="font-semibold text-[#3D47F2]">WhatsApp</a> or email{' '}
+              <a href="mailto:info@alcott.com.ng" className="font-semibold text-[#3D47F2]">info@alcott.com.ng</a>.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {matchingItems.map((i) => (
+                <li key={i.item} className="flex flex-wrap items-center gap-2">
+                  <b className="text-[#14202E]">{i.item}:</b>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TONE_CLASS[i.tone]}`}>{i.rule}</span>
+                </li>
+              ))}
+              {matchingFaqs.slice(0, 3).map((f) => (
+                <li key={f.q}>
+                  <a
+                    href="#faq"
+                    onClick={() => setOpen(f.q)}
+                    className="font-semibold text-[#3D47F2] hover:underline"
+                  >
+                    {f.q}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <PublicPageShell kicker="Help centre" title="How can we help?" heroContent={searchBox} heroAlign="center">
+      <section className="bg-white">
+        <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
+          <div id="guides" className="grid scroll-mt-40 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {TOPICS.map((t) => (
+              <a
+                key={t.label}
+                href={`#${t.id}`}
+                className="flex items-center gap-4 rounded-[20px] border border-[#E6E8EE] bg-white p-5 font-bold text-[#14202E] transition-colors hover:border-[#3D47F2] hover:text-[#3D47F2]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#3D47F2]">
+                  <Icon d={t.icon} />
+                </span>
+                {t.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="mt-14 grid items-start gap-10 lg:grid-cols-2">
+            <div id="what-can-i-ship" className="scroll-mt-40">
+              <h2 className="text-2xl font-extrabold text-[#14202E] sm:text-3xl">What can I ship?</h2>
+              <div className="mt-5 overflow-hidden rounded-[20px] border border-[#E6E8EE]">
+                <table className="w-full text-left text-[15px]">
+                  <tbody>
+                    {ITEMS.map((i) => (
+                      <tr key={i.item} className="border-b border-[#EEF0F5] last:border-0">
+                        <th scope="row" className="px-5 py-3.5 font-semibold text-[#14202E]">{i.item}</th>
+                        <td className="px-5 py-3.5 text-right">
+                          <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${TONE_CLASS[i.tone]}`}>{i.rule}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-sm text-[#5B6675]">
+                Rules depend on the destination and the carrier. See section 11 of our{' '}
+                <Link href="/terms" className="font-semibold text-[#3D47F2]">Terms of use</Link>, or ask us before you ship.
+              </p>
+            </div>
+
+            <div id="faq" className="scroll-mt-40">
+              <h2 className="text-2xl font-extrabold text-[#14202E] sm:text-3xl">Common questions</h2>
+              <div className="mt-5 divide-y divide-[#EEF0F5] rounded-[20px] border border-[#E6E8EE]">
+                {matchingFaqs.map((f) => {
+                  const isOpen = open === f.q
+                  return (
+                    <div key={f.q}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpen(isOpen ? '' : f.q)}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-[#14202E] hover:text-[#3D47F2]"
+                      >
+                        {f.q}
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#8A94A6] text-[#5B6675]" aria-hidden="true">
+                          {isOpen ? '−' : '+'}
+                        </span>
+                      </button>
+                      {isOpen && <p className="px-5 pb-5 text-[15px] leading-relaxed text-[#3A4654]">{f.a}</p>}
+                    </div>
+                  )
+                })}
+                {matchingFaqs.length === 0 && <p className="px-5 py-4 text-[15px] text-[#5B6675]">No questions match your search.</p>}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#F3F5FF]">
+        <div className="mx-auto grid max-w-[1200px] gap-5 px-5 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-10 lg:py-16">
+          {GUIDES.map((g) => (
+            <div key={g.id} id={g.id} className="scroll-mt-40 rounded-[20px] border border-[#E6E8EE] bg-white p-6">
+              <h3 className="text-lg font-bold text-[#14202E]">{g.title}</h3>
+              <ul className="mt-4 space-y-2.5">
+                {g.points.map((p) => (
+                  <li key={p} className="flex gap-2.5 text-[15px] leading-snug text-[#3A4654]">
+                    <Icon d="M20 6 9 17l-5-5" className="mt-0.5 h-4 w-4 shrink-0 text-[#1E7A43]" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:px-10 lg:py-16">
+          <h2 className="text-2xl font-extrabold text-[#14202E] sm:text-3xl">Still need help?</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            {[
+              { label: 'Chat on WhatsApp', detail: '+234 906 000 7571', href: 'https://wa.me/2349060007571' },
+              { label: 'Call us', detail: '+234 906 000 7571', href: 'tel:+2349060007571' },
+              { label: 'Email us', detail: 'info@alcott.com.ng', href: 'mailto:info@alcott.com.ng' },
+            ].map((c) => (
+              <a
+                key={c.label}
+                href={c.href}
+                className="rounded-[20px] border border-[#E6E8EE] bg-white p-6 transition-colors hover:border-[#3D47F2]"
+              >
+                <p className="font-bold text-[#14202E]">{c.label}</p>
+                <p className="mt-1 text-[15px] text-[#3D47F2]">{c.detail}</p>
+              </a>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-[#5B6675]">
+            Visit us at Suite 13, Departure Hall, Mobolaji Johnson Train Station, Alagomeji, Yaba, Lagos.
+          </p>
+        </div>
+      </section>
+    </PublicPageShell>
+  )
+}
