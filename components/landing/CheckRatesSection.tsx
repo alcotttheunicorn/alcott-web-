@@ -515,7 +515,7 @@ export function CheckRatesSection({
                 </span>
                 <div>
                     <h2 className="text-xl font-bold sm:text-2xl">Get a quote</h2>
-                    <p className="text-sm text-[#DDE0FF]">Parcels, air cargo and sea freight into Nigeria.</p>
+                    <p className="text-sm text-[#DDE0FF]">Parcels, air cargo and sea freight, worldwide.</p>
                 </div>
             </div>
             <div className="p-5 sm:p-6">
