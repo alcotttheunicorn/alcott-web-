@@ -9,6 +9,7 @@ import { useWalletBalance } from '@/hooks/use-wallet'
 import { toast } from '@/components/ui/use-toast'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { EditUnpaidShipmentModal } from '@/components/user/EditUnpaidShipmentModal'
+import { RiderTrackingCard } from '@/components/user/RiderTrackingCard'
 
 const STATUS_STYLES: Record<string, string> = {
   UNPAID: 'bg-yellow-100 text-yellow-700',
@@ -139,6 +140,8 @@ function OrderDetailContent() {
                 {STATUS_LABELS[shipment.status] ?? shipment.status}
               </span>
             </div>
+
+            {['SUBMITTED', 'ON_PROCESS', 'DELIVERED'].includes(shipment.status) && <RiderTrackingCard shipmentId={shipment.id} />}
 
             <div className="bg-white border border-gray-200 rounded-xl p-5">
               <h2 className="text-sm font-bold text-gray-900 mb-3">Sender</h2>
