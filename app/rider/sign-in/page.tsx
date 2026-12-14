@@ -41,7 +41,7 @@ export default function RiderSignIn() {
         <h1 className="relative mt-8 text-[30px] font-extrabold leading-tight">Ride with Alcott</h1>
         <p className="relative mt-2 max-w-[240px] text-[15px] text-white/85">Get delivery requests near you and get paid weekly.</p>
       </div>
-      <form onSubmit={submit} className="-mt-6 flex flex-1 flex-col rounded-t-3xl bg-white px-6 pt-7">
+      <form onSubmit={submit} className="relative z-10 -mt-6 flex flex-1 flex-col rounded-t-3xl bg-white px-6 pt-7">
         <h2 className="text-xl font-bold">Sign in</h2>
         <label className="mt-5 text-sm font-semibold" htmlFor="login">Phone number or email</label>
         <input id="login" className={`${INPUT} mt-1.5`} value={login} onChange={(e) => setLogin(e.target.value)} placeholder="0803 412 7788" autoComplete="username" inputMode="email" required />
