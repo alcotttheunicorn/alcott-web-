@@ -60,11 +60,15 @@ function UserAppLayoutInner({
   const resolvedInboxBadge = inboxBadge ?? inboxUnread
 
   
-  const { profile, loading: profileLoading } = useProfile()
+  const { profile, query: profileQuery } = useProfile()
   const hasProfileName = Boolean(
     profile?.first_name?.trim() && profile?.last_name?.trim(),
   )
-  const needsProfileSetup = !profileLoading && !hasProfileName && !isAdmin
+  // Only send someone to profile setup when their profile has actually loaded
+  // and the name is missing. A profile that is still loading, not yet requested
+  // (sign-in not confirmed) or failed to load (server waking up) is not "empty".
+  const profileLoaded = profileQuery.isSuccess && Boolean(profile)
+  const needsProfileSetup = profileLoaded && !hasProfileName && !isAdmin && !hasAdminRole(profile?.role)
   const [setupPromptedOnMount] = useState<boolean>(
     () => typeof window !== 'undefined' && sessionStorage.getItem('alcott_setupPrompted') === '1',
   )
