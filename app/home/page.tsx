@@ -1,8 +1,9 @@
 'use client'
 
+import { AssistantCard } from '@/components/dashboard/AssistantCard'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Bot, CalendarCheck, FileText, Package, Plane, Plus, ShoppingCart, Truck, Wallet } from 'lucide-react'
+import { ArrowRight, CalendarCheck, FileText, Package, Plane, Plus, ShoppingCart, Truck, Wallet } from 'lucide-react'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { useProfile } from '@/hooks/use-profile'
 import { useWalletBalance } from '@/hooks/use-wallet'
@@ -224,26 +225,7 @@ function DashboardContent() {
           )}
         </section>
 
-        <section className={`${CARD} overflow-hidden`} aria-labelledby="assistant">
-          <div className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-r from-[#3D47F2] to-[#2A2FC4] px-5 py-4 text-white">
-            <span className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full border-[8px] border-[#E5332A]/80" aria-hidden="true" />
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15"><Bot size={18} aria-hidden="true" /></span>
-            <div>
-              <h2 id="assistant" className="font-bold">Alcott assistant</h2>
-              <p className="text-xs text-[#DDE0FF]">Coming soon</p>
-            </div>
-          </div>
-          <div className="space-y-4 p-5">
-            <p className="text-[15px] leading-relaxed text-[#3A4654]">
-              Soon you&apos;ll be able to ask about your quotes, tracking and charges here and get an instant answer.
-            </p>
-            <p className="text-[15px] leading-relaxed text-[#3A4654]">Until then, our team is a message away.</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Link href="/inbox" className="flex h-11 items-center justify-center rounded-full border border-[#3D47F2] text-sm font-bold text-[#3D47F2] hover:bg-[#F3F5FF]">Message support</Link>
-              <a href="https://wa.me/2349060007571" target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#25D366] text-sm font-bold text-white hover:bg-[#1EBE5A]">WhatsApp us</a>
-            </div>
-          </div>
-        </section>
+        <AssistantCard />
       </div>
     </div>
   )
