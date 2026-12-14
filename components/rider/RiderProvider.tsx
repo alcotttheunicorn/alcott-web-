@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { riderApi, riderError, riderToken, type Feed, type Me } from '@/lib/rider/api'
+import { cacheJob, flushQueue, queued } from '@/lib/rider/offline'
+import { enableRiderPush } from '@/lib/rider/push'
 
 type Pos = { lat: number; lng: number; speed: number | null; heading: number | null; accuracy: number | null }
 type LocState = 'unknown' | 'granted' | 'denied' | 'unsupported'
@@ -15,6 +17,8 @@ interface RiderCtx {
   online: boolean
   netOk: boolean
   toast: string | null
+  pending: number
+  flush: () => Promise<void>
   setToast: (t: string | null) => void
   refreshMe: () => Promise<void>
   refreshFeed: () => Promise<void>
@@ -52,6 +56,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
   const [locState, setLocState] = useState<LocState>('unknown')
   const [netOk, setNetOk] = useState(true)
   const [toast, setToast] = useState<string | null>(null)
+  const [pending, setPending] = useState(0)
   const lastOffer = useRef<string | null>(null)
   const acceptedOffer = useRef<string | null>(null)
   const lastPing = useRef(0)
@@ -77,6 +82,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
       }
       lastOffer.current = f.offer?.id ?? null
       setFeed(f)
+      f.active.forEach((j) => cacheJob(j))
       setNetOk(true)
     } catch (e) {
       if (riderError(e).startsWith('No network')) setNetOk(false)
@@ -162,6 +168,34 @@ export function RiderProvider({ children }: { children: ReactNode }) {
     }
   }, [online])
 
+  // Steps saved without network: count them, and send them when the network is back.
+  const flush = useCallback(async () => {
+    const res = await flushQueue()
+    setPending((await queued()).length)
+    if (res.failed.length) setToast(`${res.failed.length} saved step${res.failed.length === 1 ? '' : 's'} could not be sent: ${res.failed[0].message} (${res.failed[0].ref})`)
+    else if (res.sent) setToast(`Sent ${res.sent} saved step${res.sent === 1 ? '' : 's'}`)
+    if (res.sent || res.failed.length) refreshFeed()
+  }, [refreshFeed])
+
+  useEffect(() => {
+    const count = () => queued().then((q) => setPending(q.length))
+    count()
+    window.addEventListener('rider:queue', count)
+    window.addEventListener('online', flush)
+    const t = window.setInterval(() => { if (navigator.onLine) queued().then((q) => q.length && flush()) }, 20000)
+    flush()
+    return () => {
+      window.removeEventListener('rider:queue', count)
+      window.removeEventListener('online', flush)
+      window.clearInterval(t)
+    }
+  }, [flush])
+
+  // Keep this phone registered for push (no prompt here: only refreshes an existing permission).
+  useEffect(() => {
+    if (me?.rider.id) enableRiderPush(false).catch(() => undefined)
+  }, [me?.rider.id])
+
   const goOnline = useCallback(async () => {
     try {
       const p = toPos(await getPosition())
@@ -171,6 +205,8 @@ export function RiderProvider({ children }: { children: ReactNode }) {
       lastPing.current = Date.now()
       await riderApi.setOnline(true, p)
       await Promise.all([refreshFeed(), refreshMe()])
+      // Ask for notifications so new requests reach the phone when the app is in the background.
+      enableRiderPush(true).catch(() => undefined)
       return null
     } catch (e) {
       const geo = e as GeolocationPositionError
@@ -210,7 +246,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
   }, [toast])
 
   return (
-    <Ctx.Provider value={{ me, feed, pos, locState, online, netOk, toast, setToast, refreshMe, refreshFeed, goOnline, goOffline, signOut }}>
+    <Ctx.Provider value={{ me, feed, pos, locState, online, netOk, toast, setToast, pending, flush, refreshMe, refreshFeed, goOnline, goOffline, signOut }}>
       {children}
     </Ctx.Provider>
   )

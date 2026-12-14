@@ -5,7 +5,8 @@ import { useParams, useRouter } from 'next/navigation'
 import { AlertTriangle, Camera, Check, CheckCircle2, MessageSquare, Navigation, Phone, Scale, ScanLine, Truck, Warehouse } from 'lucide-react'
 import PointsMapLazy, { type MapPoint } from '@/components/maps/PointsMapLazy'
 import { useRider } from '@/components/rider/RiderProvider'
-import { BTN, BTN_OUT, BTN_RED, CARD, CodeInput, Header, INPUT, Initials, JOB_STATUS, Pill, Row, Sheet, timeOf } from '@/components/rider/ui'
+import { BTN, BTN_OUT, BTN_RED, CARD, CodeInput, Header, INPUT, Initials, JOB_STATUS, Pill, Row, Sheet, Stars, timeOf } from '@/components/rider/ui'
+import { applyLocally, cacheJob, cachedJob, isNetworkError, queueStep, withPending } from '@/lib/rider/offline'
 import { naira, navUrl, ref, riderApi, riderError, type RiderJob } from '@/lib/rider/api'
 
 /** Shrinks a phone photo before upload (mobile data, 5 MB limit). */
@@ -76,7 +77,7 @@ function Contact({ name, role, phone }: { name: string; role: string; phone?: st
 export default function RiderJobPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
-  const { pos, me, goOffline, refreshFeed, refreshMe } = useRider()
+  const { pos, me, goOffline, refreshFeed, refreshMe, netOk, pending, setToast } = useRider()
   const [job, setJob] = useState<RiderJob | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -85,9 +86,15 @@ export default function RiderJobPage() {
 
   const load = useCallback(async () => {
     try {
-      setJob(await riderApi.job(id))
+      const fresh = await riderApi.job(id)
+      cacheJob(fresh)
+      // Steps still waiting to send are shown as done on this phone.
+      setJob(await withPending(fresh))
+      setError('')
     } catch (e) {
-      setError(riderError(e))
+      const saved = isNetworkError(e) ? await cachedJob(id) : undefined
+      if (saved) setJob(await withPending(saved))
+      else setError(riderError(e))
     }
   }, [id])
 
@@ -101,7 +108,10 @@ export default function RiderJobPage() {
     setBusy(true)
     setError('')
     try {
+      // Earlier steps are still waiting to send: keep the order by saving this one too.
+      if (pending > 0 || !navigator.onLine) throw Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' })
       const next = await riderApi.step(id, action, fields)
+      cacheJob(next)
       setJob(next)
       setNotHome(false)
       refreshFeed()
@@ -109,6 +119,15 @@ export default function RiderJobPage() {
       window.scrollTo({ top: 0 })
       return true
     } catch (e) {
+      if (isNetworkError(e) && job) {
+        await queueStep(job, action, fields)
+        const local = applyLocally(job, action, fields)
+        setJob(local)
+        setNotHome(false)
+        setToast(['pick_up', 'deliver'].includes(action) ? "Saved on your phone. The code is checked when you're back online." : "Saved on your phone. It sends when you're back online.")
+        window.scrollTo({ top: 0 })
+        return true
+      }
       setError(riderError(e))
       return false
     } finally {
@@ -171,6 +190,7 @@ export default function RiderJobPage() {
             </div>
           )}
           {job.note && <p className="rounded-xl bg-[#EEF0FF] p-3 text-sm text-[#2A33D6]"><b>From dispatch:</b> {job.note}</p>}
+          {!netOk && <SavedOnPhone pending={pending} />}
           {job.status === 'RETURNING' && <p className="rounded-xl bg-[#FFF3E0] p-3 text-sm text-[#B25E00]">Take the parcel back to the hub. Staff will confirm it when you arrive.</p>}
           {errorBox}
         </div>
@@ -211,6 +231,20 @@ export default function RiderJobPage() {
 
   // ---------- Done / cancelled ----------
   return <JobSummary job={job} earnedToday={me?.stats.today_earned} onNext={() => router.push('/rider')} onOffline={async () => { await goOffline(); router.push('/rider') }} />
+}
+
+function SavedOnPhone({ pending }: { pending: number }) {
+  return (
+    <div className="rounded-xl border border-[#E6E8EE] bg-white p-3 text-sm">
+      <p className="font-bold">Saved on your phone</p>
+      <ul className="mt-1 space-y-0.5 text-[13px] text-[#5B6675]">
+        <li>✓ Names, phone numbers and addresses</li>
+        <li>✓ Your steps, photos and codes (sent when you're back online)</li>
+        <li>✓ Calls still work without data</li>
+      </ul>
+      {pending > 0 && <p className="mt-2 text-[13px] font-semibold text-[#B25E00]">Waiting to send: {pending} step{pending === 1 ? '' : 's'}</p>}
+    </div>
+  )
 }
 
 function ConfirmPickup({ job, busy, error, onSubmit, onProblem, problemOpen, closeProblem }: { job: RiderJob; busy: boolean; error: React.ReactNode; onSubmit: (f: Record<string, string | Blob | null>) => void; onProblem: () => void; problemOpen: boolean; closeProblem: () => void }) {
@@ -376,6 +410,13 @@ function JobSummary({ job, earnedToday, onNext, onOffline }: { job: RiderJob; ea
             </div>
           ))}
         </div>
+        {job.rating && (
+          <div className={`${CARD} p-4`}>
+            <div className="flex items-center justify-between"><p className="font-bold">Customer rating</p><Stars value={job.rating.stars} size={18} /></div>
+            {job.rating.tags.length > 0 && <p className="mt-1 text-[13px] text-[#5B6675]">{job.rating.tags.join(' · ')}</p>}
+            {job.rating.comment && <p className="mt-1 text-sm">“{job.rating.comment}”</p>}
+          </div>
+        )}
         {(job.pickup_photo_url || job.proof_photo_url) && (
           <div className={`${CARD} p-4`}>
             <p className="font-bold">Proof</p>

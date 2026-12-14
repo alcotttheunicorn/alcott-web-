@@ -109,7 +109,7 @@ export default function AssignRiderPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[620px] text-sm">
-                  <thead><tr className="text-left text-xs text-[#5B6675]"><th className="py-2 pl-10">Rider</th><th>Distance</th><th>Status</th><th>Trip load</th><th>Acceptance</th></tr></thead>
+                  <thead><tr className="text-left text-xs text-[#5B6675]"><th className="py-2 pl-10">Rider</th><th>Distance</th><th>Status</th><th>Trip load</th><th>Rating</th><th>Acceptance</th></tr></thead>
                   <tbody>
                     {riders.map((r) => {
                       const full = (r.active_jobs || 0) >= max
@@ -120,6 +120,7 @@ export default function AssignRiderPage() {
                           <td>{r.distance_km != null ? `${r.distance_km} km` : '–'}</td>
                           <td>{r.online ? (r.active_jobs ? 'On a trip' : 'Available') : <span className="text-[#5B6675]">Offline · {ago(r.location?.at)}</span>}</td>
                           <td className={full ? 'text-[#B42318]' : r.active_jobs ? 'text-[#1E7A43]' : ''}>{r.active_jobs || 0} of {max}{full ? ' · Full' : r.active_jobs ? '' : ' · Empty'}</td>
+                          <td>{r.rating != null ? `${r.rating} ★` : 'New'}</td>
                           <td>{r.acceptance_rate != null ? `${r.acceptance_rate}%` : '–'}</td>
                         </tr>
                       )
@@ -154,6 +155,7 @@ export default function AssignRiderPage() {
               ))}
             </ol>
             {job.rider && <p className="mt-4 text-sm">Rider: <Link href={`/admin/riders/${job.rider.id}`} className="font-semibold text-[#3D47F2]">{job.rider.name}</Link> · <a href={`tel:${job.rider.phone_number}`} className="text-[#3D47F2]">{job.rider.phone_number}</a>{job.rider.location && ` · last seen ${ago(job.rider.location.at)}`}</p>}
+            {job.rating && <p className="mt-2 text-sm">Customer rating: <span className="text-[#F5A623]">{'★'.repeat(job.rating.stars)}</span><span className="text-[#DDE0EA]">{'★'.repeat(5 - job.rating.stars)}</span>{job.rating.tags.length ? ` · ${job.rating.tags.join(', ')}` : ''}{job.rating.comment ? ` · “${job.rating.comment}”` : ''}</p>}
             {job.received_by && <p className="mt-2 text-sm">Received by <b>{job.received_by}</b> · {job.code_matched ? 'delivery code matched' : 'no code (photo proof)'}</p>}
             {(job.pickup_photo_url || job.proof_photo_url || job.signature_url) && (
               <div className="mt-3 flex gap-3">
