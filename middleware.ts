@@ -14,6 +14,7 @@ const publicRoutes = [
   '/terms',
   '/policies',
   '/help',
+  '/rider', // The rider app checks its own sign-in
   '/(auth)',
 ]
 

@@ -1,0 +1,217 @@
+'use client'
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { riderApi, riderError, riderToken, type Feed, type Me } from '@/lib/rider/api'
+
+type Pos = { lat: number; lng: number; speed: number | null; heading: number | null; accuracy: number | null }
+type LocState = 'unknown' | 'granted' | 'denied' | 'unsupported'
+
+interface RiderCtx {
+  me: Me | null
+  feed: Feed | null
+  pos: Pos | null
+  locState: LocState
+  online: boolean
+  netOk: boolean
+  toast: string | null
+  setToast: (t: string | null) => void
+  refreshMe: () => Promise<void>
+  refreshFeed: () => Promise<void>
+  goOnline: () => Promise<string | null>
+  goOffline: () => Promise<void>
+  signOut: () => void
+}
+
+const Ctx = createContext<RiderCtx | null>(null)
+export const useRider = () => {
+  const c = useContext(Ctx)
+  if (!c) throw new Error('useRider outside RiderProvider')
+  return c
+}
+
+const getPosition = () =>
+  new Promise<GeolocationPosition>((resolve, reject) => {
+    if (!('geolocation' in navigator)) return reject(new Error('unsupported'))
+    navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 })
+  })
+
+const toPos = (p: GeolocationPosition): Pos => ({
+  lat: p.coords.latitude,
+  lng: p.coords.longitude,
+  speed: p.coords.speed != null ? Math.round(p.coords.speed * 3.6) : null,
+  heading: p.coords.heading,
+  accuracy: p.coords.accuracy,
+})
+
+export function RiderProvider({ children }: { children: ReactNode }) {
+  const router = useRouter()
+  const [me, setMe] = useState<Me | null>(null)
+  const [feed, setFeed] = useState<Feed | null>(null)
+  const [pos, setPos] = useState<Pos | null>(null)
+  const [locState, setLocState] = useState<LocState>('unknown')
+  const [netOk, setNetOk] = useState(true)
+  const [toast, setToast] = useState<string | null>(null)
+  const lastOffer = useRef<string | null>(null)
+  const acceptedOffer = useRef<string | null>(null)
+  const lastPing = useRef(0)
+  const posRef = useRef<Pos | null>(null)
+
+  const online = Boolean(feed?.is_online ?? me?.rider.is_online)
+
+  const refreshMe = useCallback(async () => {
+    try {
+      setMe(await riderApi.me())
+      setNetOk(true)
+    } catch (e) {
+      if (riderError(e).startsWith('No network')) setNetOk(false)
+    }
+  }, [])
+
+  const refreshFeed = useCallback(async () => {
+    try {
+      const f = await riderApi.feed()
+      // An offer that vanished without this rider accepting it went to the next rider.
+      if (lastOffer.current && f.offer?.id !== lastOffer.current && acceptedOffer.current !== lastOffer.current) {
+        setToast('Request passed to the next closest rider')
+      }
+      lastOffer.current = f.offer?.id ?? null
+      setFeed(f)
+      setNetOk(true)
+    } catch (e) {
+      if (riderError(e).startsWith('No network')) setNetOk(false)
+    }
+  }, [])
+
+  // Session check.
+  useEffect(() => {
+    if (!riderToken.get()) {
+      router.replace('/rider/sign-in')
+      return
+    }
+    refreshMe()
+    refreshFeed()
+  }, [router, refreshMe, refreshFeed])
+
+  // Poll: fast while online (offers expire in ~30s), slow otherwise.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshFeed()
+    }, online ? 4000 : 30000)
+    const onVisible = () => document.visibilityState === 'visible' && refreshFeed()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [online, refreshFeed])
+
+  // Network banner.
+  useEffect(() => {
+    const up = () => { setNetOk(true); refreshFeed() }
+    const down = () => setNetOk(false)
+    window.addEventListener('online', up)
+    window.addEventListener('offline', down)
+    return () => {
+      window.removeEventListener('online', up)
+      window.removeEventListener('offline', down)
+    }
+  }, [refreshFeed])
+
+  // Location permission state (where the browser tells us).
+  useEffect(() => {
+    if (!('geolocation' in navigator)) return setLocState('unsupported')
+    navigator.permissions?.query({ name: 'geolocation' as PermissionName }).then((s) => {
+      setLocState(s.state === 'granted' ? 'granted' : s.state === 'denied' ? 'denied' : 'unknown')
+      s.onchange = () => setLocState(s.state === 'granted' ? 'granted' : s.state === 'denied' ? 'denied' : 'unknown')
+    }).catch(() => undefined)
+  }, [])
+
+  // Live location while online and the app is open (browsers stop it when the app is closed).
+  useEffect(() => {
+    if (!online || !('geolocation' in navigator)) return
+    const watch = navigator.geolocation.watchPosition(
+      (p) => {
+        const next = toPos(p)
+        posRef.current = next
+        setPos(next)
+        setLocState('granted')
+        if (Date.now() - lastPing.current > 15000) {
+          lastPing.current = Date.now()
+          riderApi.ping(next).catch(() => undefined)
+        }
+      },
+      (err) => { if (err.code === err.PERMISSION_DENIED) setLocState('denied') },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }
+    )
+    // Keep pinging even when standing still (watchPosition only fires on movement).
+    const keepAlive = window.setInterval(() => {
+      if (posRef.current && Date.now() - lastPing.current > 30000) {
+        lastPing.current = Date.now()
+        riderApi.ping(posRef.current).catch(() => undefined)
+      }
+    }, 10000)
+    // Keep the screen awake while online, where supported.
+    let lock: { release: () => Promise<void> } | null = null
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }
+    nav.wakeLock?.request('screen').then((l) => { lock = l }).catch(() => undefined)
+    return () => {
+      navigator.geolocation.clearWatch(watch)
+      window.clearInterval(keepAlive)
+      lock?.release().catch(() => undefined)
+    }
+  }, [online])
+
+  const goOnline = useCallback(async () => {
+    try {
+      const p = toPos(await getPosition())
+      posRef.current = p
+      setPos(p)
+      setLocState('granted')
+      lastPing.current = Date.now()
+      await riderApi.setOnline(true, p)
+      await Promise.all([refreshFeed(), refreshMe()])
+      return null
+    } catch (e) {
+      const geo = e as GeolocationPositionError
+      if (geo?.code === 1) {
+        setLocState('denied')
+        return 'Location is blocked. Allow location for this site in your browser settings, then try again.'
+      }
+      if (geo?.code === 2 || geo?.code === 3) return "Couldn't get your location. Move to an open area and try again."
+      if ((e as Error)?.message === 'unsupported') return "This phone's browser can't share location."
+      return riderError(e)
+    }
+  }, [refreshFeed, refreshMe])
+
+  const goOffline = useCallback(async () => {
+    await riderApi.setOnline(false).catch(() => undefined)
+    await Promise.all([refreshFeed(), refreshMe()])
+  }, [refreshFeed, refreshMe])
+
+  const signOut = useCallback(() => {
+    riderApi.setOnline(false).catch(() => undefined).finally(() => {
+      riderToken.clear()
+      window.location.href = '/rider/sign-in'
+    })
+  }, [])
+
+  // Lets the offer sheet mark an offer as taken so it isn't reported as "passed on".
+  useEffect(() => {
+    const onAccept = (e: Event) => { acceptedOffer.current = (e as CustomEvent<string>).detail }
+    window.addEventListener('rider:accepted', onAccept)
+    return () => window.removeEventListener('rider:accepted', onAccept)
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), 5000)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
+  return (
+    <Ctx.Provider value={{ me, feed, pos, locState, online, netOk, toast, setToast, refreshMe, refreshFeed, goOnline, goOffline, signOut }}>
+      {children}
+    </Ctx.Provider>
+  )
+}

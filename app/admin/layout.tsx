@@ -24,8 +24,9 @@ const GROUPS: NavGroup[] = [
       { href: '/admin/freight-quotes', label: 'Freight RFQs', icon: Plane, area: 'orders' },
       { href: '/admin/claims', label: 'Claims', icon: ShieldCheck, area: 'orders' },
       { href: '#shop', label: 'Shop & Ship', icon: ShoppingCart, area: 'orders', soon: true },
-      { href: '#dispatch', label: 'Dispatch', icon: Route, area: 'dispatch', soon: true },
-      { href: '#riders', label: 'Riders', icon: Bike, area: 'dispatch', soon: true },
+      { href: '/admin/dispatch', label: 'Dispatch', icon: Route, area: 'dispatch' },
+      { href: '/admin/live-map', label: 'Riders live map', icon: Map, area: 'dispatch' },
+      { href: '/admin/riders', label: 'Riders', icon: Bike, area: 'dispatch' },
       { href: '#hub', label: 'Hub intake', icon: Warehouse, area: 'orders', soon: true },
       { href: '#manifests', label: 'Manifests', icon: ClipboardList, area: 'orders', soon: true },
       { href: '#bookings', label: 'Bookings & labels', icon: Boxes, area: 'orders', soon: true },
@@ -46,6 +47,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { href: '/admin/finance', label: 'Finance', icon: LineChart, area: 'finance' },
       { href: '/admin/payments', label: 'Payments & wallets', icon: Wallet, area: 'finance' },
+      { href: '/admin/rider-payouts', label: 'Rider payouts', icon: Bike, area: 'finance' },
     ],
   },
   {
