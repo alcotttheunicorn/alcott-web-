@@ -97,7 +97,7 @@ export default function RiderProfile() {
           <div><p className="text-xl font-extrabold">{name || 'Rider'}</p><p className="text-[13px] text-white/85">{r?.zone ? `${r.zone} zone` : 'Alcott rider'}</p></div>
         </div>
       </div>
-      <div className="-mt-10 space-y-3 px-4">
+      <div className="relative z-10 -mt-10 space-y-3 px-4">
         <div className="grid grid-cols-3 gap-2">
           {[['Rating', me?.stats.rating != null ? `${me.stats.rating} ★` : 'New'], ['Acceptance', me?.stats.acceptance_rate != null ? `${me.stats.acceptance_rate}%` : '–'], ['Jobs', String(me?.stats.completed_jobs ?? 0)]].map(([l, v]) => (
             <div key={l} className={`${CARD} p-3 text-center`}><p className="text-[17px] font-bold">{v}</p><p className="text-[11px] text-[#7A8494]">{l}</p></div>
