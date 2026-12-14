@@ -42,10 +42,10 @@ const FAQ_ITEMS = [
 export function FAQSection() {
     return (
         <section className="bg-white py-16 sm:py-24">
-            <div className="mx-auto grid max-w-[1200px] items-start gap-10 px-5 sm:px-8 lg:grid-cols-[420px_1fr] lg:gap-16 lg:px-10">
-                <div className="relative mx-auto flex min-h-[420px] w-full max-w-sm items-center justify-center">
-                    <div className="absolute h-72 w-72 rounded-full bg-[#E5332A]" aria-hidden="true" />
-                    <div className="relative w-[min(70%,270px)] rotate-[14deg] overflow-hidden rounded-[2.4rem] border-[10px] border-[#14202E] bg-white shadow-2xl">
+            <div className="mx-auto grid max-w-[1200px] items-start gap-10 px-5 sm:px-8 lg:grid-cols-[360px_1fr] lg:gap-16 lg:px-10">
+                <div className="relative mx-auto flex min-h-[280px] w-full max-w-sm items-center justify-center sm:min-h-[360px]">
+                    <div className="absolute h-48 w-48 rounded-full bg-[#E5332A] sm:h-64 sm:w-64" aria-hidden="true" />
+                    <div className="relative w-[160px] rotate-[14deg] overflow-hidden rounded-[1.8rem] border-[7px] sm:w-[210px] sm:rounded-[2.2rem] sm:border-[9px] lg:w-[230px] border-[#14202E] bg-white shadow-2xl">
                         <Image
                             src="/landing-app-tracking.png"
                             alt="Shipment progress displayed in the Alcott app"

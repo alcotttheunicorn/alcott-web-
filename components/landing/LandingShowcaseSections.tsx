@@ -116,9 +116,10 @@ function CartProductRow({ product }: { product: CartProduct }) {
 
 function CartPhonePreview() {
   return (
-    <div className="relative flex min-h-[580px] w-full items-center justify-center">
-      <div className="absolute inset-8 rounded-[2rem] bg-[#DDE0FF]" aria-hidden="true" />
-      <div className="relative h-[540px] w-[250px] rotate-[7deg] overflow-hidden rounded-[2.4rem] border-[9px] border-[#14202E] bg-[#F6F7F9] shadow-2xl">
+    <div className="relative flex h-[380px] w-full items-center justify-center sm:h-[460px] lg:h-[520px]">
+      <div className="absolute inset-x-10 inset-y-6 rounded-[2rem] bg-[#DDE0FF] sm:inset-8" aria-hidden="true" />
+      {/* Drawn at full size, then scaled down so the phone takes less room, most of all on phones */}
+      <div className="relative h-[540px] w-[250px] shrink-0 rotate-[7deg] scale-[0.66] sm:scale-[0.8] lg:scale-90 overflow-hidden rounded-[2.4rem] border-[9px] border-[#14202E] bg-[#F6F7F9] shadow-2xl">
         <div className="flex h-full flex-col">
           <header className="flex h-[54px] shrink-0 items-center gap-2 bg-[#3D47F2] px-2 text-white">
             <ArrowLeft size={17} aria-hidden="true" />
@@ -305,9 +306,9 @@ export function AppDownloadSection() {
   return (
     <section className="overflow-hidden bg-white py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-10">
-        <div className="relative mx-auto flex min-h-[420px] w-full max-w-lg items-center justify-center">
-          <div className="absolute h-72 w-72 rounded-full bg-[#4043FF] sm:h-96 sm:w-96" aria-hidden="true" />
-          <div className="relative w-[min(74%,300px)] rotate-[-9deg] overflow-hidden rounded-[2.4rem] border-[10px] border-[#14202E] bg-white shadow-2xl">
+        <div className="relative mx-auto flex min-h-[300px] w-full max-w-md items-center justify-center sm:min-h-[360px]">
+          <div className="absolute h-52 w-52 rounded-full bg-[#4043FF] sm:h-72 sm:w-72" aria-hidden="true" />
+          <div className="relative w-[170px] rotate-[-9deg] overflow-hidden rounded-[1.8rem] border-[7px] sm:w-[220px] sm:rounded-[2.2rem] sm:border-[9px] lg:w-[240px] border-[#14202E] bg-white shadow-2xl">
             <Image
               src="/landing-app-home.png"
               alt="Alcott mobile app dashboard"
