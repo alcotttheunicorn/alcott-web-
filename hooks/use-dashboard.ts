@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from './use-auth'
+import { getAssistantStatus } from '@/lib/api/assistant-api'
 import {
   createAddress,
   deleteAddress,
@@ -97,4 +98,18 @@ export function useDocuments() {
 
 export function useBookingOptions() {
   return useQuery({ queryKey: dashboardKeys.bookingOptions, queryFn: getBookingOptions, staleTime: 5 * 60 * 1000 })
+}
+
+// ---------- AI assistant ----------
+
+/** Whether the AI assistant is switched on (the server has its key). */
+export function useAssistantStatus() {
+  const { isAuthenticated } = useAuth()
+  return useQuery({
+    queryKey: ['assistant-status'],
+    queryFn: getAssistantStatus,
+    enabled: isAuthenticated,
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
 }

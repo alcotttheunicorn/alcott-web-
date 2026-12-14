@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useQuery } from '@tanstack/react-query'
+import { useAssistantStatus } from '@/hooks/use-dashboard'
 import { Bot, Send, Sparkles } from 'lucide-react'
 import { CARD } from '@/components/dashboard/ui'
 import { apiErrorMessage } from '@/lib/api/dashboard-api'
-import { getAssistantStatus, sendAssistantMessage, type AssistantMessage } from '@/lib/api/assistant-api'
+import { sendAssistantMessage, type AssistantMessage } from '@/lib/api/assistant-api'
 
 const STORAGE_KEY = 'alcott-assistant-chat'
 const SUGGESTIONS = ['Where is my latest shipment?', 'What can I ship to the UK?', 'How do I get a freight quote?', 'How is customs duty worked out?']
@@ -40,7 +40,7 @@ function Reply({ text }: { text: string }) {
 }
 
 export function AssistantCard() {
-  const status = useQuery({ queryKey: ['assistant-status'], queryFn: getAssistantStatus, staleTime: 5 * 60_000, retry: false })
+  const status = useAssistantStatus()
   const [messages, setMessages] = useState<AssistantMessage[]>([GREETING])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
