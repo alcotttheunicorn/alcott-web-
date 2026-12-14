@@ -34,3 +34,8 @@ export async function resendVerification(email: string): Promise<MessageResponse
   const { data } = await apiClient.post('/auth/resend-verification', { email })
   return data
 }
+/** Signs in (or signs up) with the ID token from Google's sign-in button. */
+export async function signInWithGoogle(credential: string): Promise<ApiResponse<AuthResponse & { is_new?: boolean }>> {
+  const { data } = await apiClient.post('/auth/google', { credential })
+  return data
+}
