@@ -11,7 +11,7 @@ export const riderToken = {
   clear: () => window.localStorage.removeItem(TOKEN_KEY),
 }
 
-const riderClient = axios.create({
+export const riderClient = axios.create({
   baseURL: process.env.NODE_ENV === 'development' ? '/api-proxy' : process.env.NEXT_PUBLIC_API_BASE_URL,
   timeout: 30000,
 })
@@ -93,6 +93,7 @@ export interface RiderJob {
   received_by: string | null
   actual_weight: number | null
   created_at: string
+  rating: { stars: number; tags: string[]; comment: string | null } | null
   shipment: {
     id: string
     tracking_id: string | null
@@ -123,7 +124,7 @@ export interface Feed {
 export interface Me {
   rider: Rider
   balance: { total_earned: number; withdrawn: number; available: number }
-  stats: { acceptance_rate: number | null; completed_jobs: number; today_earned: number; today_jobs: number }
+  stats: { acceptance_rate: number | null; completed_jobs: number; today_earned: number; today_jobs: number; rating: number | null; ratings: number }
   settings: { offer_seconds: number; max_active_jobs: number; hub_name: string; hub_address: string; hub_lat: number | null; hub_lng: number | null; local_rider_share: number; hub_dropoff_pay: number; urgent_bonus: number }
   support_phone: string
 }
@@ -175,6 +176,8 @@ export const riderApi = {
     form.append('file', file)
     return d<RiderDoc>(riderClient.post('/rider/documents', form, { timeout: 60000 }))
   },
+  pushConfig: () => d<{ web_push_available: boolean; vapid_public_key: string | null; push_enabled: boolean }>(riderClient.get('/notifications/preferences')),
+  registerPush: (subscription: PushSubscriptionJSON) => riderClient.post('/notifications/devices', { kind: 'WEB', subscription }),
   notifications: () => d<{ id: string; title: string; body: string; link: string | null; created_at: string; read_at: string | null }[]>(riderClient.get('/rider/notifications')),
 }
 

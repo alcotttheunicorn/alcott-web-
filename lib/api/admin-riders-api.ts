@@ -24,6 +24,8 @@ export interface AdminRider {
   total_earned?: number
   week_earned?: number
   acceptance_rate?: number | null
+  rating?: number | null
+  ratings?: number
   distance_km?: number | null
   bank_name?: string | null
   account_number?: string | null
@@ -81,6 +83,7 @@ export interface JobDetail extends QueueJob {
   arrived_pickup_at: string | null
   arrived_dropoff_at: string | null
   delivered_at: string | null
+  rating: { stars: number; tags: string[]; comment: string | null } | null
   offers: { rider: string; status: string; distance_km: number | null; created_at: string; decline_reason: string | null }[]
 }
 
@@ -92,7 +95,7 @@ export const adminRidersApi = {
   list: (params: { q?: string; status?: string } = {}) => d<{ riders: AdminRider[]; counts: { total: number; online: number; on_job: number; invited: number; suspended: number } }>(apiClient.get('/admin/riders', { params })),
   invite: (body: Record<string, string>) => d<{ rider: AdminRider; emailed: boolean; invite_link?: string }>(apiClient.post('/admin/riders', body)),
   resendInvite: (id: string) => d<{ emailed: boolean; invite_link?: string }>(apiClient.post(`/admin/riders/${id}/invite`)),
-  get: (id: string) => d<{ rider: AdminRider; balance: { total_earned: number; withdrawn: number; available: number }; jobs: { id: string; kind: string; status: JobStatus; rider_pay: number; fare: number; pickup_address: string; dropoff_address: string; created_at: string; completed_at: string | null; tracking_id: string | null; route: string }[]; documents: { id: string; type: string; url: string; status: 'PENDING' | 'VERIFIED' | 'REJECTED'; expires_at: string | null; note: string | null; created_at: string }[]; payouts: RiderPayout[]; trail: { lat: number; lng: number; created_at: string }[] }>(apiClient.get(`/admin/riders/${id}`)),
+  get: (id: string) => d<{ rider: AdminRider; balance: { total_earned: number; withdrawn: number; available: number }; jobs: { id: string; kind: string; status: JobStatus; rider_pay: number; fare: number; pickup_address: string; dropoff_address: string; created_at: string; completed_at: string | null; tracking_id: string | null; route: string }[]; documents: { id: string; type: string; url: string; status: 'PENDING' | 'VERIFIED' | 'REJECTED'; expires_at: string | null; note: string | null; created_at: string }[]; payouts: RiderPayout[]; trail: { lat: number; lng: number; created_at: string }[]; ratings: { id: string; stars: number; tags: string[]; comment: string | null; created_at: string; job_id: string; tracking_id: string | null }[] }>(apiClient.get(`/admin/riders/${id}`)),
   update: (id: string, body: Record<string, unknown>) => d<AdminRider>(apiClient.patch(`/admin/riders/${id}`, body)),
   reviewDocument: (id: string, docId: string, status: string, note?: string) => apiClient.patch(`/admin/riders/${id}/documents/${docId}`, { status, note }),
   live: () => d<{ riders: AdminRider[]; hub: { name: string; address: string; lat: number | null; lng: number | null }; counts: { online: number; on_job: number; idle: number; offline: number } }>(apiClient.get('/admin/riders/live')),

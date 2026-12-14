@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { Bell, Bike, ChevronRight, Download, FileText, Headphones, Landmark, LogOut, MapPin } from 'lucide-react'
 import { BottomNav, BTN, CARD, INPUT, Initials, Pill, dayOf } from '@/components/rider/ui'
 import { useRider } from '@/components/rider/RiderProvider'
-import { VEHICLE, naira, riderApi, riderError, type RiderDoc } from '@/lib/rider/api'
+import { VEHICLE, riderApi, riderError, type RiderDoc } from '@/lib/rider/api'
+import { enableRiderPush, needsInstallForPush, pushState } from '@/lib/rider/push'
 
 const DOCS: [string, string][] = [['LICENCE', "Rider's licence"], ['VEHICLE_PAPERS', 'Vehicle papers'], ['NIN', 'NIN slip or ID card'], ['INSURANCE', 'Insurance'], ['GUARANTOR', 'Guarantor form']]
 const DOC_STATUS: Record<RiderDoc['status'], ['green' | 'orange' | 'red', string]> = { VERIFIED: ['green', 'Approved'], PENDING: ['orange', 'Checking'], REJECTED: ['red', 'Upload again'] }
@@ -36,9 +37,11 @@ export default function RiderProfile() {
   const [standalone, setStandalone] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const [docType, setDocType] = useState('')
+  const [push, setPush] = useState<'on' | 'off' | 'blocked' | 'unsupported' | 'loading'>('loading')
 
   useEffect(() => {
     riderApi.documents().then(setDocs).catch(() => undefined)
+    pushState().then(setPush)
     const onPrompt = (e: Event) => { e.preventDefault(); setInstall(e as InstallEvent) }
     window.addEventListener('beforeinstallprompt', onPrompt)
     setStandalone(window.matchMedia('(display-mode: standalone)').matches)
@@ -96,7 +99,7 @@ export default function RiderProfile() {
       </div>
       <div className="-mt-10 space-y-3 px-4">
         <div className="grid grid-cols-3 gap-2">
-          {[['Acceptance', me?.stats.acceptance_rate != null ? `${me.stats.acceptance_rate}%` : '–'], ['Jobs', String(me?.stats.completed_jobs ?? 0)], ['Earned', naira(me?.balance.total_earned)]].map(([l, v]) => (
+          {[['Rating', me?.stats.rating != null ? `${me.stats.rating} ★` : 'New'], ['Acceptance', me?.stats.acceptance_rate != null ? `${me.stats.acceptance_rate}%` : '–'], ['Jobs', String(me?.stats.completed_jobs ?? 0)]].map(([l, v]) => (
             <div key={l} className={`${CARD} p-3 text-center`}><p className="text-[17px] font-bold">{v}</p><p className="text-[11px] text-[#7A8494]">{l}</p></div>
           ))}
         </div>
@@ -146,9 +149,17 @@ export default function RiderProfile() {
           </div>
         </Section>
 
+        <Section icon={<Bell className="h-5 w-5" />} title="Phone notifications" sub={push === 'on' ? 'On: new requests reach you even when the app is closed' : 'Get new requests even when the app is closed'}>
+          {push === 'off' && (needsInstallForPush()
+            ? <p className="text-[13px] text-[#5B6675]">On iPhone, add this app to your home screen first (Share → Add to Home Screen), open it from there, then turn notifications on.</p>
+            : <button type="button" className={BTN} onClick={async () => { const ok = await enableRiderPush(true).catch(() => false); setPush(await pushState()); if (!ok) setError("Notifications weren't turned on. Allow them when your phone asks.") }}>Turn on notifications</button>)}
+          {push === 'blocked' && <p className="text-[13px] text-[#B25E00]">Notifications are blocked for this site. Open your browser's site settings, allow Notifications, then come back.</p>}
+          {push === 'unsupported' && <p className="text-[13px] text-[#5B6675]">This browser can't show notifications. Use Chrome on Android, or add the app to your iPhone home screen.</p>}
+        </Section>
+
         <Link href="/rider/notifications" className={`${CARD} flex items-center gap-3 p-4`}>
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#3D47F2]"><Bell className="h-5 w-5" /></span>
-          <span className="flex-1 font-bold">Notifications</span><ChevronRight className="h-5 w-5 text-[#A0A7B4]" />
+          <span className="flex-1 font-bold">Notification history</span><ChevronRight className="h-5 w-5 text-[#A0A7B4]" />
         </Link>
         {me?.support_phone && (
           <a href={`tel:${me.support_phone.replace(/\s/g, '')}`} className={`${CARD} flex items-center gap-3 p-4`}>

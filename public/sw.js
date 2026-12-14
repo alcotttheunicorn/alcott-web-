@@ -10,10 +10,14 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || '',
-      icon: '/alcott-logo.png',
+      icon: data.path && data.path.indexOf('/rider') === 0 ? '/rider/icon-192.png' : '/alcott-logo.png',
       badge: '/alcott-logo.png',
       data: { link: data.link || '/home' },
       tag: data.tag || undefined,
+      // New delivery requests for riders: stay on screen, buzz, and alert again.
+      requireInteraction: Boolean(data.urgent),
+      renotify: Boolean(data.urgent && data.tag),
+      vibrate: data.urgent ? [400, 150, 400, 150, 400] : undefined,
     })
   )
 })

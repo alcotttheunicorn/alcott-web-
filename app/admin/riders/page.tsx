@@ -48,7 +48,7 @@ export default function RidersPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead><tr className="border-b border-[#EEF0F5] text-left text-xs text-[#5B6675]"><th className="py-2">Rider</th><th>Vehicle</th><th>Zone</th><th>Status</th><th>Now</th><th>Jobs</th><th>Acceptance</th><th className="text-right">Earned</th></tr></thead>
+            <thead><tr className="border-b border-[#EEF0F5] text-left text-xs text-[#5B6675]"><th className="py-2">Rider</th><th>Vehicle</th><th>Zone</th><th>Status</th><th>Now</th><th>Jobs</th><th>Rating</th><th>Acceptance</th><th className="text-right">Earned</th></tr></thead>
             <tbody>
               {data?.riders.map((r) => (
                 <tr key={r.id} className="border-b border-[#F3F4F7] hover:bg-[#F8F9FC]">
@@ -58,6 +58,7 @@ export default function RidersPage() {
                   <td><Chip tone={r.status === 'ACTIVE' ? 'green' : r.status === 'INVITED' ? 'orange' : 'red'}>{r.status === 'ACTIVE' ? 'Active' : r.status === 'INVITED' ? 'Invited' : 'Suspended'}</Chip></td>
                   <td>{r.online ? (r.active_jobs ? <Chip tone="red">On a job</Chip> : <Chip tone="blue">Available</Chip>) : <span className="text-xs text-[#5B6675]">{r.location ? `Seen ${ago(r.location.at)}` : 'Offline'}</span>}</td>
                   <td>{r.completed_jobs ?? 0}</td>
+                  <td>{r.rating != null ? <span><b>{r.rating}</b> <span className="text-[#F5A623]">★</span> <span className="text-xs text-[#5B6675]">({r.ratings})</span></span> : <span className="text-xs text-[#5B6675]">New</span>}</td>
                   <td>{r.acceptance_rate != null ? `${r.acceptance_rate}%` : '–'}</td>
                   <td className="text-right font-semibold">{naira(r.total_earned)}</td>
                 </tr>

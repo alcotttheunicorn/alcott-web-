@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useRef, type ReactNode } from 'react'
-import { ChevronLeft, Home, List, Wallet, User, WifiOff, X } from 'lucide-react'
+import { ChevronLeft, Home, List, RefreshCw, Wallet, User, WifiOff, X } from 'lucide-react'
 import { useRider } from './RiderProvider'
 
 export const BLUE = '#3D47F2'
@@ -53,12 +53,28 @@ export function BottomNav() {
 }
 
 export function NetBanner() {
-  const { netOk } = useRider()
-  if (netOk) return null
+  const { netOk, pending, flush } = useRider()
+  if (netOk && !pending) return null
+  if (netOk) {
+    return (
+      <button type="button" onClick={() => flush()} className="sticky top-0 z-40 flex w-full items-center gap-2 bg-[#3D47F2] px-4 py-2 text-left text-[13px] text-white">
+        <RefreshCw className="h-4 w-4 animate-spin" /> Sending {pending} saved step{pending === 1 ? '' : 's'}… <span className="ml-auto text-white/70">Tap to retry</span>
+      </button>
+    )
+  }
   return (
     <div className="sticky top-0 z-40 flex items-center gap-2 bg-[#14202E] px-4 py-2 text-[13px] text-white">
-      <WifiOff className="h-4 w-4" /> <b>No network.</b> You can keep working. <span className="ml-auto text-white/60">Retrying…</span>
+      <WifiOff className="h-4 w-4" /> <b>No network.</b> You can keep working.
+      <span className="ml-auto text-white/60">{pending ? `${pending} saved` : 'Retrying…'}</span>
     </div>
+  )
+}
+
+export function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  return (
+    <span className="inline-flex" aria-label={`${value} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((i) => <span key={i} style={{ fontSize: size, lineHeight: 1 }} className={i <= Math.round(value) ? 'text-[#F5A623]' : 'text-[#D5D9E3]'}>★</span>)}
+    </span>
   )
 }
 

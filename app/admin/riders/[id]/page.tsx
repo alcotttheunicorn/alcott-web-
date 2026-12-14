@@ -75,7 +75,8 @@ export default function RiderProfilePage() {
       </div>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
 
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Stat label="Rating" value={r.rating != null ? `${r.rating} ★` : 'New'} note={r.ratings ? `${r.ratings} rating${r.ratings === 1 ? '' : 's'}` : 'No ratings yet'} />
         <Stat label="Acceptance (30 days)" value={r.acceptance_rate != null ? `${r.acceptance_rate}%` : '–'} />
         <Stat label="Jobs done" value={r.completed_jobs ?? 0} />
         <Stat label="Earned this week" value={naira(r.week_earned)} />
@@ -140,6 +141,22 @@ export default function RiderProfilePage() {
           </div>
         </div>
       </div>
+
+      {data?.ratings && data.ratings.length > 0 && (
+        <div className={`${ACARD} mt-6 p-5`}>
+          <h2 className="mb-3 font-bold">Customer ratings</h2>
+          <ul className="divide-y divide-[#F3F4F7] text-sm">
+            {data.ratings.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                <span><span className="text-[#F5A623]">{'★'.repeat(x.stars)}</span><span className="text-[#DDE0EA]">{'★'.repeat(5 - x.stars)}</span></span>
+                <Link href={`/admin/dispatch/${x.job_id}`} className="font-semibold hover:text-[#3D47F2]">{x.tracking_id || x.job_id.slice(0, 8)}</Link>
+                <span className="text-[#5B6675]">{[x.tags.join(', '), x.comment && `“${x.comment}”`].filter(Boolean).join(' · ')}</span>
+                <span className="ml-auto text-xs text-[#5B6675]">{clock(x.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className={`${ACARD} mt-6 p-5`}>
         <h2 className="mb-3 font-bold">Recent jobs</h2>
