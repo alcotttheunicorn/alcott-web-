@@ -57,7 +57,7 @@ export default function RiderSignIn() {
         <div className="mb-[calc(20px+env(safe-area-inset-bottom))] mt-auto rounded-2xl bg-[#F1F3F7] p-4 text-[13px] text-[#5B6675]">
           <div className="flex items-start gap-3">
             <Bike className="mt-0.5 h-5 w-5 shrink-0 text-[#3D47F2]" />
-            <p><b className="text-[#14202E]">New rider?</b> Apply with your phone. Add your photo and licence, and start getting requests once Alcott approves you.</p>
+            <p><b className="text-[#14202E]">New rider?</b> Apply with your phone. Add your photo, licence, NIN slip, vehicle papers and a signed guarantor form, and start getting requests once Alcott approves you.</p>
           </div>
           <Link href="/rider/apply" className={`${BTN_OUT} mt-3`}>Apply to ride</Link>
         </div>

@@ -7,8 +7,9 @@ import { BottomNav, BTN, CARD, INPUT, Initials, Pill, dayOf } from '@/components
 import { useRider } from '@/components/rider/RiderProvider'
 import { VEHICLE, riderApi, riderError, type RiderDoc } from '@/lib/rider/api'
 import { enableRiderPush, needsInstallForPush, pushState } from '@/lib/rider/push'
+import { GUARANTOR_FORM } from '@/components/rider/Application'
 
-const DOCS: [string, string][] = [['LICENCE', "Rider's licence"], ['VEHICLE_PAPERS', 'Vehicle papers'], ['NIN', 'NIN slip or ID card'], ['INSURANCE', 'Insurance'], ['GUARANTOR', 'Guarantor form']]
+const DOCS: [string, string][] = [['LICENCE', "Rider's licence"], ['NIN', 'NIN slip or ID card'], ['VEHICLE_PAPERS', 'Vehicle papers'], ['GUARANTOR', 'Guarantor form'], ['INSURANCE', 'Insurance (optional)']]
 const DOC_STATUS: Record<RiderDoc['status'], ['green' | 'orange' | 'red', string]> = { VERIFIED: ['green', 'Approved'], PENDING: ['orange', 'Checking'], REJECTED: ['red', 'Upload again'] }
 
 type InstallEvent = Event & { prompt: () => Promise<void> }
@@ -26,7 +27,7 @@ function Section({ icon, title, sub, children, id }: { icon: ReactNode; title: s
 }
 
 export default function RiderProfile() {
-  const { me, refreshMe, signOut, setToast } = useRider()
+  const { me, refreshMe, signOut, setToast, android, online, turnOnBackground } = useRider()
   const [docs, setDocs] = useState<RiderDoc[]>([])
   const [bank, setBank] = useState({ bank_name: '', account_number: '', account_name: '' })
   const [zone, setZone] = useState('')
@@ -115,6 +116,12 @@ export default function RiderProfile() {
           </Section>
         )}
 
+        {android && (
+          <Section icon={<MapPin className="h-5 w-5" />} title="Location when the app is closed" sub={online ? 'On while you are online. A notification shows while it runs.' : 'Turns on by itself when you go online'}>
+            {online && <button type="button" className="text-sm font-semibold text-[#3D47F2]" onClick={() => { if (!turnOnBackground()) setError('Not ready yet. Go offline and online again.') }}>Turn it on again</button>}
+          </Section>
+        )}
+
         <Section icon={<Bike className="h-5 w-5" />} title="Vehicle" sub={`${r ? VEHICLE[r.vehicle_type] : ''}${r?.plate_number ? ` · ${r.plate_number}` : ''}`} />
 
         <Section icon={<FileText className="h-5 w-5" />} title="Documents" sub="Keep your papers up to date">
@@ -124,7 +131,7 @@ export default function RiderProfile() {
               const d = latest(type)
               return (
                 <div key={type} className="flex items-center gap-2 py-2.5">
-                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{label}</p>{d?.note && d.status === 'REJECTED' && <p className="text-[12px] text-[#C42820]">{d.note}</p>}{d?.expires_at && <p className="text-[12px] text-[#7A8494]">Expires {dayOf(d.expires_at)}</p>}</div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{label}</p>{type === 'GUARANTOR' && <a href={GUARANTOR_FORM} download className="text-[12px] font-semibold text-[#3D47F2]">Download the form (PDF)</a>}{d?.note && d.status === 'REJECTED' && <p className="text-[12px] text-[#C42820]">{d.note}</p>}{d?.expires_at && <p className="text-[12px] text-[#7A8494]">Expires {dayOf(d.expires_at)}</p>}</div>
                   {d ? <Pill tone={DOC_STATUS[d.status][0]}>{DOC_STATUS[d.status][1]}</Pill> : <Pill tone="grey">Missing</Pill>}
                   <button type="button" disabled={busy === 'doc'} onClick={() => { setDocType(type); setTimeout(() => fileRef.current?.click(), 0) }} className="ml-1 text-sm font-semibold text-[#3D47F2]">{d ? 'Replace' : 'Upload'}</button>
                 </div>

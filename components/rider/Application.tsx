@@ -11,6 +11,16 @@ const STATUS: Record<ApplicationItem['status'], ['green' | 'orange' | 'red' | 'g
   DONE: ['green', 'Added'], PENDING: ['green', 'Added'], VERIFIED: ['green', 'Approved'], REJECTED: ['red', 'Upload again'], MISSING: ['grey', 'Missing'],
 }
 
+export const GUARANTOR_FORM = '/rider/alcott-rider-guarantor-form.pdf'
+
+const HINT: Record<string, string> = {
+  PHOTO: 'A clear photo of your face, no cap or sunglasses',
+  LICENCE: 'Front of your licence, all text readable',
+  NIN: 'Your NIN slip or national ID card',
+  VEHICLE_PAPERS: 'Vehicle licence and proof of ownership',
+  GUARANTOR: 'Print it, fill it in, have your guarantor sign, then photograph both pages side by side',
+}
+
 /** What riders who signed up themselves see until Alcott approves them. */
 export function Application() {
   const { me, refreshMe, signOut, setToast } = useRider()
@@ -87,8 +97,8 @@ export function Application() {
         ) : (
           <div className={`${CARD} p-5`}>
             <p className="text-sm font-semibold text-[#3D47F2]">Step 3 of 3</p>
-            <h2 className="mt-1 text-xl font-extrabold">Hi {r.first_name}, add your photo and licence</h2>
-            <p className="mt-1 text-sm text-[#5B6675]">Alcott checks these before you can take jobs. Clear photos get approved faster.</p>
+            <h2 className="mt-1 text-xl font-extrabold">Hi {r.first_name}, add your photo and papers</h2>
+            <p className="mt-1 text-sm text-[#5B6675]">Alcott checks all of these before you can take jobs: your photo, licence, NIN slip, vehicle papers and a signed guarantor form. Clear photos get approved faster.</p>
           </div>
         )}
 
@@ -108,7 +118,8 @@ export function Application() {
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{i.label}{i.required ? '' : <span className="font-normal text-[#7A8494]"> · optional</span>}</p>
-                  {i.note ? <p className="text-[12px] text-[#C42820]">{i.note}</p> : <p className="text-[12px] text-[#7A8494]">{isPhoto ? 'A clear photo of your face, no cap or sunglasses' : i.key === 'LICENCE' ? 'Front of your licence, all text readable' : 'Photo of the document'}</p>}
+                  {i.note ? <p className="text-[12px] text-[#C42820]">{i.note}</p> : <p className="text-[12px] text-[#7A8494]">{HINT[i.key] || 'Photo of the document'}</p>}
+                  {i.key === 'GUARANTOR' && <a href={GUARANTOR_FORM} download className="mt-1 inline-block text-[13px] font-semibold text-[#3D47F2]">Download the guarantor form (PDF)</a>}
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <Pill tone={tone}>{text}</Pill>
@@ -124,7 +135,7 @@ export function Application() {
         {!sent && (
           <>
             <button type="button" className={BTN} disabled={!app?.ready || busy === 'submit'} onClick={submit}>{busy === 'submit' ? 'Sending…' : declined ? 'Send again for review' : 'Send for review'}</button>
-            {!app?.ready && <p className="text-center text-[12px] text-[#7A8494]">Add your photo and licence to send your application.</p>}
+            {!app?.ready && <p className="text-center text-[12px] text-[#7A8494]">Add everything marked Missing to send your application.</p>}
           </>
         )}
 

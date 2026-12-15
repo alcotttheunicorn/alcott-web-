@@ -71,7 +71,7 @@ export default function RiderApply() {
         ) : (
           <form onSubmit={submit}>
             <h2 className="mt-5 text-xl font-bold">Your vehicle</h2>
-            <p className="mt-1 text-sm text-[#5B6675]">You'll add your photo and licence next.</p>
+            <p className="mt-1 text-sm text-[#5B6675]">Next you'll add your photo, licence, NIN slip, vehicle papers and a signed guarantor form (you can download the form in the app).</p>
             <div className={label}>Vehicle</div>
             <div className="mt-1.5 grid grid-cols-2 gap-2">
               {(Object.keys(VEHICLE) as Rider['vehicle_type'][]).map((v) => (
