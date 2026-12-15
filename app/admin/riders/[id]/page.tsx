@@ -93,7 +93,7 @@ export default function RiderProfilePage() {
               <h2 className="text-lg font-bold">{r.status === 'REJECTED' ? 'Application declined' : r.applied_at ? 'Review this application' : 'Still signing up'}</h2>
               <p className="mt-1 text-[#5B6675]">
                 {r.applied_at ? `Sent ${clock(r.applied_at)}. ` : "They haven't sent their application yet. "}
-                Check the photo matches the licence and the papers are readable. Approving also approves the papers they sent.
+                Check the photo matches the licence and NIN, the papers are readable, and call the guarantor on the number on their form. Approving also approves the papers they sent.
               </p>
               {r.status === 'REJECTED' && r.review_note && <p className="mt-2 rounded-xl bg-[#FDECEA] p-3 text-[#B42318]">Told the rider: {r.review_note}</p>}
               <p className="mt-2 text-[#5B6675]">{VEHICLE[r.vehicle_type]}{r.plate_number ? ` · ${r.plate_number}` : ''}{r.zone ? ` · ${r.zone}` : ''} · {r.email}</p>

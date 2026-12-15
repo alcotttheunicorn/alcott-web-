@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { riderApi, riderError, riderToken, type Feed, type Me } from '@/lib/rider/api'
 import { cacheJob, flushQueue, queued } from '@/lib/rider/offline'
 import { enableRiderPush } from '@/lib/rider/push'
+import { inAndroidApp, prepareBackground, startBackground, stopBackground } from '@/lib/rider/background'
 
 type Pos = { lat: number; lng: number; speed: number | null; heading: number | null; accuracy: number | null }
 type LocState = 'unknown' | 'granted' | 'denied' | 'unsupported'
@@ -19,6 +20,8 @@ interface RiderCtx {
   toast: string | null
   pending: number
   flush: () => Promise<void>
+  android: boolean
+  turnOnBackground: () => boolean
   setToast: (t: string | null) => void
   refreshMe: () => Promise<void>
   refreshFeed: () => Promise<void>
@@ -207,7 +210,16 @@ export function RiderProvider({ children }: { children: ReactNode }) {
     if (me?.rider.id) enableRiderPush(false).catch(() => undefined)
   }, [me?.rider.id])
 
+  // Android app: have the background-location token ready before the rider taps "Go online".
+  const [android, setAndroid] = useState(false)
+  useEffect(() => {
+    setAndroid(inAndroidApp())
+    if (me?.rider.status === 'ACTIVE') prepareBackground()
+  }, [me?.rider.status])
+
   const goOnline = useCallback(async () => {
+    // Must run first, while it still counts as the rider's tap (Android app only).
+    startBackground()
     try {
       const p = toPos(await getPosition())
       posRef.current = p
@@ -232,11 +244,13 @@ export function RiderProvider({ children }: { children: ReactNode }) {
   }, [refreshFeed, refreshMe])
 
   const goOffline = useCallback(async () => {
+    stopBackground()
     await riderApi.setOnline(false).catch(() => undefined)
     await Promise.all([refreshFeed(), refreshMe()])
   }, [refreshFeed, refreshMe])
 
   const signOut = useCallback(() => {
+    stopBackground()
     riderApi.setOnline(false).catch(() => undefined).finally(() => {
       riderToken.clear()
       try { window.localStorage.removeItem('alcottRiderMe') } catch { /* ignore */ }
@@ -258,7 +272,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
   }, [toast])
 
   return (
-    <Ctx.Provider value={{ me, feed, pos, locState, online, netOk, toast, setToast, pending, flush, refreshMe, refreshFeed, goOnline, goOffline, signOut }}>
+    <Ctx.Provider value={{ me, feed, pos, locState, online, netOk, toast, setToast, pending, flush, android, turnOnBackground: startBackground, refreshMe, refreshFeed, goOnline, goOffline, signOut }}>
       {children}
     </Ctx.Provider>
   )
