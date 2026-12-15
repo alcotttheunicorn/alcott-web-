@@ -8,7 +8,10 @@ const TOKEN_KEY = 'alcottRiderToken'
 export const riderToken = {
   get: () => (typeof window === 'undefined' ? '' : window.localStorage.getItem(TOKEN_KEY) || ''),
   set: (t: string) => window.localStorage.setItem(TOKEN_KEY, t),
-  clear: () => window.localStorage.removeItem(TOKEN_KEY),
+  clear: () => {
+    window.localStorage.removeItem(TOKEN_KEY)
+    window.localStorage.removeItem('alcottRiderMe') // cached profile belongs to this session
+  },
 }
 
 export const riderClient = axios.create({
@@ -55,10 +58,13 @@ export interface Rider {
   email: string
   phone_number: string | null
   profile_pic_link: string | null
-  status: 'INVITED' | 'ACTIVE' | 'SUSPENDED'
+  status: 'INVITED' | 'PENDING' | 'REJECTED' | 'ACTIVE' | 'SUSPENDED'
   vehicle_type: 'MOTORBIKE' | 'CAR' | 'VAN' | 'BICYCLE'
   plate_number: string | null
   zone: string | null
+  applied_at: string | null
+  reviewed_at: string | null
+  review_note: string | null
   is_online: boolean
   online_since: string | null
   bank_name: string | null
@@ -121,8 +127,11 @@ export interface Feed {
   server_time: string
 }
 
+export interface ApplicationItem { key: string; label: string; required: boolean; done: boolean; status: 'MISSING' | 'DONE' | 'PENDING' | 'VERIFIED' | 'REJECTED'; note?: string | null }
+
 export interface Me {
   rider: Rider
+  application: { items: ApplicationItem[]; ready: boolean } | null
   balance: { total_earned: number; withdrawn: number; available: number }
   stats: { acceptance_rate: number | null; completed_jobs: number; today_earned: number; today_jobs: number; rating: number | null; ratings: number }
   settings: { offer_seconds: number; max_active_jobs: number; hub_name: string; hub_address: string; hub_lat: number | null; hub_lng: number | null; local_rider_share: number; hub_dropoff_pay: number; urgent_bonus: number }
@@ -150,6 +159,13 @@ const d = <T,>(p: Promise<{ data: { data: T } }>) => p.then((r) => r.data.data)
 
 export const riderApi = {
   login: (login: string, password: string) => d<{ token: string; rider: Rider }>(riderClient.post('/rider/auth/login', { login, password })),
+  apply: (body: { first_name: string; last_name: string; email: string; phone_number: string; password: string; vehicle_type: string; plate_number?: string; zone?: string }) => d<{ token: string; rider: Rider }>(riderClient.post('/rider/auth/apply', body)),
+  uploadPhoto: (file: Blob) => {
+    const form = new FormData()
+    form.append('file', file, 'photo.jpg')
+    return d<{ profile_pic_link: string }>(riderClient.post('/rider/photo', form, { timeout: 60000 }))
+  },
+  submitApplication: () => d<Rider>(riderClient.post('/rider/application/submit')),
   checkInvite: (token: string) => d<{ first_name: string; email: string }>(riderClient.get('/rider/auth/invite', { params: { token } })),
   acceptInvite: (token: string, password: string) => d<{ token: string; rider: Rider }>(riderClient.post('/rider/auth/accept-invite', { token, password })),
   me: () => d<Me>(riderClient.get('/rider/me')),
@@ -170,10 +186,10 @@ export const riderApi = {
   earnings: () => d<Earnings>(riderClient.get('/rider/earnings')),
   withdraw: (amount: number) => d<Payout>(riderClient.post('/rider/payouts', { amount })),
   documents: () => d<RiderDoc[]>(riderClient.get('/rider/documents')),
-  uploadDocument: (type: string, file: File) => {
+  uploadDocument: (type: string, file: Blob) => {
     const form = new FormData()
     form.append('type', type)
-    form.append('file', file)
+    form.append('file', file, 'document.jpg')
     return d<RiderDoc>(riderClient.post('/rider/documents', form, { timeout: 60000 }))
   },
   pushConfig: () => d<{ web_push_available: boolean; vapid_public_key: string | null; push_enabled: boolean }>(riderClient.get('/notifications/preferences')),

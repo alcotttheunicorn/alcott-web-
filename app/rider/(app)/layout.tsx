@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, type ReactNode } from 'react'
-import { RiderProvider } from '@/components/rider/RiderProvider'
+import { RiderProvider, useRider } from '@/components/rider/RiderProvider'
+import { Application } from '@/components/rider/Application'
 import { NetBanner, Toast } from '@/components/rider/ui'
 
 export default function RiderAppLayout({ children }: { children: ReactNode }) {
@@ -13,7 +14,14 @@ export default function RiderAppLayout({ children }: { children: ReactNode }) {
     <RiderProvider>
       <NetBanner />
       <Toast />
-      {children}
+      <Gate>{children}</Gate>
     </RiderProvider>
   )
+}
+
+/** Riders who signed up themselves see their application until Alcott approves them. */
+function Gate({ children }: { children: ReactNode }) {
+  const { me } = useRider()
+  if (me && me.rider.status !== 'ACTIVE') return <Application />
+  return <>{children}</>
 }

@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bike, Eye, EyeOff } from 'lucide-react'
 import { riderApi, riderError, riderToken } from '@/lib/rider/api'
-import { BTN, INPUT } from '@/components/rider/ui'
+import Link from 'next/link'
+import { BTN, BTN_OUT, INPUT } from '@/components/rider/ui'
 
 export default function RiderSignIn() {
   const router = useRouter()
@@ -53,9 +54,12 @@ export default function RiderSignIn() {
         {error && <p className="mt-3 rounded-xl bg-[#FDECEC] px-3 py-2.5 text-sm text-[#C42820]">{error}</p>}
         <button type="submit" disabled={busy} className={`${BTN} mt-6`}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="mt-3 text-center text-[13px] text-[#7A8494]">Forgot your password? Call Alcott dispatch to send a new set-up link.</p>
-        <div className="mb-[calc(20px+env(safe-area-inset-bottom))] mt-auto flex items-start gap-3 rounded-2xl bg-[#F1F3F7] p-4 text-[13px] text-[#5B6675]">
-          <Bike className="mt-0.5 h-5 w-5 shrink-0 text-[#3D47F2]" />
-          <p><b className="text-[#14202E]">New rider?</b> Alcott adds riders after checking your licence, vehicle papers and a valid ID. You'll get an email with a link to set up this app.</p>
+        <div className="mb-[calc(20px+env(safe-area-inset-bottom))] mt-auto rounded-2xl bg-[#F1F3F7] p-4 text-[13px] text-[#5B6675]">
+          <div className="flex items-start gap-3">
+            <Bike className="mt-0.5 h-5 w-5 shrink-0 text-[#3D47F2]" />
+            <p><b className="text-[#14202E]">New rider?</b> Apply with your phone. Add your photo and licence, and start getting requests once Alcott approves you.</p>
+          </div>
+          <Link href="/rider/apply" className={`${BTN_OUT} mt-3`}>Apply to ride</Link>
         </div>
       </form>
     </div>
