@@ -60,13 +60,20 @@ export default function RiderProfilePage() {
     <div className="p-4 lg:p-8">
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Link href="/admin/riders" aria-label="Back to riders" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDE0EA] bg-white"><ChevronLeft size={18} /></Link>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FDECEA] font-bold text-[#B42318]">{r.name.split(' ').map((s) => s[0]).slice(0, 2).join('')}</span>
+        {r.photo ? (
+          <a href={r.photo} target="_blank" rel="noreferrer" title="Open photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={r.photo} alt={`${r.name}'s photo`} className="h-12 w-12 rounded-full object-cover" />
+          </a>
+        ) : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FDECEA] font-bold text-[#B42318]">{r.name.split(' ').map((s) => s[0]).slice(0, 2).join('')}</span>}
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-extrabold">{r.name}</h1>
           <p className="text-sm text-[#5B6675]">{r.phone_number} · {VEHICLE[r.vehicle_type]}{r.plate_number ? ` ${r.plate_number}` : ''} · Rider since {new Date(r.created_at).toLocaleDateString('en-NG', { month: 'long', year: 'numeric' })}</p>
         </div>
         {activeJob && <Link href={`/admin/dispatch/${activeJob.id}`}><Chip tone="red">On a job · {activeJob.tracking_id || activeJob.id.slice(0, 8)}</Chip></Link>}
         {r.status === 'INVITED' && <Chip tone="orange">Invite not accepted</Chip>}
+        {r.status === 'PENDING' && <Chip tone={r.applied_at ? 'orange' : 'grey'}>{r.applied_at ? 'Application to review' : 'Still signing up'}</Chip>}
+        {r.status === 'REJECTED' && <Chip tone="red">Application declined</Chip>}
         {r.status === 'SUSPENDED' && <Chip tone="red">Suspended</Chip>}
         {r.phone_number && <a href={`tel:${r.phone_number}`} className={ABTN_OUTLINE}><Phone size={16} /> Call</a>}
         {r.status === 'INVITED' && <button type="button" className={ABTN_OUTLINE} disabled={busy === 'invite'} onClick={() => run('invite', async () => { const res = await adminRidersApi.resendInvite(r.id); if (!res.emailed && res.invite_link) window.prompt('Email failed. Send this link to the rider:', res.invite_link) }, 'Invite sent again')}>Resend invite</button>}
@@ -74,6 +81,32 @@ export default function RiderProfilePage() {
         {r.status === 'SUSPENDED' && <button type="button" className={ABTN} disabled={busy === 'status'} onClick={() => run('status', () => adminRidersApi.update(r.id, { status: 'ACTIVE' }), 'Rider reactivated')}>Reactivate</button>}
       </div>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+
+      {(r.status === 'PENDING' || r.status === 'REJECTED') && (
+        <div className={`${ACARD} mb-6 p-5`}>
+          <div className="flex flex-wrap items-start gap-4">
+            {r.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={r.photo} alt={`${r.name}'s photo`} className="h-28 w-28 rounded-2xl object-cover" />
+            ) : <div className="flex h-28 w-28 items-center justify-center rounded-2xl bg-[#F1F3F7] text-xs text-[#5B6675]">No photo</div>}
+            <div className="min-w-0 flex-1 text-sm">
+              <h2 className="text-lg font-bold">{r.status === 'REJECTED' ? 'Application declined' : r.applied_at ? 'Review this application' : 'Still signing up'}</h2>
+              <p className="mt-1 text-[#5B6675]">
+                {r.applied_at ? `Sent ${clock(r.applied_at)}. ` : "They haven't sent their application yet. "}
+                Check the photo matches the licence and the papers are readable. Approving also approves the papers they sent.
+              </p>
+              {r.status === 'REJECTED' && r.review_note && <p className="mt-2 rounded-xl bg-[#FDECEA] p-3 text-[#B42318]">Told the rider: {r.review_note}</p>}
+              <p className="mt-2 text-[#5B6675]">{VEHICLE[r.vehicle_type]}{r.plate_number ? ` · ${r.plate_number}` : ''}{r.zone ? ` · ${r.zone}` : ''} · {r.email}</p>
+            </div>
+            {r.status === 'PENDING' && r.applied_at && (
+              <div className="flex flex-col gap-2">
+                <button type="button" className={ABTN} disabled={busy === 'approve'} onClick={() => run('approve', () => adminRidersApi.update(r.id, { status: 'ACTIVE' }), `${r.first_name} is approved and has been told by email and notification`)}>Approve rider</button>
+                <button type="button" className={ABTN_OUTLINE} disabled={busy === 'decline'} onClick={() => { const note = window.prompt('What does the rider need to fix? They see this exactly as you type it.', 'Your licence photo is not clear. Please upload a sharper photo of the front.'); if (note) run('decline', () => adminRidersApi.update(r.id, { status: 'REJECTED', note }), 'Declined. The rider has been told what to fix.') }}>Decline with reason</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Rating" value={r.rating != null ? `${r.rating} ★` : 'New'} note={r.ratings ? `${r.ratings} rating${r.ratings === 1 ? '' : 's'}` : 'No ratings yet'} />

@@ -1,18 +1,23 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { Map, Plus, Search, X } from 'lucide-react'
 import { ABTN, ABTN_OUTLINE, ACARD, AINPUT, AdminTitle, Notice, Segmented, Stat } from '@/components/admin/ui'
 import { Chip, ago, usePoll } from '@/components/admin/riders/shared'
 import { naira } from '@/components/dashboard/ui'
 import { apiErrorMessage } from '@/lib/api/dashboard-api'
-import { adminRidersApi, VEHICLE } from '@/lib/api/admin-riders-api'
+import { adminRidersApi, VEHICLE, type AdminRider } from '@/lib/api/admin-riders-api'
 
-type Filter = 'all' | 'ACTIVE' | 'INVITED' | 'SUSPENDED'
+type Filter = 'all' | 'PENDING' | 'INCOMPLETE' | 'REJECTED' | 'ACTIVE' | 'INVITED' | 'SUSPENDED'
 
 export default function RidersPage() {
   const [filter, setFilter] = useState<Filter>('all')
+  // Links from the "new application" email open the Applications tab.
+  useEffect(() => {
+    const st = new URLSearchParams(window.location.search).get('status')
+    if (st === 'PENDING') setFilter('PENDING')
+  }, [])
   const [q, setQ] = useState('')
   const [query, setQuery] = useState('')
   const [inviting, setInviting] = useState(false)
@@ -24,7 +29,7 @@ export default function RidersPage() {
     <div className="p-4 lg:p-8">
       <AdminTitle
         title="Riders"
-        subtitle="Add riders, check their papers, and see who's working."
+        subtitle="Review rider applications, check papers, and see who's working. Riders can apply in the app, or you can add them here."
         actions={<>
           <Link href="/admin/live-map" className={ABTN_OUTLINE}><Map size={16} /> Live map</Link>
           <button type="button" className={ABTN} onClick={() => setInviting(true)}><Plus size={16} /> Add rider</button>
@@ -36,11 +41,11 @@ export default function RidersPage() {
         <Stat label="Riders" value={c?.total ?? '–'} />
         <Stat label="Online now" value={c?.online ?? '–'} tone="green" />
         <Stat label="On a job" value={c?.on_job ?? '–'} />
-        <Stat label="Invite not accepted" value={c?.invited ?? '–'} tone={c?.invited ? 'orange' : undefined} />
+        <Stat label="Applications to review" value={c?.applications ?? '–'} tone={c?.applications ? 'orange' : undefined} />
       </div>
       <div className={`${ACARD} p-4`}>
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Segmented value={filter} onChange={setFilter} options={[['all', 'All'], ['ACTIVE', 'Active'], ['INVITED', 'Invited'], ['SUSPENDED', 'Suspended']]} />
+          <Segmented value={filter} onChange={setFilter} options={[['all', 'All'], ['PENDING', `Applications${c?.applications ? ` · ${c.applications}` : ''}`], ['ACTIVE', 'Active'], ['INCOMPLETE', 'Not sent yet'], ['REJECTED', 'Declined'], ['INVITED', 'Invited'], ['SUSPENDED', 'Suspended']]} />
           <form className="relative ml-auto w-full max-w-xs" onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()) }}>
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A94A6]" />
             <input className={`${AINPUT} pl-9`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone or email" aria-label="Search riders" />
@@ -52,10 +57,10 @@ export default function RidersPage() {
             <tbody>
               {data?.riders.map((r) => (
                 <tr key={r.id} className="border-b border-[#F3F4F7] hover:bg-[#F8F9FC]">
-                  <td className="py-3"><Link href={`/admin/riders/${r.id}`} className="font-bold hover:text-[#3D47F2]">{r.name}</Link><p className="text-xs text-[#5B6675]">{r.phone_number} · {r.email}</p></td>
+                  <td className="py-3"><Link href={`/admin/riders/${r.id}`} className="flex items-center gap-2 font-bold hover:text-[#3D47F2]">{r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.photo} alt="" className="h-7 w-7 rounded-full object-cover" />}{r.name}</Link><p className="text-xs text-[#5B6675]">{r.phone_number} · {r.email}</p></td>
                   <td>{VEHICLE[r.vehicle_type]}{r.plate_number ? <span className="text-[#5B6675]"> · {r.plate_number}</span> : null}</td>
                   <td className="max-w-[160px] truncate text-[#5B6675]">{r.zone || '–'}</td>
-                  <td><Chip tone={r.status === 'ACTIVE' ? 'green' : r.status === 'INVITED' ? 'orange' : 'red'}>{r.status === 'ACTIVE' ? 'Active' : r.status === 'INVITED' ? 'Invited' : 'Suspended'}</Chip></td>
+                  <td><StatusChip r={r} /></td>
                   <td>{r.online ? (r.active_jobs ? <Chip tone="red">On a job</Chip> : <Chip tone="blue">Available</Chip>) : <span className="text-xs text-[#5B6675]">{r.location ? `Seen ${ago(r.location.at)}` : 'Offline'}</span>}</td>
                   <td>{r.completed_jobs ?? 0}</td>
                   <td>{r.rating != null ? <span><b>{r.rating}</b> <span className="text-[#F5A623]">★</span> <span className="text-xs text-[#5B6675]">({r.ratings})</span></span> : <span className="text-xs text-[#5B6675]">New</span>}</td>
@@ -71,6 +76,14 @@ export default function RidersPage() {
       {inviting && <InviteDrawer onClose={() => setInviting(false)} onDone={(text) => { setInviting(false); setMsg({ kind: 'ok', text }); reload() }} />}
     </div>
   )
+}
+
+function StatusChip({ r }: { r: AdminRider }) {
+  if (r.status === 'ACTIVE') return <Chip tone="green">Active</Chip>
+  if (r.status === 'PENDING') return r.applied_at ? <Chip tone="orange">To review · {ago(r.applied_at)}</Chip> : <Chip tone="grey">Signing up</Chip>
+  if (r.status === 'REJECTED') return <Chip tone="red">Declined</Chip>
+  if (r.status === 'INVITED') return <Chip tone="orange">Invited</Chip>
+  return <Chip tone="red">Suspended</Chip>
 }
 
 function InviteDrawer({ onClose, onDone }: { onClose: () => void; onDone: (msg: string) => void }) {

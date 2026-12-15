@@ -64,9 +64,19 @@ export function RiderProvider({ children }: { children: ReactNode }) {
 
   const online = Boolean(feed?.is_online ?? me?.rider.is_online)
 
+  // Last known profile, so the app opens without network.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('alcottRiderMe')
+      if (saved) setMe((cur) => cur || JSON.parse(saved))
+    } catch { /* private mode */ }
+  }, [])
+
   const refreshMe = useCallback(async () => {
     try {
-      setMe(await riderApi.me())
+      const fresh = await riderApi.me()
+      setMe(fresh)
+      try { window.localStorage.setItem('alcottRiderMe', JSON.stringify(fresh)) } catch { /* full or private */ }
       setNetOk(true)
     } catch (e) {
       if (riderError(e).startsWith('No network')) setNetOk(false)
@@ -101,6 +111,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
 
   // Poll: fast while online (offers expire in ~30s), slow otherwise.
   useEffect(() => {
+    if (me && me.rider.status !== 'ACTIVE') return // not approved yet: no jobs to poll
     const id = window.setInterval(() => {
       if (document.visibilityState === 'visible') refreshFeed()
     }, online ? 4000 : 30000)
@@ -110,7 +121,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
       window.clearInterval(id)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [online, refreshFeed])
+  }, [online, refreshFeed, me?.rider.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Network banner.
   useEffect(() => {
@@ -228,6 +239,7 @@ export function RiderProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(() => {
     riderApi.setOnline(false).catch(() => undefined).finally(() => {
       riderToken.clear()
+      try { window.localStorage.removeItem('alcottRiderMe') } catch { /* ignore */ }
       window.location.href = '/rider/sign-in'
     })
   }, [])

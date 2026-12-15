@@ -11,7 +11,10 @@ export interface AdminRider {
   email: string
   phone_number: string | null
   photo: string | null
-  status: 'INVITED' | 'ACTIVE' | 'SUSPENDED'
+  status: 'INVITED' | 'PENDING' | 'REJECTED' | 'ACTIVE' | 'SUSPENDED'
+  applied_at?: string | null
+  reviewed_at?: string | null
+  review_note?: string | null
   vehicle_type: 'MOTORBIKE' | 'CAR' | 'VAN' | 'BICYCLE'
   plate_number: string | null
   zone: string | null
@@ -92,7 +95,7 @@ export interface RiderPayout { id: string; rider_id: string; rider_name: string;
 const d = <T,>(p: Promise<{ data: { data: T } }>) => p.then((r) => r.data.data)
 
 export const adminRidersApi = {
-  list: (params: { q?: string; status?: string } = {}) => d<{ riders: AdminRider[]; counts: { total: number; online: number; on_job: number; invited: number; suspended: number } }>(apiClient.get('/admin/riders', { params })),
+  list: (params: { q?: string; status?: string } = {}) => d<{ riders: AdminRider[]; counts: { total: number; online: number; on_job: number; invited: number; suspended: number; applications: number } }>(apiClient.get('/admin/riders', { params })),
   invite: (body: Record<string, string>) => d<{ rider: AdminRider; emailed: boolean; invite_link?: string }>(apiClient.post('/admin/riders', body)),
   resendInvite: (id: string) => d<{ emailed: boolean; invite_link?: string }>(apiClient.post(`/admin/riders/${id}/invite`)),
   get: (id: string) => d<{ rider: AdminRider; balance: { total_earned: number; withdrawn: number; available: number }; jobs: { id: string; kind: string; status: JobStatus; rider_pay: number; fare: number; pickup_address: string; dropoff_address: string; created_at: string; completed_at: string | null; tracking_id: string | null; route: string }[]; documents: { id: string; type: string; url: string; status: 'PENDING' | 'VERIFIED' | 'REJECTED'; expires_at: string | null; note: string | null; created_at: string }[]; payouts: RiderPayout[]; trail: { lat: number; lng: number; created_at: string }[]; ratings: { id: string; stars: number; tags: string[]; comment: string | null; created_at: string; job_id: string; tracking_id: string | null }[] }>(apiClient.get(`/admin/riders/${id}`)),

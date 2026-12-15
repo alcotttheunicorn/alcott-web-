@@ -93,7 +93,10 @@ export default function RiderProfile() {
       <div className="relative overflow-hidden bg-[#3D47F2] px-5 pb-16 pt-[calc(24px+env(safe-area-inset-top))] text-white">
         <div className="absolute -right-10 -top-6 h-36 w-36 rounded-full bg-[#E5332A]" />
         <div className="relative flex items-center gap-3">
-          <span className="rounded-full bg-white p-0.5"><Initials name={name || 'Rider'} size={52} /></span>
+          <span className="rounded-full bg-white p-0.5">{r?.profile_pic_link ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={r.profile_pic_link} alt="" className="h-[52px] w-[52px] rounded-full object-cover" />
+          ) : <Initials name={name || 'Rider'} size={52} />}</span>
           <div><p className="text-xl font-extrabold">{name || 'Rider'}</p><p className="text-[13px] text-white/85">{r?.zone ? `${r.zone} zone` : 'Alcott rider'}</p></div>
         </div>
       </div>
