@@ -187,7 +187,10 @@ function OrderDetailContent() {
                   <div className="flex justify-between"><dt>Pick-up</dt><dd className="text-gray-900">{new Date(shipment.pickup_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}{shipment.pickup_window ? ` · ${String(shipment.pickup_window).replace('-', '–')}` : ''}</dd></div>
                 )}
                 {shipment.price != null && (
-                  <div className="flex justify-between"><dt>Price</dt><dd className="text-gray-900">₦{Number(shipment.price).toLocaleString()}</dd></div>
+                  <><div className="flex justify-between"><dt>Price</dt><dd className="text-gray-900">{(shipment as { list_price?: number | null }).list_price != null && <span className="mr-2 text-gray-400 line-through">₦{Number((shipment as { list_price?: number | null }).list_price).toLocaleString()}</span>}₦{Number(shipment.price).toLocaleString()}</dd></div>
+                  {(shipment as { price_note?: string | null }).price_note && (
+                    <div className="flex justify-between"><dt>Special price</dt><dd className="text-right text-[#1E7A43]">{(shipment as { price_note?: string | null }).price_note}</dd></div>
+                  )}</>
                 )}
                 {shipment.created_at && (
                   <div className="flex justify-between"><dt>Created</dt><dd className="text-gray-900">{new Date(shipment.created_at).toLocaleDateString()}</dd></div>

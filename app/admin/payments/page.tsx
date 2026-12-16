@@ -12,7 +12,7 @@ import { useProfile } from '@/hooks/use-profile'
 
 type Tab = 'all' | 'payments' | 'topups' | 'refunds' | 'adjustments'
 const TYPE: Record<string, string> = { FUNDING: 'Wallet top-up', SHIPMENT_PAYMENT: 'Payment', REFUND: 'Refund', WITHDRAWAL: 'Withdrawal', ADJUSTMENT: 'Adjustment', CLAIM_PAYOUT: 'Claim payout' }
-const METHOD: Record<string, string> = { WALLET: 'Wallet', CARD: 'Card', ADMIN_WALLET: 'By Alcott' }
+const METHOD: Record<string, string> = { WALLET: 'Wallet', CARD: 'Card', ADMIN_WALLET: 'By Alcott', BANK_TRANSFER: 'Bank transfer' }
 const IN = ['FUNDING', 'SHIPMENT_PAYMENT']
 
 function AdjustForm({ onDone }: { onDone: (m: string) => void }) {
@@ -20,13 +20,20 @@ function AdjustForm({ onDone }: { onDone: (m: string) => void }) {
   const [query, setQuery] = useState('')
   const { data: wallets = [], isFetching } = useQuery({ queryKey: ['admin', 'wallets', query], queryFn: () => adminListWallets(query || undefined), enabled: query.length > 1 })
   const [userId, setUserId] = useState('')
+  const [kind, setKind] = useState<'BANK' | 'MANUAL'>('BANK')
   const [direction, setDirection] = useState<'CREDIT' | 'DEBIT'>('CREDIT')
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
+  const [bankRef, setBankRef] = useState('')
+  const [bankName, setBankName] = useState('')
+  const [payer, setPayer] = useState('')
+  const [paidOn, setPaidOn] = useState(() => new Date(Date.now() + 3600000).toISOString().slice(0, 10))
   const [error, setError] = useState('')
   const qc = useQueryClient()
   const save = useMutation({
-    mutationFn: () => adminCreateAdjustment({ user_id: userId, direction, amount: Number(amount), reason }),
+    mutationFn: () => kind === 'BANK'
+      ? adminCreateAdjustment({ user_id: userId, source: 'BANK_TRANSFER', amount: Number(amount), bank_reference: bankRef.trim(), bank_name: bankName.trim() || undefined, payer_name: payer.trim() || undefined, paid_on: paidOn || undefined, reason: reason.trim() || undefined })
+      : adminCreateAdjustment({ user_id: userId, direction, amount: Number(amount), reason }),
     onSuccess: (r) => { qc.invalidateQueries({ queryKey: ['admin', 'payments'] }); qc.invalidateQueries({ queryKey: ['admin', 'adjustments'] }); onDone(r.message) },
     onError: (e) => setError(apiErrorMessage(e)),
   })
@@ -42,9 +49,22 @@ function AdjustForm({ onDone }: { onDone: (m: string) => void }) {
           {wallets.map((w) => <option key={w.user_id} value={w.user_id}>{personName(w.user)} · {w.user.email} · {naira(w.balance)}</option>)}
         </select>
       )}
-      <Segmented value={direction} onChange={setDirection} options={[['CREDIT', 'Credit wallet'], ['DEBIT', 'Debit wallet']]} />
-      <label className="grid gap-1 text-sm font-semibold">Amount (₦)<input type="number" min="0" step="any" className={AINPUT} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-      <label className="grid gap-1 text-sm font-semibold">Reason (the customer sees this)<input className={AINPUT} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Refund for failed pick-up" /></label>
+      <Segmented value={kind} onChange={setKind} options={[['BANK', 'Bank transfer received'], ['MANUAL', 'Other credit or debit']]} />
+      {kind === 'MANUAL' && <Segmented value={direction} onChange={setDirection} options={[['CREDIT', 'Credit wallet'], ['DEBIT', 'Debit wallet']]} />}
+      <label className="grid gap-1 text-sm font-semibold">{kind === 'BANK' ? 'Amount received (₦)' : 'Amount (₦)'}<input type="number" min="0" step="any" className={AINPUT} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+      {kind === 'BANK' ? (
+        <>
+          <label className="grid gap-1 text-sm font-semibold">Bank transfer reference<input className={AINPUT} value={bankRef} onChange={(e) => setBankRef(e.target.value)} placeholder="Session ID or reference on the bank alert" required /></label>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="grid gap-1 text-sm font-semibold">Paid into (bank)<input className={AINPUT} value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="GTBank" /></label>
+            <label className="grid gap-1 text-sm font-semibold">Date received<input type="date" className={AINPUT} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></label>
+          </div>
+          <label className="grid gap-1 text-sm font-semibold">Sender name on the transfer<input className={AINPUT} value={payer} onChange={(e) => setPayer(e.target.value)} placeholder="As shown on the bank alert" /></label>
+          <p className="text-xs text-[#5B6675]">Check the money is in the account before crediting. Each bank reference can only be credited once. The customer sees it as a top-up and can pay for orders from their wallet.</p>
+        </>
+      ) : (
+        <label className="grid gap-1 text-sm font-semibold">Reason (the customer sees this)<input className={AINPUT} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Refund for failed pick-up" /></label>
+      )}
       <p className="text-xs text-[#5B6675]">Amounts above the approval limit need a second finance person to approve before the wallet changes.</p>
       {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
       <button type="submit" disabled={save.isPending} className={`${ABTN} w-full`}>{save.isPending ? 'Saving…' : 'Submit'}</button>
@@ -75,7 +95,7 @@ export default function AdminPaymentsPage() {
 
   return (
     <div className="p-4 lg:p-6">
-      <AdminTitle title="Payments and wallets" subtitle="Every payment, top-up, refund and adjustment." actions={<button type="button" className={ABTN} onClick={() => setAdjusting(true)}><Plus size={16} /> Wallet adjustment</button>} />
+      <AdminTitle title="Payments and wallets" subtitle="Every payment, top-up, refund and adjustment." actions={<button type="button" className={ABTN} onClick={() => setAdjusting(true)}><Plus size={16} /> Credit wallet / bank transfer</button>} />
       {msg && <Notice kind="ok">{msg}</Notice>}
       {err && <Notice kind="error">{err}</Notice>}
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -149,7 +169,7 @@ export default function AdminPaymentsPage() {
 
       <Dialog open={adjusting} onOpenChange={setAdjusting}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Wallet adjustment</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Credit a wallet</DialogTitle></DialogHeader>
           <AdjustForm onDone={(m) => { setAdjusting(false); setErr(''); setMsg(m) }} />
         </DialogContent>
       </Dialog>
