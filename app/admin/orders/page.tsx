@@ -49,6 +49,7 @@ function AdminOrdersContent() {
     return (
         <div className="p-4 lg:p-6">
             <AdminPageHeader title="ORDERS" backHref="/home">
+                <Link href="/admin/orders/new" className="ml-auto inline-flex h-9 items-center rounded-full bg-[#3D47F2] px-4 text-sm font-bold text-white hover:bg-[#2A33D6]">+ Create order</Link>
                 {searchFilter && (
                     <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
                         Search: {searchFilter}

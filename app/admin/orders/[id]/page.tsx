@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from '@/components/ui/use-toast'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { OrderInfoBar } from '@/components/admin/OrderInfoBar'
@@ -12,6 +12,7 @@ import { DeliveryInfoCard } from '@/components/admin/DeliveryInfoCard'
 import { CustomerDocumentsPanel } from '@/components/admin/CustomerDocumentsPanel'
 import { EventLogCard } from '@/components/admin/EventLogCard'
 import { FinanceCard } from '@/components/admin/FinanceCard'
+import { SpecialPriceCard } from '@/components/admin/SpecialPriceCard'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { OrderDetailSkeleton } from '@/components/shared/skeletons'
 import { LocationAutocompleteInput } from '@/components/ui/location-autocomplete-input'
@@ -204,6 +205,7 @@ export default function OrderDetailsPage() {
     return (
       <div className="p-6">
         <AdminPageHeader title="ORDERS DETAILS" backHref="/admin/orders" />
+      <CreatedNotice />
         <EmptyState message={notFound ? 'Order not found.' : 'Could not load this order.'} />
       </div>
     )
@@ -272,11 +274,12 @@ export default function OrderDetailsPage() {
             { label: 'Package weight', value: typeof shipment.package_weight === 'number' ? `${shipment.package_weight} kg` : '—' },
             { label: 'Package dimensions', value: dims || '—' },
             { label: 'Declared value', value: typeof shipment.shipment_value === 'number' ? `${shipment.shipment_value.toLocaleString()} ${shipment.shipment_value_currency ?? 'NGN'}` : '—' },
-            { label: 'Price', value: typeof shipment.price === 'number' ? `NGN ${shipment.price.toLocaleString()}` : '—' },
+            { label: 'Price', value: typeof shipment.price === 'number' ? `NGN ${shipment.price.toLocaleString()}${typeof shipment.list_price === 'number' ? ` (special price · normal NGN ${shipment.list_price.toLocaleString()})` : ''}` : '—' },
           ]} />
         </div>
 
         <div className="w-full lg:w-80 space-y-6">
+          <SpecialPriceCard shipment={shipment as unknown as { id: string; status: string; price: number; list_price?: number | null; price_note?: string | null }} />
           <ActionsCard
             status={shipment.status}
             disabled={busy}
@@ -372,4 +375,16 @@ export default function OrderDetailsPage() {
       </div>
     </div>
   )
+}
+/** Shows the message from the create-order page once, after it redirects here. */
+function CreatedNotice() {
+  const [msg, setMsg] = useState<string | null>(null)
+  useEffect(() => {
+    try {
+      const m = window.sessionStorage.getItem('admin-order-created')
+      if (m) { setMsg(m); window.sessionStorage.removeItem('admin-order-created') }
+    } catch { /* ignore */ }
+  }, [])
+  if (!msg) return null
+  return <p role="status" className="mb-4 rounded-xl bg-[#E6F4EC] p-3 text-sm text-[#1E6B3C]">{msg}</p>
 }

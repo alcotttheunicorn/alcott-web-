@@ -186,6 +186,11 @@ export interface WalletAdjustment {
   requested_by_name?: string | null
   approved_by_name?: string | null
   created_at: string
+  source?: 'MANUAL' | 'BANK_TRANSFER'
+  bank_reference?: string | null
+  bank_name?: string | null
+  payer_name?: string | null
+  paid_on?: string | null
   user?: { id: string; email: string; first_name?: string | null; last_name?: string | null }
 }
 
@@ -193,7 +198,7 @@ export async function adminListAdjustments(status?: string) {
   const { data } = await apiClient.get('/admin/wallet-adjustments', { params: { status } })
   return { data: (data.data ?? []) as WalletAdjustment[], approval_limit: data.approval_limit as number }
 }
-export async function adminCreateAdjustment(payload: { user_id: string; direction: 'CREDIT' | 'DEBIT'; amount: number; reason: string }) {
+export async function adminCreateAdjustment(payload: { user_id: string; direction?: 'CREDIT' | 'DEBIT'; amount: number; reason?: string; source?: 'MANUAL' | 'BANK_TRANSFER'; bank_reference?: string; bank_name?: string; payer_name?: string; paid_on?: string }) {
   const { data } = await apiClient.post('/admin/wallet-adjustments', payload)
   return { adjustment: data.data as WalletAdjustment, message: data.message as string }
 }
