@@ -16,7 +16,9 @@ import {
 import { queryKeys } from '@/components/providers/query-provider'
 
 
-const POLL_MS = 15000
+// Ticket lists change rarely: check once a minute. An open conversation checks every 20s.
+const POLL_MS = 60000
+const CHAT_POLL_MS = 20000
 
 // ---------------------------------------------------------------------------
 // User — /api/support/tickets
@@ -37,7 +39,7 @@ export function useSupportTicketMessages(ticketId: string | null) {
     queryKey: queryKeys.support.ticketMessages(ticketId ?? ''),
     queryFn: () => getTicketMessages(ticketId!),
     enabled: Boolean(ticketId),
-    refetchInterval: POLL_MS,
+    refetchInterval: CHAT_POLL_MS,
   })
 }
 
@@ -89,7 +91,7 @@ export function useAdminSupportTicketMessages(ticketId: string | null) {
     queryKey: queryKeys.support.adminTicketMessages(ticketId ?? ''),
     queryFn: () => getAdminTicketMessages(ticketId!),
     enabled: Boolean(ticketId),
-    refetchInterval: POLL_MS,
+    refetchInterval: CHAT_POLL_MS,
   })
 }
 
