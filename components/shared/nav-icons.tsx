@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
     { key: 'claims', href: '/claims', label: 'Claims', icon: ShieldAlert as NavIcon },
     { key: 'inbox', href: '/inbox', label: 'Support', icon: Headphones as NavIcon, bottomNav: true },
     { key: 'settings', href: '/settings', label: 'Settings', icon: Settings as NavIcon },
-    { key: 'shop', href: '/shop-and-ship', label: 'Shop & Ship orders', icon: ShoppingCart as NavIcon, comingSoon: true },
+    { key: 'shop', href: '/shop', label: 'Shop & Ship', icon: ShoppingCart as NavIcon },
     { key: 'business', href: '#', label: 'Business account', icon: Building2 as NavIcon, comingSoon: true },
     { key: 'assistant', href: '#', label: 'Alcott assistant', icon: Bot as NavIcon, comingSoon: true },
 ]
