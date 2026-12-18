@@ -81,12 +81,20 @@ export function RiderProvider({ children }: { children: ReactNode }) {
       setMe(fresh)
       try { window.localStorage.setItem('alcottRiderMe', JSON.stringify(fresh)) } catch { /* full or private */ }
       setNetOk(true)
+      fails.current = 0
+      retryAt.current = 0
     } catch (e) {
       if (riderError(e).startsWith('No network')) setNetOk(false)
+      fails.current += 1
+      retryAt.current = Date.now() + Math.min(120000, 15000 * 2 ** (fails.current - 1))
     }
   }, [])
 
+  const fails = useRef(0)
+  const retryAt = useRef(0)
   const refreshFeed = useCallback(async () => {
+    // After failures, back off (15s, 30s, 60s … up to 2 min) instead of hammering the server.
+    if (Date.now() < retryAt.current) return
     try {
       const f = await riderApi.feed()
       // An offer that vanished without this rider accepting it went to the next rider.
@@ -112,12 +120,12 @@ export function RiderProvider({ children }: { children: ReactNode }) {
     refreshFeed()
   }, [router, refreshMe, refreshFeed])
 
-  // Poll: fast while online (offers expire in ~30s), slow otherwise.
+  // Poll: every 8s while online (offers expire in ~30s), every 30s otherwise.
   useEffect(() => {
     if (me && me.rider.status !== 'ACTIVE') return // not approved yet: no jobs to poll
     const id = window.setInterval(() => {
       if (document.visibilityState === 'visible') refreshFeed()
-    }, online ? 4000 : 30000)
+    }, online ? 8000 : 30000)
     const onVisible = () => document.visibilityState === 'visible' && refreshFeed()
     document.addEventListener('visibilitychange', onVisible)
     return () => {
