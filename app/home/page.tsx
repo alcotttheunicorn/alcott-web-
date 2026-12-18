@@ -181,13 +181,13 @@ function DashboardContent() {
             </span>
           </Link>
         ))}
-        <div aria-disabled="true" className="relative flex cursor-not-allowed items-center gap-3 overflow-hidden rounded-[20px] border border-dashed border-[#F4B4B0] bg-[#FFF6F5] p-4 sm:p-5">
+        <Link href="/shop" className={`${CARD} group flex items-center gap-3 p-4 transition-all hover:-translate-y-0.5 hover:border-[#E5332A] hover:shadow-md sm:p-5`}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FDECEA] text-[#E5332A]"><ShoppingCart size={20} aria-hidden="true" /></span>
           <span className="min-w-0">
-            <span className="block font-bold text-[#14202E]">Shop &amp; Ship</span>
-            <span className="text-xs font-semibold text-[#E5332A]">Coming soon</span>
+            <span className="block font-bold text-[#14202E] group-hover:text-[#E5332A]">Shop &amp; Ship</span>
+            <span className="hidden truncate text-xs text-[#5B6675] sm:block">US, UK and China stores</span>
           </span>
-        </div>
+        </Link>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.45fr_1fr]">

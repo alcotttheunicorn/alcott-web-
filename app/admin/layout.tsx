@@ -23,7 +23,7 @@ const GROUPS: NavGroup[] = [
       { href: '/admin/orders', label: 'Orders', icon: Package, area: 'orders' },
       { href: '/admin/freight-quotes', label: 'Freight RFQs', icon: Plane, area: 'orders' },
       { href: '/admin/claims', label: 'Claims', icon: ShieldCheck, area: 'orders' },
-      { href: '#shop', label: 'Shop & Ship', icon: ShoppingCart, area: 'orders', soon: true },
+      { href: '/admin/shop', label: 'Shop & Ship', icon: ShoppingCart, area: 'orders' },
       { href: '/admin/dispatch', label: 'Dispatch', icon: Route, area: 'dispatch' },
       { href: '/admin/live-map', label: 'Riders live map', icon: Map, area: 'dispatch' },
       { href: '/admin/riders', label: 'Riders', icon: Bike, area: 'dispatch' },

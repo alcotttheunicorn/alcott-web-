@@ -7,31 +7,30 @@ import { ArrowRight, Check, FileCheck2, MessageCircle, Plane, Truck } from 'luci
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 
 const STORES: [string, string][] = [
-  ['Amazon', 'US'], ['Walmart', 'US'], ['Best Buy', 'US'], ['Nike', 'US'], ['ASOS', 'UK'], ['Argos', 'UK'],
-  ['Zara', 'EU'], ['Zalando', 'EU'], ['H&M', 'EU'], ['Shein', 'CN'], ['AliExpress', 'CN'], ['Taobao', 'CN'], ['1688', 'CN'],
+  ['Amazon', 'US'], ['Walmart', 'US'], ['eBay', 'US'], ['Best Buy', 'US'], ["Sam's Club", 'US'], ['Apple', 'US'], ['Samsung', 'US'], ['Nike', 'US'],
+  ['ASOS', 'UK'], ['Argos', 'UK'], ['Sports Direct', 'UK'], ['Zara', 'UK'], ['Mango', 'UK'], ['Shein', 'CN'], ['AliExpress', 'CN'],
 ]
 
 const PRODUCTS = [
   { name: 'Running sneakers', store: 'Nike', region: 'US', price: '$89.99', img: 'sneaker', bg: 'bg-[#EEF0FF]' },
   { name: 'Wireless over-ear headphones', store: 'Best Buy', region: 'US', price: '$149.00', img: 'headphones', bg: 'bg-[#F1F3F7]' },
-  { name: 'Leather top-handle bag', store: 'Zara', region: 'EU', price: '€59.95', img: 'handbag', bg: 'bg-[#FDECEA]' },
+  { name: 'Leather top-handle bag', store: 'Zara', region: 'UK', price: '£49.99', img: 'handbag', bg: 'bg-[#FDECEA]' },
   { name: 'Fitness smartwatch', store: 'Amazon', region: 'US', price: '$199.00', img: 'smartwatch', bg: 'bg-[#EEF0FF]' },
   { name: 'Eau de parfum, 100 ml', store: 'Argos', region: 'UK', price: '£48.00', img: 'perfume', bg: 'bg-[#FDECEA]' },
   { name: 'Linen shirt', store: 'ASOS', region: 'UK', price: '£28.00', img: 'shirt', bg: 'bg-[#F4EFE8]' },
 ]
 
 const STEPS = [
-  { n: '01 · Pick a store', title: 'Open any store in the app', text: 'US, UK, Europe and China stores open right inside Alcott. No links to copy.' },
+  { n: '01 · Search', title: 'Search stores inside Alcott', text: 'Search US, UK and China stores right inside Alcott. No links to copy.' },
   { n: '02 · Add to cart', title: 'Tap Add to cart', text: 'Items from every store land in one cart. We estimate the weight as you go.' },
-  { n: '03 · Pay in naira', title: 'Pay once, in ₦', text: 'Items, tax, shipping, duty and fee, every line in naira, by transfer, card or USSD.' },
+  { n: '03 · Pay in naira', title: 'Pay once, in ₦', text: 'Items, tax, shipping and fee, every line in naira, paid from your wallet.' },
   { n: '04 · Track it home', title: 'We bring it to your door', text: 'We buy, ship, clear customs and deliver. You follow every step.' },
 ]
 
 const HUBS = [
   { code: 'US', name: 'United States', stores: 'Amazon, Walmart, Best Buy, Nike and more', time: 'Air · 7–10 days' },
   { code: 'GB', name: 'United Kingdom', stores: 'ASOS, Argos, Next, Boots and more', time: 'Air · 5–7 days' },
-  { code: 'EU', name: 'Europe', stores: 'Zara, Zalando, H&M and more', time: 'Air · 7–10 days' },
-  { code: 'CN', name: 'China', stores: 'Shein, AliExpress, Taobao, 1688', time: 'Air 10–14 days · Sea 45–60' },
+  { code: 'CN', name: 'China', stores: 'Shein and AliExpress', time: 'Air · 10–14 days' },
 ]
 
 const SAMPLE_ORDER: [string, string][] = [
@@ -53,7 +52,7 @@ const WHY = [
 const FAQS = [
   {
     q: 'Which stores can I shop from?',
-    a: 'Stores in the US, UK, Europe and China that open inside the Alcott app, including Amazon, Walmart, Best Buy, Nike, ASOS, Zara, Zalando, Shein, AliExpress, Taobao and 1688.',
+    a: "Stores in the US, UK and China that you search inside Alcott, including Amazon, Walmart, eBay, Best Buy, Sam's Club, Apple, Samsung, Nike, ASOS, Argos, Sports Direct, Zara, Mango, Shein and AliExpress.",
   },
   {
     q: "What's in the 15% service fee?",
@@ -61,15 +60,15 @@ const FAQS = [
   },
   {
     q: 'Why might I pay a top-up?',
-    a: 'Shipping is first priced on an estimated weight. If our hub scale shows a parcel is heavier, you pay the difference before it flies. If it is lighter, the difference goes to your wallet.',
+    a: 'Shipping is priced on an estimated weight. If our hub scale shows a parcel is much heavier, we contact you before it flies.',
   },
   {
     q: 'How long does delivery take?',
-    a: 'Usually 5–7 days from the UK, 7–10 days from the US and Europe, and 10–14 days by air from China, counted from when the store delivers to our hub.',
+    a: 'Usually 5–7 days from the UK, 7–10 days from the US and 10–14 days by air from China, counted from when the store delivers to our hub.',
   },
   {
     q: 'How do I pay?',
-    a: 'In naira, by bank transfer, card or USSD, or from your Alcott wallet. The exchange rate is held for 30 minutes while you check out.',
+    a: 'In naira, from your Alcott wallet. Top it up by bank transfer, card or USSD. The total is checked again when you pay, so you always see the final price first.',
   },
   {
     q: 'What if an item is out of stock or the price changes?',
@@ -108,10 +107,10 @@ export default function ShopAndShipPage() {
               We bring it home.
             </h1>
             <p className="mt-6 max-w-[560px] text-lg leading-relaxed text-[#3A4654]">
-              Shop US, UK, European and Chinese stores inside the Alcott app. Every store in one cart, the full cost in ₦ before you pay, and delivery to your door anywhere in Nigeria.
+              Search US, UK and Chinese stores inside Alcott. Every store in one cart, the full cost in ₦ before you pay, and delivery to your door anywhere in Nigeria.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex h-14 items-center gap-2 rounded-full bg-[#3D47F2] px-7 font-bold text-white transition-colors hover:bg-[#2A33D6]">
+              <Link href="/shop" className="inline-flex h-14 items-center gap-2 rounded-full bg-[#3D47F2] px-7 font-bold text-white transition-colors hover:bg-[#2A33D6]">
                 Start shopping <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <a href="#pricing" className="inline-flex h-14 items-center rounded-full border border-[#3D47F2] bg-white px-7 font-bold text-[#3D47F2] transition-colors hover:bg-[#F3F5FF]">
@@ -119,7 +118,7 @@ export default function ShopAndShipPage() {
               </a>
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#3A4654]">
-              {['US, UK, EU and China', 'Transfer, card or USSD', 'Customs and door delivery'].map((t) => (
+              {['US, UK and China', 'Pay in naira', 'Customs and door delivery'].map((t) => (
                 <li key={t} className="flex items-center gap-2"><Check size={16} className="text-[#1E7A43]" aria-hidden="true" />{t}</li>
               ))}
             </ul>
@@ -193,7 +192,7 @@ export default function ShopAndShipPage() {
                 <div className="p-5">
                   <h3 className="text-lg font-semibold text-[#14202E]">{p.name}</h3>
                   <p className="mt-1 text-2xl font-extrabold text-[#14202E]">{p.price}</p>
-                  <Link href="/register" className="mt-4 flex h-11 items-center justify-center rounded-full bg-[#EEF0FF] text-sm font-bold text-[#3D47F2] transition-colors hover:bg-[#3D47F2] hover:text-white">
+                  <Link href="/shop" className="mt-4 flex h-11 items-center justify-center rounded-full bg-[#EEF0FF] text-sm font-bold text-[#3D47F2] transition-colors hover:bg-[#3D47F2] hover:text-white">
                     Shop this in the app
                   </Link>
                 </div>
@@ -230,7 +229,7 @@ export default function ShopAndShipPage() {
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-10">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#DDE0FF] sm:text-sm">Four hubs, one door</p>
-            <h2 className={`${h2} mt-3`}>From the US, UK, Europe and China to your door.</h2>
+            <h2 className={`${h2} mt-3`}>From the US, UK and China to your door.</h2>
             <p className="mt-4 max-w-[500px] text-lg leading-relaxed text-[#DDE0FF]">
               Stores deliver to our hubs. We check, weigh and pack everything, fly it to Lagos, clear customs and bring it to you.
             </p>
@@ -246,7 +245,7 @@ export default function ShopAndShipPage() {
             </div>
           </div>
           <div className="rounded-[24px] border border-white/20 bg-white/10 p-4">
-            <img src="/shop-and-ship/hubs-map.svg" alt="Routes from hubs in the US, UK, Europe and China to Lagos" className="h-auto w-full" />
+            <img src="/shop-and-ship/hubs-map.svg" alt="Routes from hubs in the US, UK and China to Lagos" className="h-auto w-full" />
           </div>
         </div>
       </section>
@@ -387,7 +386,7 @@ export default function ShopAndShipPage() {
                 <h2 className="max-w-[560px] text-3xl font-extrabold leading-tight sm:text-4xl">Your next order from abroad starts here.</h2>
                 <p className="mt-3 text-[#DDE0FF]">Create a free account to start shopping.</p>
               </div>
-              <Link href="/register" className="inline-flex h-14 w-fit items-center gap-2 rounded-full bg-white px-7 font-bold text-[#3D47F2] transition-colors hover:bg-[#EEF0FF]">
+              <Link href="/shop" className="inline-flex h-14 w-fit items-center gap-2 rounded-full bg-white px-7 font-bold text-[#3D47F2] transition-colors hover:bg-[#EEF0FF]">
                 Start shopping <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
