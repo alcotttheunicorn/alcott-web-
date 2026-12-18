@@ -11,6 +11,7 @@ const publicRoutes = [
   '/verify-email',
   '/search',
   '/shop-and-ship',
+  '/shop', // Store search is open to everyone; the cart and orders check sign-in in the page
   '/terms',
   '/policies',
   '/help',
