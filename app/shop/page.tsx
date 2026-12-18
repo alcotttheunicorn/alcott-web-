@@ -217,6 +217,11 @@ function ShopContent() {
         <div className={`${CARD} p-8 text-center text-sm text-[#5B6675]`}>No results for “{query}”{store ? ` at ${store}` : ''}. Try other words{store ? ' or all stores' : ''}.</div>
       ) : (
         <>
+          {store && results.data?.store_matched === false ? (
+            <p className="rounded-2xl bg-[#FFF1E6] px-4 py-3 text-sm text-[#B4470C]" role="status">
+              No {store} results for “{query}”. Here are the same items from other {regionInfo?.label ?? ''} stores.
+            </p>
+          ) : null}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {items.map((item) => (
               <li key={item.product_id} className={`${CARD} flex flex-col overflow-hidden`}>
