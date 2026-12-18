@@ -10,6 +10,9 @@ export interface ShopConfig {
   us_tax_pct: number
   duty_pct: number
   regions: { code: ShopRegion; label: string; currency: string; time: string; stores: string[] }[]
+  // Stores browsed by department, from the store's own catalogue (US).
+  catalogs?: Record<string, string[]>
+  browse_stores?: { name: string; url: string; region: ShopRegion }[]
 }
 
 export interface ShopProduct {
@@ -36,6 +39,7 @@ export interface CartItem {
   quantity: number
   note: string | null
   weight_kg: number
+  source?: 'SEARCH' | 'APP'
 }
 
 export interface ShippingLine { region: ShopRegion; label: string; weight_kg: number; price_ngn: number }
@@ -71,6 +75,7 @@ export interface ShopOrderItem {
   status: ShopItemStatus
   refund_ngn: number | null
   // Staff only
+  source?: 'SEARCH' | 'APP'
   url?: string | null
   store_order_ref?: string | null
   actual_cost?: string | null
@@ -134,7 +139,7 @@ export const errorText = (e: unknown, fallback = 'Something went wrong. Please t
 
 export const shopApi = {
   config: async (): Promise<ShopConfig> => (await apiClient.get('/shop/config')).data.data,
-  search: async (p: { q: string; region: ShopRegion; store?: string; page?: number }): Promise<{ region: ShopRegion; store: string | null; store_matched?: boolean; page: number; items: ShopProduct[] }> =>
+  search: async (p: { q: string; region: ShopRegion; store?: string; page?: number }): Promise<{ region: ShopRegion; store: string | null; store_matched?: boolean; catalog?: boolean; page: number; items: ShopProduct[] }> =>
     (await apiClient.get('/shop/search', { params: p })).data.data,
   cart: async (): Promise<CartItem[]> => (await apiClient.get('/shop/cart')).data.data,
   add: async (p: { region: ShopRegion; product_id: string; quantity: number; note?: string }): Promise<CartItem> => (await apiClient.post('/shop/cart', p)).data.data,
