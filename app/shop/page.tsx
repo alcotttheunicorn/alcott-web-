@@ -102,6 +102,20 @@ function ShopContent() {
 
   const regionInfo = config.data?.regions.find((r) => r.code === region)
   const stores = regionInfo?.stores ?? []
+  const departments = (region === 'US' && store && config.data?.catalogs?.[store]) || null
+  const isCatalog = (name: string) => region === 'US' && Boolean(config.data?.catalogs?.[name])
+
+  // Opening a store with departments shows its first department straight away.
+  const openStore = (name: string) => {
+    setStore(name)
+    setPage(1)
+    const depts = region === 'US' ? config.data?.catalogs?.[name] : null
+    const onDepartment = Boolean(store && config.data?.catalogs?.[store]?.includes(query))
+    if (depts?.length && (!query || onDepartment)) {
+      setQuery(depts[0])
+      setText('')
+    }
+  }
   const cartCount = useMemo(() => (cart.data ?? []).reduce((n, i) => n + i.quantity, 0), [cart.data])
 
   useEffect(() => {
@@ -177,7 +191,7 @@ function ShopContent() {
               id="shop-q"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={region === 'CN' ? 'Search Shein and AliExpress' : 'Search sneakers, phones, perfume…'}
+              placeholder={store ? `Search ${store}` : region === 'CN' ? 'Search Shein and AliExpress' : 'Search sneakers, phones, perfume…'}
               className="h-12 w-full rounded-full border border-[#E6E8EE] pl-10 pr-4 text-[15px] outline-none focus:border-[#3D47F2]"
             />
           </div>
@@ -192,11 +206,29 @@ function ShopContent() {
             {stores.map((s) => {
               const on = store === s || (region === 'CN' && !store && s === 'Shein')
               return (
-                <button key={s} type="button" aria-pressed={on} onClick={() => { setStore(s); setPage(1) }} className={`h-8 rounded-full border px-3 text-xs font-bold ${on ? 'border-[#3D47F2] bg-[#EEF0FF] text-[#3D47F2]' : 'border-[#E6E8EE] text-[#5B6675] hover:bg-[#F1F3F7]'}`}>
+                <button key={s} type="button" aria-pressed={on} onClick={() => openStore(s)} className={`h-8 rounded-full border px-3 text-xs font-bold ${on ? 'border-[#3D47F2] bg-[#EEF0FF] text-[#3D47F2]' : 'border-[#E6E8EE] text-[#5B6675] hover:bg-[#F1F3F7]'}`}>
                   {s}
                 </button>
               )
             })}
+          </div>
+        ) : null}
+        {departments ? (
+          <div className="border-t border-[#E6E8EE] pt-3">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#5B6675]">Shop {store} by department</p>
+            <div className="flex gap-2 overflow-x-auto pb-1" aria-label={`${store} departments`}>
+              {departments.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={query === d}
+                  onClick={() => { setQuery(d); setText(''); setPage(1) }}
+                  className={`h-9 flex-none rounded-full px-4 text-sm font-semibold ${query === d ? 'bg-[#14202E] text-white' : 'bg-[#F1F3F7] text-[#14202E] hover:bg-[#E6E8EE]'}`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
         {regionInfo ? <p className="text-xs text-[#5B6675]">Prices in {regionInfo.currency}. You pay in naira at checkout. {regionInfo.time} to Nigeria.</p> : null}
@@ -208,7 +240,19 @@ function ShopContent() {
           <p className="mt-1 text-sm text-[#5B6675]">Until then, message us on WhatsApp at +234 906 000 7571 with what you want to buy.</p>
         </div>
       ) : !query ? (
-        <div className={`${CARD} p-8 text-center text-sm text-[#5B6675]`}>Search for something to buy. Pick a store above to search only that store.</div>
+        <section aria-labelledby="stores-title">
+          <h2 id="stores-title" className="mb-3 text-base font-bold text-[#14202E]">Shop by store</h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {stores.map((name) => (
+              <li key={name}>
+                <button type="button" onClick={() => openStore(name)} className={`${CARD} flex h-24 w-full flex-col items-start justify-between p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#3D47F2] hover:shadow-md`}>
+                  <span className="text-lg font-extrabold text-[#14202E]">{name}</span>
+                  <span className="text-xs font-semibold text-[#3D47F2]">{isCatalog(name) ? 'Browse departments' : `Search ${name}`}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : results.isLoading ? (
         <div className={`${CARD} flex items-center justify-center gap-2 p-10 text-sm text-[#5B6675]`}><Loader2 size={18} className="animate-spin" /> Searching…</div>
       ) : results.isError ? (
@@ -217,6 +261,9 @@ function ShopContent() {
         <div className={`${CARD} p-8 text-center text-sm text-[#5B6675]`}>No results for “{query}”{store ? ` at ${store}` : ''}. Try other words{store ? ' or all stores' : ''}.</div>
       ) : (
         <>
+          {store && results.data?.catalog ? (
+            <p className="text-sm font-semibold text-[#14202E]">{store} · {query}</p>
+          ) : null}
           {store && results.data?.store_matched === false ? (
             <p className="rounded-2xl bg-[#FFF1E6] px-4 py-3 text-sm text-[#B4470C]" role="status">
               No {store} results for “{query}”. Here are the same items from other {regionInfo?.label ?? ''} stores.
