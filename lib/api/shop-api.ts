@@ -4,6 +4,7 @@ export type ShopRegion = 'US' | 'UK' | 'CN'
 
 export interface ShopConfig {
   enabled: boolean
+  rates?: { USD: number | null; GBP: number | null }
   search_enabled: boolean
   fee_pct: number
   min_fee_ngn: number
