@@ -152,6 +152,7 @@ export const shopApi = {
 export interface ShopSettings {
   enabled: boolean
   ngn_per_usd: number | null
+  main_ngn_per_usd?: number | null
   ngn_per_gbp: number | null
   us_tax_pct: number
   fee_pct: number
