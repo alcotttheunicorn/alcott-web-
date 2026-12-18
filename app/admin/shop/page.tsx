@@ -38,8 +38,8 @@ function Settings() {
     setBusy(true)
     setMsg('')
     try {
-      const { enabled, ngn_per_gbp, us_tax_pct, fee_pct, min_fee_ngn, duty_pct, hub_us, hub_uk, hub_cn } = form
-      await adminShopApi.saveSettings({ enabled, ...(ngn_per_gbp ? { ngn_per_gbp } : {}), us_tax_pct, fee_pct, min_fee_ngn, duty_pct, hub_us, hub_uk, hub_cn })
+      const { enabled, ngn_per_usd, ngn_per_gbp, us_tax_pct, fee_pct, min_fee_ngn, duty_pct, hub_us, hub_uk, hub_cn } = form
+      await adminShopApi.saveSettings({ enabled, ngn_per_usd: ngn_per_usd || null, ...(ngn_per_gbp ? { ngn_per_gbp } : {}), us_tax_pct, fee_pct, min_fee_ngn, duty_pct, hub_us, hub_uk, hub_cn })
       qc.invalidateQueries({ queryKey: ['admin', 'shop', 'settings'] })
       setMsg('Saved')
     } catch (e) {
@@ -60,11 +60,12 @@ function Settings() {
         Customers can check out (untick to pause new orders)
       </label>
       <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <span className="text-sm font-semibold">₦ per $1</span>
-          <input className={field} value={data.ngn_per_usd ?? ''} disabled />
-          <span className="text-xs text-gray-500">Set under Pricing › exchange rate</span>
-        </div>
+        <label className="text-sm font-semibold">₦ per $1 for Shop &amp; Ship
+          <input className={field} type="number" min={1} value={form.ngn_per_usd ?? ''} onChange={num('ngn_per_usd')} disabled={!canEdit} placeholder={data.main_ngn_per_usd ? String(data.main_ngn_per_usd) : ''} />
+          <span className="text-xs font-normal text-gray-500">
+            Shipping uses ₦{data.main_ngn_per_usd?.toLocaleString() ?? '—'}. Leave empty to use the same rate.
+          </span>
+        </label>
         <label className="text-sm font-semibold">₦ per £1<input className={field} type="number" min={1} value={form.ngn_per_gbp ?? ''} onChange={num('ngn_per_gbp')} disabled={!canEdit} /></label>
         <label className="text-sm font-semibold">US sales tax %<input className={field} type="number" step="0.1" value={form.us_tax_pct ?? ''} onChange={num('us_tax_pct')} disabled={!canEdit} /></label>
         <label className="text-sm font-semibold">Service fee %<input className={field} type="number" step="0.5" value={form.fee_pct ?? ''} onChange={num('fee_pct')} disabled={!canEdit} /></label>
