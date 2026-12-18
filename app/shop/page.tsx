@@ -4,78 +4,24 @@ import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Minus, Plus, Search, ShoppingCart, Star, X } from 'lucide-react'
+import { ChevronLeft, Package, Search, ShieldCheck, ShoppingCart, Truck, Wallet } from 'lucide-react'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { useAuth } from '@/hooks/use-auth'
-import { CARD, PageHeader } from '@/components/dashboard/ui'
-import { errorText, money, shopApi, type ShopProduct, type ShopRegion } from '@/lib/api/shop-api'
+import { errorText, shopApi, type ShopProduct, type ShopRegion } from '@/lib/api/shop-api'
+import { ProductCard, QuickView, STORE_INFO, ShelfSkeleton, gridFor, roughNaira, shelfStyle } from '@/components/shop/storefront'
 
-const REGION_TABS: [ShopRegion, string][] = [['US', 'United States'], ['UK', 'United Kingdom'], ['CN', 'China']]
+const REGION_TABS: [ShopRegion, string][] = [
+  ['US', 'United States'],
+  ['UK', 'United Kingdom'],
+  ['CN', 'China'],
+]
 
-function AddDialog({ item, region, onClose, onAdded }: { item: ShopProduct; region: ShopRegion; onClose: () => void; onAdded: () => void }) {
-  const [qty, setQty] = useState(1)
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  const add = async () => {
-    setBusy(true)
-    setError('')
-    try {
-      await shopApi.add({ region, product_id: item.product_id, quantity: qty, note: note.trim() || undefined })
-      onAdded()
-    } catch (e) {
-      setError(errorText(e, "Couldn't add this item. Please try again."))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="add-title">
-      <div className="w-full max-w-md rounded-t-[24px] bg-white p-5 shadow-xl sm:rounded-[24px]">
-        <div className="flex items-start gap-3">
-          {item.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.image} alt="" className="h-20 w-20 flex-none rounded-xl border border-[#E6E8EE] object-contain" />
-          ) : null}
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#5B6675]">{item.store}</p>
-            <h2 id="add-title" className="mt-0.5 line-clamp-3 text-base font-bold text-[#14202E]">{item.title}</h2>
-            <p className="mt-1 text-lg font-bold text-[#3D47F2]">{money(item.price, item.currency)}</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-[#5B6675] hover:bg-[#F1F3F7]"><X size={20} /></button>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between">
-          <span className="text-sm font-semibold text-[#14202E]">Quantity</span>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="One less" onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E8EE] hover:bg-[#F1F3F7]"><Minus size={16} /></button>
-            <span className="w-8 text-center font-bold" aria-live="polite">{qty}</span>
-            <button type="button" aria-label="One more" onClick={() => setQty((q) => Math.min(20, q + 1))} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E8EE] hover:bg-[#F1F3F7]"><Plus size={16} /></button>
-          </div>
-        </div>
-
-        <label className="mt-4 block text-sm font-semibold text-[#14202E]" htmlFor="add-note">Size, colour or model</label>
-        <input
-          id="add-note"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          maxLength={300}
-          placeholder="e.g. UK 9, black"
-          className="mt-1.5 h-11 w-full rounded-xl border border-[#E6E8EE] px-3 text-sm outline-none focus:border-[#3D47F2]"
-        />
-        <p className="mt-1.5 text-xs text-[#5B6675]">We buy exactly what you describe here. Leave it empty if the item has no options.</p>
-
-        {error ? <p className="mt-3 rounded-xl bg-[#FDECEA] px-3 py-2 text-sm text-[#B42318]" role="alert">{error}</p> : null}
-
-        <button type="button" onClick={add} disabled={busy} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3D47F2] font-bold text-white hover:bg-[#2A33D6] disabled:opacity-60">
-          {busy ? <Loader2 size={18} className="animate-spin" /> : <ShoppingCart size={18} />} Add to cart
-        </button>
-      </div>
-    </div>
-  )
-}
+const STEPS = [
+  { icon: Search, title: 'Find it', text: 'Browse a store or search across all of them.' },
+  { icon: ShoppingCart, title: 'Add to cart', text: 'Pick size, colour and quantity.' },
+  { icon: Wallet, title: 'Pay in naira', text: 'One total with shipping and fees.' },
+  { icon: Truck, title: 'We deliver', text: 'We buy, ship, clear and deliver.' },
+]
 
 function ShopContent() {
   const router = useRouter()
@@ -84,7 +30,8 @@ function ShopContent() {
   const { isAuthenticated } = useAuth()
   const [region, setRegion] = useState<ShopRegion>((params.get('region') as ShopRegion) || 'US')
   const [store, setStore] = useState(params.get('store') || '')
-  const [text, setText] = useState(params.get('q') || '')
+  // A department name isn't something the customer typed, so the search box starts empty for it.
+  const [text, setText] = useState(params.get('store') ? '' : params.get('q') || '')
   const [query, setQuery] = useState(params.get('q') || '')
   const [page, setPage] = useState(1)
   const [picked, setPicked] = useState<ShopProduct | null>(null)
@@ -102,21 +49,11 @@ function ShopContent() {
 
   const regionInfo = config.data?.regions.find((r) => r.code === region)
   const stores = regionInfo?.stores ?? []
-  const departments = (region === 'US' && store && config.data?.catalogs?.[store]) || null
-  const isCatalog = (name: string) => region === 'US' && Boolean(config.data?.catalogs?.[name])
-
-  // Opening a store with departments shows its first department straight away.
-  const openStore = (name: string) => {
-    setStore(name)
-    setPage(1)
-    const depts = region === 'US' ? config.data?.catalogs?.[name] : null
-    const onDepartment = Boolean(store && config.data?.catalogs?.[store]?.includes(query))
-    if (depts?.length && (!query || onDepartment)) {
-      setQuery(depts[0])
-      setText('')
-    }
-  }
+  const deptsFor = (name: string) => (region === 'US' ? config.data?.catalogs?.[name] : undefined) ?? STORE_INFO[name]?.departments ?? null
+  const departments = store ? deptsFor(store) : null
+  const style = store ? shelfStyle(store) : 'market'
   const cartCount = useMemo(() => (cart.data ?? []).reduce((n, i) => n + i.quantity, 0), [cart.data])
+  const rates = config.data?.rates
 
   useEffect(() => {
     const sp = new URLSearchParams()
@@ -128,9 +65,28 @@ function ShopContent() {
 
   useEffect(() => {
     if (!toast) return
-    const t = window.setTimeout(() => setToast(''), 3000)
+    const t = window.setTimeout(() => setToast(''), 3500)
     return () => window.clearTimeout(t)
   }, [toast])
+
+  // Opening a store shows its first department straight away, like a store's front page.
+  const openStore = (name: string) => {
+    const depts = deptsFor(name)
+    const onDepartment = Boolean(store && deptsFor(store)?.includes(query))
+    setStore(name)
+    setPage(1)
+    if (depts?.length && (!query || onDepartment)) {
+      setQuery(depts[0])
+      setText('')
+    }
+  }
+
+  const leaveStore = () => {
+    setStore('')
+    setQuery('')
+    setText('')
+    setPage(1)
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -138,7 +94,7 @@ function ShopContent() {
     setQuery(text.trim())
   }
 
-  const choose = (item: ShopProduct) => {
+  const open = (item: ShopProduct) => {
     if (!isAuthenticated) {
       const back = `/shop?${new URLSearchParams({ q: query, region, ...(store ? { store } : {}) })}`
       router.push(`/lets-get-you-in?redirect=${encodeURIComponent(back)}`)
@@ -148,163 +104,189 @@ function ShopContent() {
   }
 
   const items = results.data?.items ?? []
+  const storeMeta = store ? STORE_INFO[store] : null
+  const searchOff = config.data && !config.data.search_enabled
+  const storeBg = style === 'fashion' ? 'bg-[#F4F4F2]' : style === 'tech' ? 'bg-[#F5F5F7]' : 'border border-[#E6E8EE] bg-white'
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-5 px-4 py-6 sm:px-6 lg:py-8">
-      <PageHeader
-        title="Shop & Ship"
-        subtitle="Search stores in the US, UK and China. We buy for you and deliver to your door, priced in naira."
-        actions={
-          <div className="flex gap-2 self-start">
+    <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-4 sm:px-6 lg:pt-6">
+      {/* Where you shop, your orders and your cart */}
+      <div className="sticky top-0 z-30 -mx-4 mb-5 border-b border-[#E6E8EE] bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div role="tablist" aria-label="Where to shop" className="flex rounded-full bg-[#F1F3F7] p-1">
+            {REGION_TABS.map(([code, label]) => (
+              <button
+                key={code}
+                type="button"
+                role="tab"
+                aria-selected={region === code}
+                onClick={() => { setRegion(code); leaveStore() }}
+                className={`h-9 rounded-full px-3.5 text-sm font-semibold transition-all sm:px-4 ${region === code ? 'bg-white text-[#14202E] shadow-sm' : 'text-[#5B6675] hover:text-[#14202E]'}`}
+              >
+                <span className="sm:hidden">{code}</span>
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
             {isAuthenticated ? (
-              <Link href="/shop/orders" className="inline-flex h-11 items-center rounded-full border border-[#E6E8EE] bg-white px-4 text-sm font-bold text-[#14202E] hover:bg-[#F1F3F7]">My orders</Link>
+              <Link href="/shop/orders" className="hidden h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-[#14202E] hover:bg-[#F1F3F7] sm:inline-flex">
+                <Package size={17} aria-hidden="true" /> Orders
+              </Link>
             ) : null}
-            <Link href="/shop/cart" className="relative inline-flex h-11 items-center gap-2 rounded-full bg-[#3D47F2] px-5 text-sm font-bold text-white hover:bg-[#2A33D6]">
-              <ShoppingCart size={18} aria-hidden="true" /> Cart
-              {cartCount ? <span className="ml-1 rounded-full bg-white px-2 text-xs text-[#3D47F2]">{cartCount}</span> : null}
+            <Link href="/shop/cart" className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#14202E] px-4 text-sm font-semibold text-white hover:bg-[#3D47F2]">
+              <ShoppingCart size={17} aria-hidden="true" /> Cart
+              {cartCount ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E5332A] px-1.5 text-[11px] font-bold">{cartCount}</span> : null}
             </Link>
           </div>
-        }
-      />
-
-      <section className={`${CARD} space-y-4 p-4 sm:p-5`}>
-        <div role="tablist" aria-label="Where to shop" className="flex flex-wrap gap-2">
-          {REGION_TABS.map(([code, label]) => (
-            <button
-              key={code}
-              type="button"
-              role="tab"
-              aria-selected={region === code}
-              onClick={() => { setRegion(code); setStore(''); setPage(1) }}
-              className={`h-10 rounded-full px-4 text-sm font-bold ${region === code ? 'bg-[#14202E] text-white' : 'bg-[#F1F3F7] text-[#14202E] hover:bg-[#E6E8EE]'}`}
-            >
-              {label}
-            </button>
-          ))}
         </div>
+      </div>
 
-        <form onSubmit={submit} className="flex gap-2" role="search">
-          <label htmlFor="shop-q" className="sr-only">Search for an item</label>
-          <div className="relative flex-1">
-            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5B6675]" aria-hidden="true" />
-            <input
-              id="shop-q"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={store ? `Search ${store}` : region === 'CN' ? 'Search Shein and AliExpress' : 'Search sneakers, phones, perfume…'}
-              className="h-12 w-full rounded-full border border-[#E6E8EE] pl-10 pr-4 text-[15px] outline-none focus:border-[#3D47F2]"
-            />
-          </div>
-          <button type="submit" className="h-12 rounded-full bg-[#3D47F2] px-6 font-bold text-white hover:bg-[#2A33D6]">Search</button>
-        </form>
-
-        {stores.length ? (
-          <div className="flex flex-wrap gap-2" aria-label="Stores">
-            {region !== 'CN' ? (
-              <button type="button" onClick={() => { setStore(''); setPage(1) }} className={`h-8 rounded-full border px-3 text-xs font-bold ${!store ? 'border-[#3D47F2] bg-[#EEF0FF] text-[#3D47F2]' : 'border-[#E6E8EE] text-[#5B6675] hover:bg-[#F1F3F7]'}`}>All stores</button>
-            ) : null}
-            {stores.map((s) => {
-              const on = store === s || (region === 'CN' && !store && s === 'Shein')
-              return (
-                <button key={s} type="button" aria-pressed={on} onClick={() => openStore(s)} className={`h-8 rounded-full border px-3 text-xs font-bold ${on ? 'border-[#3D47F2] bg-[#EEF0FF] text-[#3D47F2]' : 'border-[#E6E8EE] text-[#5B6675] hover:bg-[#F1F3F7]'}`}>
-                  {s}
-                </button>
-              )
-            })}
-          </div>
-        ) : null}
-        {departments ? (
-          <div className="border-t border-[#E6E8EE] pt-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#5B6675]">Shop {store} by department</p>
-            <div className="flex gap-2 overflow-x-auto pb-1" aria-label={`${store} departments`}>
-              {departments.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={query === d}
-                  onClick={() => { setQuery(d); setText(''); setPage(1) }}
-                  className={`h-9 flex-none rounded-full px-4 text-sm font-semibold ${query === d ? 'bg-[#14202E] text-white' : 'bg-[#F1F3F7] text-[#14202E] hover:bg-[#E6E8EE]'}`}
-                >
-                  {d}
-                </button>
-              ))}
+      {store ? (
+        <section aria-labelledby="store-title" className="mb-6">
+          <button type="button" onClick={leaveStore} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-[#5B6675] hover:text-[#14202E]">
+            <ChevronLeft size={16} aria-hidden="true" /> All stores
+          </button>
+          <div className={`rounded-[28px] px-5 py-6 sm:px-8 sm:py-8 ${storeBg}`}>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <h1 id="store-title" className={`text-[#14202E] ${style === 'fashion' ? 'text-4xl font-light uppercase tracking-[0.2em] sm:text-5xl' : 'text-3xl font-extrabold tracking-tight sm:text-4xl'}`}>{store}</h1>
+                <p className="mt-1.5 text-sm text-[#5B6675]">
+                  {storeMeta?.blurb ? `${storeMeta.blurb} · ` : ''}Shipped from {regionInfo?.label} · {regionInfo?.time}
+                </p>
+              </div>
+              <form onSubmit={submit} role="search" className="flex w-full gap-2 lg:max-w-md">
+                <label htmlFor="shop-q" className="sr-only">Search {store}</label>
+                <div className="relative flex-1">
+                  <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6675]" aria-hidden="true" />
+                  <input id="shop-q" value={text} onChange={(e) => setText(e.target.value)} placeholder={`Search ${store}`} className="h-12 w-full rounded-full border border-[#E6E8EE] bg-white pl-11 pr-4 text-[15px] outline-none focus:border-[#3D47F2] focus:ring-4 focus:ring-[#3D47F2]/10" />
+                </div>
+                <button type="submit" className="h-12 rounded-full bg-[#3D47F2] px-5 font-semibold text-white hover:bg-[#2A33D6]">Search</button>
+              </form>
             </div>
+            {departments?.length ? (
+              <nav aria-label={`${store} departments`} className="-mb-2 mt-6 flex gap-1 overflow-x-auto pb-2">
+                {departments.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-current={query === d ? 'page' : undefined}
+                    onClick={() => { setQuery(d); setText(''); setPage(1) }}
+                    className={`flex-none whitespace-nowrap border-b-2 px-3 py-2 transition-colors ${query === d ? 'border-[#14202E] font-bold text-[#14202E]' : 'border-transparent text-[#5B6675] hover:text-[#14202E]'} ${style === 'fashion' ? 'text-xs uppercase tracking-wider' : 'text-sm'}`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </nav>
+            ) : null}
           </div>
-        ) : null}
-        {regionInfo ? <p className="text-xs text-[#5B6675]">Prices in {regionInfo.currency}. You pay in naira at checkout. {regionInfo.time} to Nigeria.</p> : null}
-      </section>
+        </section>
+      ) : (
+        <section className="mb-8 overflow-hidden rounded-[32px] bg-[#14202E] px-5 py-8 text-white sm:px-10 sm:py-12">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF8A80]">Shop &amp; Ship</p>
+          <h1 className="mt-2 max-w-2xl text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">The world&apos;s stores, delivered to your door.</h1>
+          <p className="mt-3 max-w-xl text-[15px] text-white/75">Shop {regionInfo?.label ?? 'US, UK and China'} stores and pay one naira total. We buy, ship, clear customs and deliver.</p>
+          <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
+            <label htmlFor="shop-q" className="sr-only">Search all stores</label>
+            <div className="relative flex-1">
+              <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6675]" aria-hidden="true" />
+              <input id="shop-q" value={text} onChange={(e) => setText(e.target.value)} placeholder={region === 'CN' ? 'Search Shein and AliExpress' : 'Search sneakers, iPhones, perfume…'} className="h-14 w-full rounded-full bg-white pl-12 pr-4 text-base text-[#14202E] outline-none focus:ring-4 focus:ring-white/30" />
+            </div>
+            <button type="submit" className="h-14 rounded-full bg-[#E5332A] px-6 font-bold text-white hover:bg-[#C82920]">Search</button>
+          </form>
+        </section>
+      )}
 
-      {config.data && !config.data.search_enabled ? (
-        <div className={`${CARD} p-8 text-center`}>
-          <p className="text-lg font-bold text-[#14202E]">Store search is coming soon</p>
+      {searchOff ? (
+        <div className="rounded-[24px] border border-[#E6E8EE] bg-white p-10 text-center">
+          <p className="text-lg font-bold text-[#14202E]">Stores are coming soon</p>
           <p className="mt-1 text-sm text-[#5B6675]">Until then, message us on WhatsApp at +234 906 000 7571 with what you want to buy.</p>
         </div>
       ) : !query ? (
-        <section aria-labelledby="stores-title">
-          <h2 id="stores-title" className="mb-3 text-base font-bold text-[#14202E]">Shop by store</h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {stores.map((name) => (
-              <li key={name}>
-                <button type="button" onClick={() => openStore(name)} className={`${CARD} flex h-24 w-full flex-col items-start justify-between p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#3D47F2] hover:shadow-md`}>
-                  <span className="text-lg font-extrabold text-[#14202E]">{name}</span>
-                  <span className="text-xs font-semibold text-[#3D47F2]">{isCatalog(name) ? 'Browse departments' : `Search ${name}`}</span>
-                </button>
-              </li>
+        <>
+          <section aria-labelledby="stores-title">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <h2 id="stores-title" className="text-xl font-extrabold tracking-tight text-[#14202E]">Stores in {regionInfo?.label ?? 'the US'}</h2>
+              <p className="text-xs text-[#5B6675]">Prices in {regionInfo?.currency ?? 'USD'} · {regionInfo?.time}</p>
+            </div>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {stores.map((name) => {
+                const s = shelfStyle(name)
+                return (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      onClick={() => openStore(name)}
+                      className={`group flex h-32 w-full flex-col justify-between rounded-[22px] p-4 text-left transition-all hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(20,32,46,0.12)] ${s === 'fashion' ? 'bg-[#F4F4F2]' : s === 'tech' ? 'bg-[#F5F5F7]' : 'border border-[#E6E8EE] bg-white'}`}
+                    >
+                      <span className={`text-[#14202E] ${s === 'fashion' ? 'text-lg font-light uppercase tracking-[0.18em]' : 'text-xl font-extrabold tracking-tight'}`}>{name}</span>
+                      <span>
+                        <span className="block text-xs text-[#5B6675]">{STORE_INFO[name]?.blurb}</span>
+                        <span className="mt-1 block text-xs font-bold text-[#3D47F2] group-hover:underline">Shop {name} →</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+          <section aria-label="How Shop & Ship works" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(({ icon: Icon, title, text: t }) => (
+              <div key={title} className="flex items-start gap-3 rounded-[20px] bg-white p-4 ring-1 ring-[#E6E8EE]">
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#3D47F2]"><Icon size={18} aria-hidden="true" /></span>
+                <span>
+                  <span className="block text-sm font-bold text-[#14202E]">{title}</span>
+                  <span className="block text-xs text-[#5B6675]">{t}</span>
+                </span>
+              </div>
             ))}
-          </ul>
-        </section>
+          </section>
+          <p className="mt-6 flex items-center gap-2 text-xs text-[#5B6675]"><ShieldCheck size={14} aria-hidden="true" /> We buy from the stores for you, so your card is never used on a foreign site.</p>
+        </>
       ) : results.isLoading ? (
-        <div className={`${CARD} flex items-center justify-center gap-2 p-10 text-sm text-[#5B6675]`}><Loader2 size={18} className="animate-spin" /> Searching…</div>
+        <ShelfSkeleton style={style} />
       ) : results.isError ? (
-        <div className={`${CARD} p-8 text-center text-sm text-[#B42318]`} role="alert">{errorText(results.error, 'Search failed. Please try again.')}</div>
+        <div className="rounded-[24px] border border-[#E6E8EE] bg-white p-10 text-center text-sm text-[#B42318]" role="alert">{errorText(results.error, 'Search failed. Please try again.')}</div>
       ) : items.length === 0 ? (
-        <div className={`${CARD} p-8 text-center text-sm text-[#5B6675]`}>No results for “{query}”{store ? ` at ${store}` : ''}. Try other words{store ? ' or all stores' : ''}.</div>
+        <div className="rounded-[24px] border border-[#E6E8EE] bg-white p-10 text-center text-sm text-[#5B6675]">
+          No results for “{query}”{store ? ` at ${store}` : ''}. Try other words{store ? ' or another department' : ''}.
+        </div>
       ) : (
         <>
-          {store && results.data?.catalog ? (
-            <p className="text-sm font-semibold text-[#14202E]">{store} · {query}</p>
-          ) : null}
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-bold text-[#14202E]">{departments?.includes(query) ? query : `Results for “${query}”`}</h2>
+            <p className="text-xs text-[#5B6675]">{items.length} items{page > 1 ? ` · page ${page}` : ''}</p>
+          </div>
           {store && results.data?.store_matched === false ? (
-            <p className="rounded-2xl bg-[#FFF1E6] px-4 py-3 text-sm text-[#B4470C]" role="status">
+            <p className="mb-4 rounded-2xl bg-[#FFF1E6] px-4 py-3 text-sm text-[#B4470C]" role="status">
               No {store} results for “{query}”. Here are the same items from other {regionInfo?.label ?? ''} stores.
             </p>
           ) : null}
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className={gridFor(style)}>
             {items.map((item) => (
-              <li key={item.product_id} className={`${CARD} flex flex-col overflow-hidden`}>
-                <div className="flex aspect-square items-center justify-center bg-[#F8F9FC] p-3">
-                  {item.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain" />
-                  ) : null}
-                </div>
-                <div className="flex flex-1 flex-col p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6675]">{item.store}</p>
-                  <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold text-[#14202E]">{item.title}</h3>
-                  {item.rating ? (
-                    <p className="mt-1 flex items-center gap-1 text-xs text-[#5B6675]"><Star size={12} className="fill-[#F5A524] text-[#F5A524]" aria-hidden="true" />{item.rating}{item.reviews ? ` (${item.reviews.toLocaleString()})` : ''}</p>
-                  ) : null}
-                  <p className="mt-auto pt-2 text-base font-bold text-[#14202E]">{money(item.price, item.currency)}</p>
-                  <button type="button" onClick={() => choose(item)} className="mt-2 h-10 rounded-full bg-[#EEF0FF] text-sm font-bold text-[#3D47F2] hover:bg-[#3D47F2] hover:text-white">
-                    Add to cart
-                  </button>
-                </div>
+              <li key={item.product_id}>
+                <ProductCard item={item} style={style} showStore={!store || results.data?.store_matched === false} naira={roughNaira(item.price, item.currency, rates)} onOpen={() => open(item)} />
               </li>
             ))}
           </ul>
-          <div className="flex justify-center gap-2">
-            {page > 1 ? <button type="button" onClick={() => setPage((p) => p - 1)} className="h-10 rounded-full border border-[#E6E8EE] bg-white px-4 text-sm font-bold">Previous</button> : null}
-            {items.length >= 20 && page < 5 ? <button type="button" onClick={() => setPage((p) => p + 1)} className="h-10 rounded-full border border-[#E6E8EE] bg-white px-4 text-sm font-bold">More results</button> : null}
+          <div className="mt-8 flex justify-center gap-2">
+            {page > 1 ? <button type="button" onClick={() => setPage((p) => p - 1)} className="h-11 rounded-full border border-[#E6E8EE] bg-white px-5 text-sm font-semibold hover:bg-[#F1F3F7]">Previous</button> : null}
+            {items.length >= 16 && page < 5 ? <button type="button" onClick={() => setPage((p) => p + 1)} className="h-11 rounded-full bg-[#14202E] px-5 text-sm font-semibold text-white hover:bg-[#3D47F2]">More items</button> : null}
           </div>
         </>
       )}
 
       {picked ? (
-        <AddDialog
+        <QuickView
           item={picked}
-          region={region}
+          naira={roughNaira(picked.price, picked.currency, rates)}
           onClose={() => setPicked(null)}
-          onAdded={() => {
+          onAdd={async (qty, note) => {
+            try {
+              await shopApi.add({ region, product_id: picked.product_id, quantity: qty, note: note || undefined })
+            } catch (e) {
+              throw new Error(errorText(e, "Couldn't add this item. Please try again."))
+            }
             setPicked(null)
             setToast('Added to your cart')
             qc.invalidateQueries({ queryKey: ['shop', 'cart'] })
@@ -312,8 +294,9 @@ function ShopContent() {
         />
       ) : null}
       {toast ? (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#14202E] px-5 py-2.5 text-sm font-semibold text-white shadow-lg lg:bottom-8" role="status">
-          {toast} · <Link href="/shop/cart" className="underline">View cart</Link>
+        <div className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#14202E] py-2.5 pl-5 pr-2.5 text-sm font-semibold text-white shadow-xl lg:bottom-8" role="status">
+          {toast}
+          <Link href="/shop/cart" className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#14202E]">View cart</Link>
         </div>
       ) : null}
     </div>
