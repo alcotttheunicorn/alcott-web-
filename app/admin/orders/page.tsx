@@ -49,15 +49,15 @@ function AdminOrdersContent() {
     return (
         <div className="p-4 lg:p-6">
             <AdminPageHeader title="ORDERS" backHref="/home">
-                <Link href="/admin/orders/new" className="ml-auto inline-flex h-9 items-center rounded-full bg-[#3D47F2] px-4 text-sm font-bold text-white hover:bg-[#2A33D6]">+ Create order</Link>
+                <Link href="/admin/orders/new" className="ml-auto inline-flex h-10 items-center rounded-[10px] bg-[#3D47F2] px-4 text-sm font-semibold text-white hover:bg-[#2A33D6]">+ Create order</Link>
                 {searchFilter && (
-                    <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
+                    <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-[#5B6675] bg-[#F1F3F7] px-3 py-1.5 rounded-full">
                         Search: {searchFilter}
                         <Link href="/admin/orders" className="text-[#4043FF] hover:underline">Clear</Link>
                     </span>
                 )}
                 {userIdFilter && (
-                    <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
+                    <span className="ml-auto flex items-center gap-2 text-xs font-semibold text-[#5B6675] bg-[#F1F3F7] px-3 py-1.5 rounded-full">
                         Filtered by user: {userIdFilter}
                         <Link href="/admin/orders" className="text-[#4043FF] hover:underline">Clear</Link>
                     </span>
@@ -76,19 +76,19 @@ function AdminOrdersContent() {
                 ) : orders.map((order) => (
                     <div
                         key={order.id}
-                        className="bg-white border border-gray-200 rounded-lg p-3 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:shadow-md transition-shadow"
+                        className="bg-white border border-[#E6E8EE] rounded-lg p-3 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:shadow-md transition-shadow"
                     >
                         <div className="flex items-center gap-3 lg:gap-4">
                             <OrderStatusIcon status={mapShipmentStatus(order.status)} />
                             <div>
-                                <h3 className="font-bold text-gray-900 text-sm">
+                                <h3 className="font-bold text-[#14202E] text-sm">
                                     {order.tracking_id || 'No tracking id yet'}
                                 </h3>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-[#5B6675]">
                                     {order.receiver_name ? `To: ${order.receiver_name}` : ''}
                                 </p>
                                 {order.created_at && (
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-[#5B6675]">
                                         Created: {new Date(order.created_at).toLocaleString()}
                                     </p>
                                 )}

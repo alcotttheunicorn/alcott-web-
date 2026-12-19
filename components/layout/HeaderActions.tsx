@@ -23,6 +23,9 @@ interface HeaderActionsProps {
   showNotifications?: boolean
   isAdmin?: boolean
   compact?: boolean
+  // The admin design: segmented currency, round bell, initials with name and role.
+  adminLook?: boolean
+  roleLabel?: string
 }
 
 const currencies: { code: CurrencyCode; symbol: string; name: string }[] = [
@@ -49,7 +52,7 @@ const dayLabel = (iso: string) => {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export function HeaderActions({ showCurrencySelector = true, showNotifications = true, isAdmin = false, compact = false }: HeaderActionsProps) {
+export function HeaderActions({ showCurrencySelector = true, showNotifications = true, isAdmin = false, compact = false, adminLook = false, roleLabel }: HeaderActionsProps) {
   const router = useRouter()
   const { displayName, profile } = useProfile()
   const { logout } = useAuth()
@@ -91,9 +94,20 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
     setOpenMenu('notifications')
   }
 
+  const initials = (displayName ?? 'A').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
+
   return (
-    <div className="flex items-center gap-2 lg:gap-3 shrink-0">
-      {showCurrencySelector && (
+    <div className={`flex shrink-0 items-center ${adminLook ? 'gap-3.5' : 'gap-2 lg:gap-3'}`}>
+      {adminLook && showCurrencySelector && (
+        <div role="group" aria-label="Currency" className="hidden gap-1 rounded-xl bg-[#EEF0F5] p-1 md:flex">
+          {currencies.map((c) => (
+            <button key={c.code} type="button" aria-pressed={selectedCurrency === c.code} onClick={() => setCurrency(c.code)} className={`h-[34px] whitespace-nowrap rounded-[9px] px-3.5 text-sm ${selectedCurrency === c.code ? 'bg-white font-semibold text-[#14202E] shadow-[0_1px_3px_rgba(20,32,46,.12)]' : 'font-medium text-[#475467]'}`}>
+              {c.symbol} {c.code}
+            </button>
+          ))}
+        </div>
+      )}
+      {!adminLook && showCurrencySelector && (
         <div className="relative hidden md:block">
           <button
             type="button"
@@ -132,7 +146,7 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
         </div>
       )}
 
-      {isAdmin && (
+      {isAdmin && !adminLook && (
         <button type="button" onClick={() => router.push('/admin/orders')} className="hidden items-center gap-2 rounded-lg bg-[#4043FF] px-4 py-2 text-sm font-bold text-white hover:bg-[#3333CC] md:flex">Admin</button>
       )}
 
@@ -143,10 +157,12 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
           onClick={toggleNotifications}
           aria-label="Open notifications"
           aria-expanded={openMenu === 'notifications'}
-          className="relative rounded-lg p-2 hover:bg-gray-100"
+          className={adminLook ? 'relative flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[#E6E8EE] bg-white text-[#5B6675] hover:bg-[#F7F8FB]' : 'relative rounded-lg p-2 hover:bg-gray-100'}
         >
-          <svg className="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-          {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
+          <svg className={adminLook ? 'h-5 w-5' : 'h-5 w-5 text-gray-600'} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+          {unread > 0 && (adminLook
+            ? <span className="absolute right-[10px] top-[9px] h-2 w-2 rounded-full bg-[#E5332A] shadow-[0_0_0_2px_#fff]" aria-label={`${unread} new`} />
+            : <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>)}
         </button>
         {openMenu === 'notifications' && (
           <div
@@ -205,8 +221,20 @@ export function HeaderActions({ showCurrencySelector = true, showNotifications =
           aria-expanded={openMenu === 'profile'}
           className="flex items-center gap-2 rounded-lg p-1 hover:bg-gray-50 lg:gap-3"
         >
-          <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-gray-300"><img src="/avatar-placeholder.png" alt="Profile" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none' }} /></div>
-          <span className={`${compact ? 'hidden' : 'hidden md:block'} text-sm font-semibold text-gray-900`}>{displayName ?? 'Guest'}</span>
+          {adminLook ? (
+            <>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-[13px] font-bold text-[#3D47F2]">{initials}</span>
+              <span className="hidden flex-col whitespace-nowrap text-left text-sm font-semibold leading-tight text-[#14202E] md:flex">
+                {displayName ?? 'Admin'}
+                {roleLabel ? <span className="text-xs font-normal text-[#5B6675]">{roleLabel}</span> : null}
+              </span>
+            </>
+          ) : (
+            <>
+              <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-gray-300"><img src="/avatar-placeholder.png" alt="Profile" className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none' }} /></div>
+              <span className={`${compact ? 'hidden' : 'hidden md:block'} text-sm font-semibold text-gray-900`}>{displayName ?? 'Guest'}</span>
+            </>
+          )}
           <svg className="hidden h-4 w-4 shrink-0 text-gray-400 md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
         </button>
         {openMenu === 'profile' && (

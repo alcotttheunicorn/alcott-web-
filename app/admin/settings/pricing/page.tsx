@@ -92,31 +92,31 @@ export default function PricingOverviewPage() {
                 <div className="space-y-6">
                     {/* Summary cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
-                            <p className="text-xs text-gray-500 font-medium uppercase">Zones</p>
-                            <p className="text-2xl font-bold text-gray-900">{overview?.zones ?? '—'}</p>
+                        <div className="bg-white border border-[#E6E8EE] rounded-xl p-4 flex flex-col gap-1">
+                            <p className="text-xs text-[#5B6675] font-medium uppercase">Zones</p>
+                            <p className="text-2xl font-bold text-[#14202E]">{overview?.zones ?? '—'}</p>
                             <Link href="/admin/settings/pricing/zones" className="text-xs text-[#4043FF] font-medium hover:underline mt-1">
                                 Manage zones →
                             </Link>
                         </div>
 
-                        <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-1">
-                            <p className="text-xs text-gray-500 font-medium uppercase">Regions</p>
-                            <p className="text-2xl font-bold text-gray-900">{overview?.regions ?? '—'}</p>
+                        <div className="bg-white border border-[#E6E8EE] rounded-xl p-4 flex flex-col gap-1">
+                            <p className="text-xs text-[#5B6675] font-medium uppercase">Regions</p>
+                            <p className="text-2xl font-bold text-[#14202E]">{overview?.regions ?? '—'}</p>
                             <Link href="/admin/settings/pricing/regions" className="text-xs text-[#4043FF] font-medium hover:underline mt-1">
                                 Manage regions →
                             </Link>
                         </div>
 
                         {/* Exchange rate — live edit via PUT /pricing/admin/exchange-rate */}
-                        <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-2">
-                            <p className="text-xs text-gray-500 font-medium uppercase">Exchange Rate</p>
+                        <div className="bg-white border border-[#E6E8EE] rounded-xl p-4 flex flex-col gap-2">
+                            <p className="text-xs text-[#5B6675] font-medium uppercase">Exchange Rate</p>
                             {rateLoading ? (
                                 <p className="text-2xl font-bold text-gray-300">—</p>
                             ) : (
-                                <p className="text-2xl font-bold text-gray-900">
+                                <p className="text-2xl font-bold text-[#14202E]">
                                     {exchangeRate?.ngn_per_usd != null ? `₦${exchangeRate.ngn_per_usd.toLocaleString()}` : '—'}
-                                    <span className="text-sm font-medium text-gray-500"> per $1</span>
+                                    <span className="text-sm font-medium text-[#5B6675]"> per $1</span>
                                 </p>
                             )}
                             <div className="flex gap-2 mt-1">
@@ -126,7 +126,7 @@ export default function PricingOverviewPage() {
                                     value={rateInput}
                                     onChange={(e) => setRateInput(e.target.value)}
                                     placeholder="NGN per USD"
-                                    className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                                    className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                                 />
                                 <button
                                     onClick={handleSaveRate}
@@ -140,9 +140,9 @@ export default function PricingOverviewPage() {
                     </div>
 
                     {/* Premise rates — read-only summary; editing lives on the Premise page */}
-                    <div className="bg-white border border-gray-200 rounded-xl p-4">
+                    <div className="bg-white border border-[#E6E8EE] rounded-xl p-4">
                         <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs text-gray-500 font-medium uppercase">Premise Rates</p>
+                            <p className="text-xs text-[#5B6675] font-medium uppercase">Premise Rates</p>
                             <Link href="/admin/settings/pricing/premise" className="text-xs text-[#4043FF] font-medium hover:underline">
                                 Edit →
                             </Link>
@@ -150,18 +150,18 @@ export default function PricingOverviewPage() {
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                             {premiseRows.map((row) => (
                                 <div key={row.label}>
-                                    <p className="text-xs text-gray-500">{row.label}</p>
-                                    <p className="text-sm font-bold text-gray-900">{row.value ?? '—'}</p>
+                                    <p className="text-xs text-[#5B6675]">{row.label}</p>
+                                    <p className="text-sm font-bold text-[#14202E]">{row.value ?? '—'}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
                     {/* Config import — POST /pricing/admin/import */}
-                    <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="bg-white border border-[#E6E8EE] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <p className="text-sm font-bold text-gray-900">Re-import pricing config</p>
-                            <p className="text-xs text-gray-500 mt-0.5">
+                            <p className="text-sm font-bold text-[#14202E]">Re-import pricing config</p>
+                            <p className="text-xs text-[#5B6675] mt-0.5">
                                 Restores the default pricing configuration from the backend. This may overwrite current settings.
                             </p>
                         </div>

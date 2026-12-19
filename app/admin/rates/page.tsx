@@ -130,12 +130,12 @@ export default function RatesCheckPage() {
         <div className="p-4 lg:p-6">
             {/* Page Header */}
             <div className="flex items-center gap-3 mb-4 lg:mb-6">
-                <Link href="/admin/orders" className="p-2 rounded-full hover:bg-gray-100 transition-colors">
-                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <Link href="/admin/orders" className="p-2 rounded-full hover:bg-[#F1F3F7] transition-colors">
+                    <svg className="w-5 h-5 text-[#5B6675]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                 </Link>
-                <h1 className="text-lg lg:text-xl font-bold text-gray-900">RATE CHECK</h1>
+                <h1 className="text-lg lg:text-xl font-bold text-[#14202E]">RATE CHECK</h1>
             </div>
 
             {/* Month Navigation */}
@@ -165,14 +165,14 @@ export default function RatesCheckPage() {
 
                 {/* Calendar Dropdown */}
                 {calendarOpen && (
-                    <div className="absolute top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 w-64">
-                        <h3 className="text-sm font-semibold text-gray-900 mb-3">Calendar</h3>
+                    <div className="absolute top-full left-0 mt-2 bg-white border border-[#E6E8EE] rounded-lg shadow-lg p-4 z-50 w-64">
+                        <h3 className="text-sm font-semibold text-[#14202E] mb-3">Calendar</h3>
 
                         {/* Calendar Month Navigation */}
                         <div className="flex items-center justify-between mb-3">
                             <button
                                 onClick={handlePrevMonth}
-                                className="text-gray-400 hover:text-gray-600 transition-colors"
+                                className="text-[#8A94A6] hover:text-[#5B6675] transition-colors"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -181,7 +181,7 @@ export default function RatesCheckPage() {
                             <span className="text-[#4043FF] font-semibold text-sm">{calendarMonth}</span>
                             <button
                                 onClick={handleNextMonth}
-                                className="text-gray-400 hover:text-gray-600 transition-colors"
+                                className="text-[#8A94A6] hover:text-[#5B6675] transition-colors"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -192,7 +192,7 @@ export default function RatesCheckPage() {
                         {/* Days of Week Header */}
                         <div className="grid grid-cols-7 gap-1 mb-1">
                             {DAYS.map((day, index) => (
-                                <div key={index} className="text-center text-xs font-medium text-gray-400 py-1">
+                                <div key={index} className="text-center text-xs font-medium text-[#8A94A6] py-1">
                                     {day}
                                 </div>
                             ))}
@@ -207,7 +207,7 @@ export default function RatesCheckPage() {
                                     className={`text-center text-sm py-1.5 rounded transition-colors ${item.isCurrentMonth
                                         ? item.day === selectedDay
                                             ? 'bg-[#4043FF] text-white'
-                                            : 'text-gray-900 hover:bg-gray-100'
+                                            : 'text-[#14202E] hover:bg-[#F1F3F7]'
                                         : 'text-gray-300'
                                         }`}
                                 >
@@ -217,7 +217,7 @@ export default function RatesCheckPage() {
                         </div>
 
                         {/* Day Labels */}
-                        <div className="grid grid-cols-7 gap-1 mt-2 text-[10px] text-gray-400">
+                        <div className="grid grid-cols-7 gap-1 mt-2 text-[10px] text-[#8A94A6]">
                             <span className="text-center">MO</span>
                             <span className="text-center">TU</span>
                             <span className="text-center">WE</span>
@@ -245,26 +245,26 @@ export default function RatesCheckPage() {
                         <div key={entry.id || `${entry.time}-${entry.email}`} className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
                             {/* Left side - Entry details */}
                             <div className="space-y-1 flex-1 min-w-0">
-                                <p className="text-base lg:text-lg font-bold text-gray-900">
+                                <p className="text-base lg:text-lg font-bold text-[#14202E]">
                                     {entry.time}  {entry.date}
                                 </p>
-                                <p className="text-xs lg:text-sm text-gray-600 wrap-break-word">
+                                <p className="text-xs lg:text-sm text-[#5B6675] wrap-break-word">
                                     <span className="font-semibold">From:</span> {entry.from}
                                 </p>
-                                <p className="text-xs lg:text-sm text-gray-600 wrap-break-word">
+                                <p className="text-xs lg:text-sm text-[#5B6675] wrap-break-word">
                                     <span className="font-semibold">To:</span> {entry.to}
                                 </p>
-                                <p className="text-xs lg:text-sm text-gray-600 wrap-break-word">
+                                <p className="text-xs lg:text-sm text-[#5B6675] wrap-break-word">
                                     <span className="font-semibold">By:</span> {entry.email}, {entry.phone}
                                 </p>
                             </div>
 
                             {/* Right side - Price and weight */}
                             <div className="text-left sm:text-right shrink-0">
-                                <p className="text-base lg:text-lg font-bold text-gray-900">
+                                <p className="text-base lg:text-lg font-bold text-[#14202E]">
                                     {entry.currency} {entry.price.toLocaleString()}.00
                                 </p>
-                                <p className="text-xs lg:text-sm font-semibold text-gray-700">{entry.weight}</p>
+                                <p className="text-xs lg:text-sm font-semibold text-[#3A4654]">{entry.weight}</p>
                             </div>
                         </div>
                     ))}

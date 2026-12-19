@@ -109,13 +109,13 @@ export function ZoneSurchargeManager() {
   }
 
   const zoneSelectClass =
-    'h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm transition-colors focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/30 disabled:bg-gray-50'
+    'h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-[#14202E] shadow-sm transition-colors focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/30 disabled:bg-[#F7F8FB]'
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
+    <div className="rounded-2xl border border-[#E6E8EE] bg-white p-5">
       <div className="mb-4">
-        <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Zone Surcharges</h2>
-        <p className="mt-1 text-xs text-gray-500">
+        <h2 className="text-sm font-bold text-[#14202E] uppercase tracking-wide">Zone Surcharges</h2>
+        <p className="mt-1 text-xs text-[#5B6675]">
           Directional per-kg fee (NGN) for items crossing from one zone to another. Same-zone moves are never surcharged.
         </p>
       </div>
@@ -128,7 +128,7 @@ export function ZoneSurchargeManager() {
             <option key={`from-${z}`} value={z}>Zone {z}</option>
           ))}
         </select>
-        <span className="hidden sm:inline-flex items-center text-gray-400">→</span>
+        <span className="hidden sm:inline-flex items-center text-[#8A94A6]">→</span>
         <select value={toZone} onChange={(e) => setToZone(e.target.value)} disabled={busy} className={`${zoneSelectClass} flex-1`}>
           <option value="">To zone…</option>
           {zoneCodes.map((z) => (
@@ -160,16 +160,16 @@ export function ZoneSurchargeManager() {
         <p className="text-sm text-destructive">Could not load zone surcharges.</p>
       ) : isLoading ? (
         <div className="flex justify-center py-6">
-          <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#8A94A6]" />
         </div>
       ) : rows.length === 0 ? (
-        <p className="py-4 text-center text-sm text-gray-400">No zone surcharges configured.</p>
+        <p className="py-4 text-center text-sm text-[#8A94A6]">No zone surcharges configured.</p>
       ) : (
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-[#EEF0F4]">
           {rows.map((row) => (
             <div key={row.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-900">
+                <p className="text-sm font-semibold text-[#14202E]">
                   Zone {row.from_zone} → Zone {row.to_zone}
                 </p>
               </div>
@@ -196,7 +196,7 @@ export function ZoneSurchargeManager() {
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E6E8EE] text-[#5B6675] hover:bg-[#F7F8FB]"
                       aria-label="Cancel"
                     >
                       <X className="h-4 w-4" />
@@ -204,12 +204,12 @@ export function ZoneSurchargeManager() {
                   </>
                 ) : (
                   <>
-                    <span className="text-sm font-bold text-gray-900">₦{row.cost_per_kg.toLocaleString()}/kg</span>
+                    <span className="text-sm font-bold text-[#14202E]">₦{row.cost_per_kg.toLocaleString()}/kg</span>
                     <button
                       type="button"
                       onClick={() => startEdit(row)}
                       disabled={busy}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E8EE] text-[#5B6675] hover:bg-[#F7F8FB] disabled:opacity-50"
                       aria-label="Edit"
                     >
                       <Pencil className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function ZoneSurchargeManager() {
                       type="button"
                       onClick={() => handleDelete(row)}
                       disabled={busy}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E8EE] text-destructive hover:bg-destructive/10 disabled:opacity-50"
                       aria-label="Delete"
                     >
                       <Trash2 className="h-4 w-4" />

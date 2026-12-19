@@ -60,7 +60,7 @@ export default function AssignRiderPage() {
   return (
     <div className="p-4 lg:p-8">
       <div className="mb-6 flex flex-wrap items-start gap-3">
-        <Link href="/admin/dispatch" aria-label="Back to dispatch" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDE0EA] bg-white"><ChevronLeft size={18} /></Link>
+        <Link href="/admin/dispatch" aria-label="Back to dispatch" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-[#E6E8EE] bg-white"><ChevronLeft size={18} /></Link>
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-extrabold">{canAssign && !job.rider ? 'Assign a rider' : 'Rider job'} · {ref}</h1>
           <p className="text-sm text-[#5B6675]">{canAssign ? "Pick a rider for this delivery. They're notified and it's added to their trip." : 'Follow this delivery and check its proof.'}</p>

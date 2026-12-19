@@ -25,7 +25,7 @@ export function SlabEditorTable({ slabs, onChange }: SlabEditorTableProps) {
         <div className="overflow-x-auto">
             <table className="w-full">
                 <thead>
-                    <tr className="text-xs text-gray-500">
+                    <tr className="text-xs text-[#5B6675]">
                         <th className="text-left pb-2 font-medium">From Weight(KG)</th>
                         <th className="text-left pb-2 font-medium">To Weight(KG)</th>
                         <th className="text-left pb-2 font-medium">Price (NGN)</th>
@@ -34,13 +34,13 @@ export function SlabEditorTable({ slabs, onChange }: SlabEditorTableProps) {
                 </thead>
                 <tbody>
                     {slabs.map((entry) => (
-                        <tr key={entry.id} className="border-t border-gray-100">
+                        <tr key={entry.id} className="border-t border-[#EEF0F4]">
                             <td className="py-2 pr-2">
                                 <input
                                     type="text"
                                     value={entry.from_weight}
                                     onChange={(e) => handleChange(entry.id, 'from_weight', e.target.value)}
-                                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm text-center"
+                                    className="w-full px-2 py-1.5 border border-[#E6E8EE] rounded text-sm text-center"
                                 />
                             </td>
                             <td className="py-2 pr-2">
@@ -48,7 +48,7 @@ export function SlabEditorTable({ slabs, onChange }: SlabEditorTableProps) {
                                     type="text"
                                     value={entry.to_weight}
                                     onChange={(e) => handleChange(entry.id, 'to_weight', e.target.value)}
-                                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm text-center"
+                                    className="w-full px-2 py-1.5 border border-[#E6E8EE] rounded text-sm text-center"
                                 />
                             </td>
                             <td className="py-2 pr-2">
@@ -56,7 +56,7 @@ export function SlabEditorTable({ slabs, onChange }: SlabEditorTableProps) {
                                     type="text"
                                     value={entry.price}
                                     onChange={(e) => handleChange(entry.id, 'price', e.target.value)}
-                                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm text-center"
+                                    className="w-full px-2 py-1.5 border border-[#E6E8EE] rounded text-sm text-center"
                                 />
                             </td>
                             <td className="py-2">

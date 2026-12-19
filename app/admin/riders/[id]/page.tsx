@@ -59,7 +59,7 @@ export default function RiderProfilePage() {
   return (
     <div className="p-4 lg:p-8">
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Link href="/admin/riders" aria-label="Back to riders" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDE0EA] bg-white"><ChevronLeft size={18} /></Link>
+        <Link href="/admin/riders" aria-label="Back to riders" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-[#E6E8EE] bg-white"><ChevronLeft size={18} /></Link>
         {r.photo ? (
           <a href={r.photo} target="_blank" rel="noreferrer" title="Open photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}

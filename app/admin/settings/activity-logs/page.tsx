@@ -100,36 +100,36 @@ export default function ActivityLogsPage() {
 
                             return (
                                 <div key={key} className="flex flex-col gap-1">
-                                    <h3 className="text-sm lg:text-base font-bold text-gray-900">{log.action ?? 'Unknown action'}</h3>
+                                    <h3 className="text-sm lg:text-base font-bold text-[#14202E]">{log.action ?? 'Unknown action'}</h3>
                                     <div className="flex flex-wrap gap-x-6 gap-y-1">
-                                        <p className="text-xs lg:text-sm text-gray-600">
+                                        <p className="text-xs lg:text-sm text-[#5B6675]">
                                             Log ID: <span className="font-mono text-[#4043FF] font-medium" title={log.id}>{shortId(log.id)}</span>
                                         </p>
                                         {user && (
-                                            <p className="text-xs lg:text-sm text-gray-600">
+                                            <p className="text-xs lg:text-sm text-[#5B6675]">
                                                 User:{' '}
                                                 {user.isId ? (
                                                     <span className="font-mono text-[#4043FF] font-medium" title={user.label}>{shortId(user.label)}</span>
                                                 ) : (
-                                                    <span className="text-gray-700 font-medium">{user.label}</span>
+                                                    <span className="text-[#3A4654] font-medium">{user.label}</span>
                                                 )}
                                             </p>
                                         )}
                                         {createdAt && (
-                                            <p className="text-xs lg:text-sm text-gray-600">
-                                                Date: <span className="text-gray-700 font-medium">{createdAt}</span>
+                                            <p className="text-xs lg:text-sm text-[#5B6675]">
+                                                Date: <span className="text-[#3A4654] font-medium">{createdAt}</span>
                                             </p>
                                         )}
                                     </div>
                                     {details && (
-                                        <p className="text-xs lg:text-sm text-gray-500 font-mono">
+                                        <p className="text-xs lg:text-sm text-[#5B6675] font-mono">
                                             {details.method} {details.url}{details.ip ? ` · IP ${details.ip}` : ''}
                                         </p>
                                     )}
                                     {log.details && (
                                         <details className="mt-1">
                                             <summary className="text-xs text-[#4043FF] font-medium cursor-pointer select-none">Details</summary>
-                                            <pre className="mt-2 text-xs bg-gray-50 border border-gray-100 rounded-lg p-3 overflow-x-auto text-gray-600 whitespace-pre-wrap break-all">
+                                            <pre className="mt-2 text-xs bg-[#F7F8FB] border border-[#EEF0F4] rounded-lg p-3 overflow-x-auto text-[#5B6675] whitespace-pre-wrap break-all">
                                                 {typeof detailsJson === 'string' ? detailsJson : JSON.stringify(detailsJson, null, 2)}
                                             </pre>
                                         </details>
@@ -151,7 +151,7 @@ export default function ActivityLogsPage() {
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`w-6 h-6 rounded text-sm font-semibold ${currentPage === page ? 'bg-[#4043FF] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                                className={`w-6 h-6 rounded text-sm font-semibold ${currentPage === page ? 'bg-[#4043FF] text-white' : 'text-[#5B6675] hover:bg-[#F1F3F7]'}`}
                             >
                                 {page}
                             </button>
@@ -166,7 +166,7 @@ export default function ActivityLogsPage() {
                     </div>
 
                     {totalItems > 0 && (
-                        <p className="text-center text-xs text-gray-400 mt-3">
+                        <p className="text-center text-xs text-[#8A94A6] mt-3">
                             Showing page {currentPage} of {totalPages} ({totalItems} logs)
                         </p>
                     )}

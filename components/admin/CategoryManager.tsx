@@ -112,10 +112,10 @@ export function CategoryManager() {
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
+    <div className="rounded-2xl border border-[#E6E8EE] bg-white p-5">
       <div className="mb-4">
-        <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Package Categories</h2>
-        <p className="mt-1 text-xs text-gray-500">
+        <h2 className="text-sm font-bold text-[#14202E] uppercase tracking-wide">Package Categories</h2>
+        <p className="mt-1 text-xs text-[#5B6675]">
           Categories are database-driven. Codes are generated automatically from the name and cannot be changed.
         </p>
       </div>
@@ -128,7 +128,7 @@ export function CategoryManager() {
           onChange={(e) => setName(e.target.value)}
           placeholder="Category name"
           disabled={busy}
-          className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm transition-colors focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/30 disabled:bg-gray-50"
+          className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-[#14202E] shadow-sm transition-colors focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/30 disabled:bg-[#F7F8FB]"
         />
         <input
           type="text"
@@ -136,7 +136,7 @@ export function CategoryManager() {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Description (optional)"
           disabled={busy}
-          className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 shadow-sm transition-colors focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/30 disabled:bg-gray-50"
+          className="h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-[#14202E] shadow-sm transition-colors focus:border-[#4043FF] focus:outline-none focus:ring-2 focus:ring-[#4043FF]/30 disabled:bg-[#F7F8FB]"
         />
         <button
           type="button"
@@ -154,12 +154,12 @@ export function CategoryManager() {
         <p className="text-sm text-destructive">Could not load categories.</p>
       ) : isLoading ? (
         <div className="flex justify-center py-6">
-          <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#8A94A6]" />
         </div>
       ) : categories.length === 0 ? (
-        <p className="py-4 text-center text-sm text-gray-400">No categories yet.</p>
+        <p className="py-4 text-center text-sm text-[#8A94A6]">No categories yet.</p>
       ) : (
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-[#EEF0F4]">
           {categories.map((cat) => {
             const used = cat._count?.shipments ?? 0
             const isEditing = editingId === cat.id
@@ -168,9 +168,9 @@ export function CategoryManager() {
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{cat.name}</p>
+                      <p className="text-sm font-semibold text-[#14202E] truncate">{cat.name}</p>
                       {!cat.is_active && (
-                        <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                        <span className="shrink-0 rounded-full bg-[#F1F3F7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#5B6675]">
                           {cat.archived ? 'Archived' : 'Inactive'}
                         </span>
                       )}
@@ -180,11 +180,11 @@ export function CategoryManager() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate font-mono text-[11px] text-gray-400" title={cat.code}>{cat.code}</p>
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-[#8A94A6]" title={cat.code}>{cat.code}</p>
                     {cat.description && (
-                      <p className="mt-0.5 text-xs text-gray-500 line-clamp-2">{cat.description}</p>
+                      <p className="mt-0.5 text-xs text-[#5B6675] line-clamp-2">{cat.description}</p>
                     )}
-                    <p className="mt-0.5 text-[11px] text-gray-400">
+                    <p className="mt-0.5 text-[11px] text-[#8A94A6]">
                       {used} shipment{used === 1 ? '' : 's'}
                     </p>
                   </div>
@@ -196,7 +196,7 @@ export function CategoryManager() {
                         onClick={() => toggleActive(cat)}
                         disabled={busy}
                         title={cat.is_active ? 'Deactivate (hide from booking)' : 'Activate'}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E8EE] text-[#5B6675] hover:bg-[#F7F8FB] disabled:opacity-50"
                       >
                         {cat.is_active ? <Archive className="h-4 w-4" /> : <ArchiveRestore className="h-4 w-4" />}
                       </button>
@@ -205,7 +205,7 @@ export function CategoryManager() {
                         onClick={() => startEdit(cat)}
                         disabled={busy}
                         aria-label="Edit"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E8EE] text-[#5B6675] hover:bg-[#F7F8FB] disabled:opacity-50"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -214,7 +214,7 @@ export function CategoryManager() {
                         onClick={() => handleDelete(cat)}
                         disabled={busy}
                         aria-label="Delete"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E8EE] text-destructive hover:bg-destructive/10 disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -254,7 +254,7 @@ export function CategoryManager() {
                         type="button"
                         onClick={() => setEditingId(null)}
                         aria-label="Cancel"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E6E8EE] text-[#5B6675] hover:bg-[#F7F8FB]"
                       >
                         <X className="h-4 w-4" />
                       </button>
