@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Plus, X } from 'lucide-react'
 import { CustomerDocumentsPanel } from '@/components/admin/CustomerDocumentsPanel'
 import { AgentRatesPanel } from '@/components/admin/AgentRatesPanel'
+import { RecordMailPanel } from '@/components/admin/mail/MailParts'
 import { ABTN, ABTN_OUTLINE, ACARD, AINPUT, Notice, Segmented, personName } from '@/components/admin/ui'
 import { adminGetFreightQuote, adminPriceFreightQuote, adminUpdateFreightQuote, apiErrorMessage } from '@/lib/api/dashboard-api'
 import type { AgentRate } from '@/lib/api/admin-ops-api'
@@ -140,6 +141,7 @@ export default function AdminFreightQuoteDetailPage() {
 
       <div className="mb-5">
         <AgentRatesPanel quoteId={q.id} mode={q.mode} selectedId={chosen?.id ?? q.selected_rate_id ?? null} onSelect={setChosen} />
+        <div className="mt-5"><RecordMailPanel freightQuoteId={q.id} customerEmail={q.user?.email} subject={`${q.reference}: your freight quote`} /></div>
       </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.1fr_1fr]">

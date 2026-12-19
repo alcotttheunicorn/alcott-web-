@@ -51,7 +51,7 @@ export interface ProfileData {
   admin_permissions?: AdminPermissions | null
 }
 
-export type AdminArea = 'orders' | 'dispatch' | 'users' | 'finance' | 'pricing' | 'settings'
+export type AdminArea = 'orders' | 'dispatch' | 'users' | 'finance' | 'pricing' | 'settings' | 'mail'
 export type AdminRole = 'SUPER_ADMIN' | 'OPERATIONS' | 'FINANCE' | 'SUPPORT' | 'DISPATCHER'
 export interface AdminPermissions {
   role: AdminRole
