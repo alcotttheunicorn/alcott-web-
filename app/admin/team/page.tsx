@@ -9,7 +9,7 @@ import { apiErrorMessage } from '@/lib/api/dashboard-api'
 import { useProfile } from '@/hooks/use-profile'
 import type { AdminRole } from '@/lib/api/types'
 
-const AREAS: [string, string][] = [['orders', 'Orders, RFQs, claims and agents'], ['dispatch', 'Dispatch and riders'], ['users', 'Users and support'], ['finance', 'Finance and payments'], ['pricing', 'Pricing'], ['settings', 'Team and settings']]
+const AREAS: [string, string][] = [['orders', 'Orders, RFQs, claims and agents'], ['dispatch', 'Dispatch and riders'], ['users', 'Users and support'], ['finance', 'Finance and payments'], ['pricing', 'Pricing'], ['settings', 'Team and settings'], ['mail', 'Email (shared mailboxes)']]
 
 function ago(value?: string | null) {
   if (!value) return 'Never'

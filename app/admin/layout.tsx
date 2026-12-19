@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState, type ComponentType } from 'react'
 import {
   Activity, BarChart3, Bike, Boxes, Building2, CalendarClock, ClipboardList, FileCheck2, Globe2, Headphones,
-  LayoutDashboard, LineChart, Map, Megaphone, Menu, Package, Percent, Plane, ReceiptText, Route, Scale, Search,
+  LayoutDashboard, LineChart, Mail, Map, Megaphone, Menu, Package, Percent, Plane, ReceiptText, Route, Scale, Search,
   Shield, ShieldCheck, ShoppingCart, Tag, Truck, UserCog, Users, Wallet, Warehouse, X, type LucideProps,
 } from 'lucide-react'
 import { useProfile } from '@/hooks/use-profile'
@@ -20,6 +20,7 @@ const GROUPS: NavGroup[] = [
     title: 'Operations',
     items: [
       { href: '/admin/monitor', label: 'Overview', icon: LayoutDashboard, area: 'orders' },
+      { href: '/admin/email', label: 'Email', icon: Mail, area: 'mail' },
       { href: '/admin/orders', label: 'Orders', icon: Package, area: 'orders' },
       { href: '/admin/freight-quotes', label: 'Freight RFQs', icon: Plane, area: 'orders' },
       { href: '/admin/claims', label: 'Claims', icon: ShieldCheck, area: 'orders' },

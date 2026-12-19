@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
+import { RecordMailPanel } from '@/components/admin/mail/MailParts'
 import { StatusPill, longDate, naira } from '@/components/dashboard/ui'
 import { useProfile } from '@/hooks/use-profile'
 import { ORDER_STEPS, adminShopApi, errorText, money, orderStatus, type ShopItemStatus, type ShopOrder, type ShopOrderItem } from '@/lib/api/shop-api'
@@ -185,6 +186,8 @@ export default function AdminShopOrderPage() {
             <textarea value={note ?? o.staff_note ?? ''} onChange={(e) => setNote(e.target.value)} rows={3} disabled={!canEdit} className="w-full rounded-lg border border-gray-200 p-2 text-sm" placeholder="Only staff see this" />
             {note !== null && canEdit ? <button type="button" disabled={busy} onClick={saveNote} className={`${BTN} bg-gray-900 text-white`}>Save note</button> : null}
           </section>
+
+          <RecordMailPanel shopOrderId={o.id} customerEmail={o.user?.email} subject={`Your Shop & Ship order ${o.reference}`} />
 
           <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
             <h2 className="mb-2 font-bold">History</h2>
