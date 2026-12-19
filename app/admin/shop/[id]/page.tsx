@@ -34,16 +34,16 @@ function ItemRow({ order, item, canEdit, canRefund, onSaved }: { order: ShopOrde
   return (
     <li className="space-y-2 px-5 py-4">
       <div className="flex gap-3">
-        <div className="flex h-16 w-16 flex-none items-center justify-center rounded-lg border border-gray-200 bg-gray-50 p-1">
+        <div className="flex h-16 w-16 flex-none items-center justify-center rounded-lg border border-[#E6E8EE] bg-[#F7F8FB] p-1">
           {item.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.image} alt="" className="h-full w-full object-contain" />
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase text-gray-500">{item.store} · {item.region}</p>
+          <p className="text-xs font-bold uppercase text-[#5B6675]">{item.store} · {item.region}</p>
           <p className="text-sm font-semibold">{item.title}</p>
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-[#3A4654]">
             {item.quantity} × {money(item.unit_price, item.currency)} = <b>{money(item.unit_price * item.quantity, item.currency)}</b> · {naira(item.price_ngn)}{item.tax_ngn ? ` + tax ${naira(item.tax_ngn)}` : ''} · ~{item.weight_kg} kg each
           </p>
           {item.note ? <p className="mt-1 rounded bg-[#FFF8E1] px-2 py-1 text-sm"><b>Customer wants:</b> {item.note}</p> : null}
@@ -58,19 +58,19 @@ function ItemRow({ order, item, canEdit, canRefund, onSaved }: { order: ShopOrde
       </div>
       {!locked ? (
         <div className="flex flex-wrap items-end gap-2 pl-[76px]">
-          <label className="text-xs text-gray-500">Status
-            <select value={item.status} disabled={!canEdit || busy} onChange={(e) => save({ status: e.target.value as ShopItemStatus })} className="mt-0.5 block h-9 rounded-lg border border-gray-200 bg-white px-2 text-sm">
+          <label className="text-xs text-[#5B6675]">Status
+            <select value={item.status} disabled={!canEdit || busy} onChange={(e) => save({ status: e.target.value as ShopItemStatus })} className="mt-0.5 block h-9 rounded-lg border border-[#E6E8EE] bg-white px-2 text-sm">
               {ITEM_STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
-          <label className="text-xs text-gray-500">Store order no.
-            <input value={ref} disabled={!canEdit} onChange={(e) => setRef(e.target.value)} className="mt-0.5 block h-9 w-40 rounded-lg border border-gray-200 px-2 text-sm" />
+          <label className="text-xs text-[#5B6675]">Store order no.
+            <input value={ref} disabled={!canEdit} onChange={(e) => setRef(e.target.value)} className="mt-0.5 block h-9 w-40 rounded-lg border border-[#E6E8EE] px-2 text-sm" />
           </label>
-          <label className="text-xs text-gray-500">Actual cost
-            <input value={cost} disabled={!canEdit} onChange={(e) => setCost(e.target.value)} placeholder="$0.00" className="mt-0.5 block h-9 w-28 rounded-lg border border-gray-200 px-2 text-sm" />
+          <label className="text-xs text-[#5B6675]">Actual cost
+            <input value={cost} disabled={!canEdit} onChange={(e) => setCost(e.target.value)} placeholder="$0.00" className="mt-0.5 block h-9 w-28 rounded-lg border border-[#E6E8EE] px-2 text-sm" />
           </label>
           {canEdit && (ref !== (item.store_order_ref ?? '') || cost !== (item.actual_cost ?? '')) ? (
-            <button type="button" disabled={busy} onClick={() => save({ store_order_ref: ref, actual_cost: cost })} className={`${BTN} bg-gray-900 text-white`}>Save</button>
+            <button type="button" disabled={busy} onClick={() => save({ store_order_ref: ref, actual_cost: cost })} className={`${BTN} bg-[#3D47F2] text-white`}>Save</button>
           ) : null}
           {canRefund && ['PAID', 'PURCHASING', 'AT_HUB'].includes(order.status) ? (
             <button type="button" disabled={busy} onClick={refund} className={`${BTN} ml-auto border border-red-200 text-red-700 hover:bg-red-50`}>Refund item</button>
@@ -100,7 +100,7 @@ export default function AdminShopOrderPage() {
     qc.invalidateQueries({ queryKey: ['admin', 'shop', 'orders'] })
   }
 
-  if (isLoading) return <p className="p-6 text-sm text-gray-500">Loading…</p>
+  if (isLoading) return <p className="p-6 text-sm text-[#5B6675]">Loading…</p>
   if (error || !o) return <p className="p-6 text-sm text-red-600">Could not load this order.</p>
 
   const s = orderStatus(o.status)
@@ -132,27 +132,27 @@ export default function AdminShopOrderPage() {
       <AdminPageHeader title={`SHOP & SHIP · ${o.reference}`} backHref="/admin/shop" />
       <div className="flex flex-wrap items-center gap-3">
         <StatusPill tone={s.tone}>{s.label}</StatusPill>
-        <span className="text-sm text-gray-500">Paid {longDate(o.created_at)}</span>
+        <span className="text-sm text-[#5B6675]">Paid {longDate(o.created_at)}</span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          <h2 className="border-b border-gray-100 px-5 py-3 font-bold">Items to buy</h2>
-          <ul className="divide-y divide-gray-100">
+        <section className="overflow-hidden rounded-2xl border border-[#E6E8EE] bg-white">
+          <h2 className="border-b border-[#EEF0F4] px-5 py-3 font-bold">Items to buy</h2>
+          <ul className="divide-y divide-[#EEF0F4]">
             {o.items.map((i) => <ItemRow key={i.id} order={o} item={i} canEdit={canEdit} canRefund={canRefund} onSaved={put} />)}
           </ul>
         </section>
 
         <aside className="space-y-4">
           {o.status !== 'CANCELLED' && canEdit ? (
-            <section className="space-y-2 rounded-xl border border-gray-200 bg-white p-4">
+            <section className="space-y-2 rounded-2xl border border-[#E6E8EE] bg-white p-4">
               <h2 className="font-bold">Move order</h2>
-              <input value={statusNote} onChange={(e) => setStatusNote(e.target.value)} maxLength={300} placeholder="Note for the customer (optional), e.g. flight or AWB" className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
+              <input value={statusNote} onChange={(e) => setStatusNote(e.target.value)} maxLength={300} placeholder="Note for the customer (optional), e.g. flight or AWB" className="h-10 w-full rounded-lg border border-[#E6E8EE] px-3 text-sm" />
               {nextStep ? (
                 <button type="button" disabled={busy} onClick={() => move(nextStep[0])} className={`${BTN} w-full bg-[#4043FF] text-white`}>Mark as: {nextStep[1]}</button>
               ) : null}
               {at > 0 ? (
-                <button type="button" disabled={busy} onClick={() => move(ORDER_STEPS[at - 1][0])} className={`${BTN} w-full border border-gray-200 text-gray-700`}>Undo: back to {ORDER_STEPS[at - 1][1]}</button>
+                <button type="button" disabled={busy} onClick={() => move(ORDER_STEPS[at - 1][0])} className={`${BTN} w-full border border-[#E6E8EE] text-[#3A4654]`}>Undo: back to {ORDER_STEPS[at - 1][1]}</button>
               ) : null}
               {canRefund && ['PAID', 'PURCHASING', 'AT_HUB'].includes(o.status) ? (
                 <button type="button" disabled={busy} onClick={cancel} className={`${BTN} w-full border border-red-200 text-red-700 hover:bg-red-50`}>Cancel and refund</button>
@@ -161,14 +161,14 @@ export default function AdminShopOrderPage() {
             </section>
           ) : null}
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+          <section className="rounded-2xl border border-[#E6E8EE] bg-white p-4 text-sm">
             <h2 className="mb-2 font-bold">Customer and delivery</h2>
             <p>{[o.user?.first_name, o.user?.last_name].filter(Boolean).join(' ')} · {o.user?.email}</p>
             <p className="mt-2 font-semibold">{o.delivery_name} · {o.delivery_phone}</p>
-            <p className="text-gray-600">{o.delivery_address}</p>
+            <p className="text-[#5B6675]">{o.delivery_address}</p>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+          <section className="rounded-2xl border border-[#E6E8EE] bg-white p-4 text-sm">
             <h2 className="mb-2 font-bold">Payment</h2>
             <dl className="space-y-1">
               <div className="flex justify-between"><dt>Items</dt><dd>{naira(o.items_ngn)}</dd></div>
@@ -176,27 +176,27 @@ export default function AdminShopOrderPage() {
               {o.shipping_lines.map((l) => <div key={l.region} className="flex justify-between"><dt>Shipping {l.region} ({l.weight_kg} kg est.)</dt><dd>{naira(l.price_ngn)}</dd></div>)}
               <div className="flex justify-between"><dt>Duty</dt><dd>{naira(o.duty_ngn)}</dd></div>
               <div className="flex justify-between"><dt>Service fee</dt><dd>{naira(o.fee_ngn)}</dd></div>
-              <div className="flex justify-between border-t border-gray-100 pt-1 font-bold"><dt>Paid</dt><dd>{naira(o.total_ngn)}</dd></div>
+              <div className="flex justify-between border-t border-[#EEF0F4] pt-1 font-bold"><dt>Paid</dt><dd>{naira(o.total_ngn)}</dd></div>
               {o.refunded_ngn ? <div className="flex justify-between text-red-700"><dt>Refunded</dt><dd>{naira(o.refunded_ngn)}</dd></div> : null}
             </dl>
           </section>
 
-          <section className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 text-sm">
+          <section className="space-y-2 rounded-2xl border border-[#E6E8EE] bg-white p-4 text-sm">
             <h2 className="font-bold">Staff note</h2>
-            <textarea value={note ?? o.staff_note ?? ''} onChange={(e) => setNote(e.target.value)} rows={3} disabled={!canEdit} className="w-full rounded-lg border border-gray-200 p-2 text-sm" placeholder="Only staff see this" />
-            {note !== null && canEdit ? <button type="button" disabled={busy} onClick={saveNote} className={`${BTN} bg-gray-900 text-white`}>Save note</button> : null}
+            <textarea value={note ?? o.staff_note ?? ''} onChange={(e) => setNote(e.target.value)} rows={3} disabled={!canEdit} className="w-full rounded-lg border border-[#E6E8EE] p-2 text-sm" placeholder="Only staff see this" />
+            {note !== null && canEdit ? <button type="button" disabled={busy} onClick={saveNote} className={`${BTN} bg-[#3D47F2] text-white`}>Save note</button> : null}
           </section>
 
           <RecordMailPanel shopOrderId={o.id} customerEmail={o.user?.email} subject={`Your Shop & Ship order ${o.reference}`} />
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+          <section className="rounded-2xl border border-[#E6E8EE] bg-white p-4 text-sm">
             <h2 className="mb-2 font-bold">History</h2>
             <ol className="space-y-2">
               {(o.events ?? []).slice().reverse().map((e, n) => (
                 <li key={n}>
-                  <p className="font-semibold">{e.status.replace(/_/g, ' ').toLowerCase()}{e.by ? <span className="font-normal text-gray-500"> · {e.by}</span> : null}</p>
-                  {e.note ? <p className="text-gray-600">{e.note}</p> : null}
-                  <p className="text-xs text-gray-400">{longDate(e.created_at)}</p>
+                  <p className="font-semibold">{e.status.replace(/_/g, ' ').toLowerCase()}{e.by ? <span className="font-normal text-[#5B6675]"> · {e.by}</span> : null}</p>
+                  {e.note ? <p className="text-[#5B6675]">{e.note}</p> : null}
+                  <p className="text-xs text-[#8A94A6]">{longDate(e.created_at)}</p>
                 </li>
               ))}
             </ol>

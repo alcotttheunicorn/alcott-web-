@@ -151,3 +151,22 @@
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }
+
+/* ---------- Admin design (Alcott Product Designs) ----------
+   Unlayered so they apply over page-level table utility classes. */
+.admin-ui button, .admin-ui input, .admin-ui select, .admin-ui textarea { font-family: inherit; }
+.admin-ui table thead th {
+  background: #F7F8FB;
+  color: #5B6675;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  border-bottom: 1px solid #E6E8EE;
+  white-space: nowrap;
+}
+.admin-ui table tbody td { border-bottom: 1px solid #EEF0F4; vertical-align: middle; }
+.admin-ui table tbody tr:last-child td { border-bottom: 0; }
+.admin-ui h1 { letter-spacing: -0.4px; }
+.admin-ui .status-pill { align-items: center; gap: 6px; height: 24px; padding: 0 10px; font-weight: 600; }
+.admin-ui .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: currentColor; flex: none; }

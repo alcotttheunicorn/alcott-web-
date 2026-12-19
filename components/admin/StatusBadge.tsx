@@ -18,7 +18,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
             case 'pending':
                 return 'bg-yellow-100 text-yellow-600'
             default:
-                return 'bg-gray-100 text-gray-600'
+                return 'bg-[#F1F3F7] text-[#5B6675]'
         }
     }
 

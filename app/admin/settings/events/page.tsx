@@ -160,28 +160,28 @@ export default function EventsPage() {
                             return (
                                 <div key={event.id ?? event.name} className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="text-sm lg:text-base font-bold text-gray-900 mb-1">{event.name ?? 'Untitled event'}</h3>
+                                        <h3 className="text-sm lg:text-base font-bold text-[#14202E] mb-1">{event.name ?? 'Untitled event'}</h3>
                                         <div className="flex flex-wrap gap-x-6 gap-y-1 mb-1">
-                                            <p className="text-xs lg:text-sm text-gray-600">
+                                            <p className="text-xs lg:text-sm text-[#5B6675]">
                                                 ID: <span className="font-mono text-[#4043FF] font-medium" title={event.id}>{shortId(event.id)}</span>
                                             </p>
                                             {createdAt && (
-                                                <p className="text-xs lg:text-sm text-gray-600">
-                                                    Created: <span className="text-gray-700 font-medium">{createdAt}</span>
+                                                <p className="text-xs lg:text-sm text-[#5B6675]">
+                                                    Created: <span className="text-[#3A4654] font-medium">{createdAt}</span>
                                                 </p>
                                             )}
                                         </div>
-                                        <p className="text-xs lg:text-sm text-gray-500">{event.description || '—'}</p>
+                                        <p className="text-xs lg:text-sm text-[#5B6675]">{event.description || '—'}</p>
                                     </div>
 
                                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                                         <button
                                             onClick={() => handleOpenEdit(event)}
                                             disabled={deleting}
-                                            className="p-2 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
+                                            className="p-2 hover:bg-[#F1F3F7] rounded transition-colors disabled:opacity-50"
                                             title="Edit event"
                                         >
-                                            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg className="w-5 h-5 text-[#5B6675]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
                                         </button>
@@ -213,7 +213,7 @@ export default function EventsPage() {
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`w-6 h-6 rounded text-sm font-semibold ${currentPage === page ? 'bg-[#4043FF] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                                className={`w-6 h-6 rounded text-sm font-semibold ${currentPage === page ? 'bg-[#4043FF] text-white' : 'text-[#5B6675] hover:bg-[#F1F3F7]'}`}
                             >
                                 {page}
                             </button>
@@ -228,7 +228,7 @@ export default function EventsPage() {
                     </div>
 
                     {totalItems > 0 && (
-                        <p className="text-center text-xs text-gray-400 mt-3">
+                        <p className="text-center text-xs text-[#8A94A6] mt-3">
                             Showing page {currentPage} of {totalPages} ({totalItems} events)
                         </p>
                     )}
@@ -238,23 +238,23 @@ export default function EventsPage() {
             <AdminModal isOpen={isModalOpen} onClose={handleCloseModal} title="Event Form">
                 <form onSubmit={handleSubmit} className="p-4 lg:p-6">
                     <div className="mb-4">
-                        <label className="block text-xs text-gray-500 mb-1">Name</label>
+                        <label className="block text-xs text-[#5B6675] mb-1">Name</label>
                         <input
                             type="text"
                             value={eventName}
                             onChange={(e) => setEventName(e.target.value)}
                             placeholder="Scheduled to depart on the next planned moveme..."
-                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                         />
                     </div>
                     <div className="mb-6">
-                        <label className="block text-xs text-gray-500 mb-1">Description</label>
+                        <label className="block text-xs text-[#5B6675] mb-1">Description</label>
                         <textarea
                             value={eventDescription}
                             onChange={(e) => setEventDescription(e.target.value)}
                             placeholder="Description"
                             rows={5}
-                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none resize-none"
+                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none resize-none"
                         />
                     </div>
                     {formError && (

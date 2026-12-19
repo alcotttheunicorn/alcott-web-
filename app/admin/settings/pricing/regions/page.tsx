@@ -123,24 +123,24 @@ export default function PricingRegionsPage() {
                 </button>
             </AdminPageHeader>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 mb-6">
+            <div className="bg-white border border-[#E6E8EE] rounded-lg p-4 lg:p-6 mb-6">
                 <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-sm font-bold text-gray-900">REGIONS</h2>
-                    <span className="text-gray-400 text-sm font-medium">EDIT EXISTING</span>
+                    <h2 className="text-sm font-bold text-[#14202E]">REGIONS</h2>
+                    <span className="text-[#8A94A6] text-sm font-medium">EDIT EXISTING</span>
                 </div>
-                <p className="text-xs text-gray-400 mb-6">
+                <p className="text-xs text-[#8A94A6] mb-6">
                     Update a region name and replace its state list.
                 </p>
                 {formError && <p className="mb-4 text-sm text-red-600 font-medium">{formError}</p>}
                 {isCreating && (
-                    <form onSubmit={(event) => { event.preventDefault(); handleSave() }} className="mb-6 border border-gray-200 rounded-lg p-4">
-                        <h3 className="text-sm font-semibold text-gray-900 mb-3">New Region</h3>
+                    <form onSubmit={(event) => { event.preventDefault(); handleSave() }} className="mb-6 border border-[#E6E8EE] rounded-lg p-4">
+                        <h3 className="text-sm font-semibold text-[#14202E] mb-3">New Region</h3>
                         <div className="space-y-3">
                             <input value={regionName} onChange={(event) => setRegionName(event.target.value)} placeholder="Region name" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" />
                             <input value={regionStates} onChange={(event) => setRegionStates(event.target.value)} placeholder="States, comma-separated" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" />
                             <div className="flex gap-2">
                                 <button type="submit" disabled={createMutation.isPending} className="rounded bg-[#4043FF] px-3 py-2 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer">{createMutation.isPending ? 'SAVING...' : 'SAVE'}</button>
-                                <button type="button" onClick={cancelForm} className="rounded border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 cursor-pointer">CANCEL</button>
+                                <button type="button" onClick={cancelForm} className="rounded border border-gray-300 px-3 py-2 text-xs font-semibold text-[#3A4654] cursor-pointer">CANCEL</button>
                             </div>
                         </div>
                     </form>
@@ -159,27 +159,27 @@ export default function PricingRegionsPage() {
                             const isEditing = editingRegionId === regionId
 
                             return (
-                                <div key={regionId || i} className="border border-gray-200 rounded-lg p-4">
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Region {i + 1}</h3>
+                                <div key={regionId || i} className="border border-[#E6E8EE] rounded-lg p-4">
+                                    <h3 className="text-sm font-semibold text-[#14202E] mb-3">Region {i + 1}</h3>
                                     {isEditing ? (
                                         <form onSubmit={(event) => { event.preventDefault(); handleSave(region) }} className="space-y-3">
                                             <input value={regionName} onChange={(event) => setRegionName(event.target.value)} placeholder="Region name" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" />
                                             <input value={regionStates} onChange={(event) => setRegionStates(event.target.value)} placeholder="States, comma-separated" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" />
                                             <div className="flex gap-2">
                                                 <button type="submit" disabled={updateMutation.isPending} className="rounded bg-[#4043FF] px-3 py-2 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer">{updateMutation.isPending ? 'SAVING...' : 'SAVE'}</button>
-                                                <button type="button" onClick={() => setEditingRegionId(null)} className="rounded border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 cursor-pointer">CANCEL</button>
+                                                <button type="button" onClick={() => setEditingRegionId(null)} className="rounded border border-gray-300 px-3 py-2 text-xs font-semibold text-[#3A4654] cursor-pointer">CANCEL</button>
                                             </div>
                                         </form>
                                     ) : (
                                         <>
                                             <dl className="space-y-2 text-xs">
                                                 <div className="flex justify-between gap-3">
-                                                    <dt className="text-gray-500">Name</dt>
-                                                    <dd className="text-right font-medium text-gray-900">{region.name || 'Unnamed region'}</dd>
+                                                    <dt className="text-[#5B6675]">Name</dt>
+                                                    <dd className="text-right font-medium text-[#14202E]">{region.name || 'Unnamed region'}</dd>
                                                 </div>
                                                 <div className="flex justify-between gap-3">
-                                                    <dt className="text-gray-500">States</dt>
-                                                    <dd className="max-w-[70%] text-right font-medium text-gray-900">
+                                                    <dt className="text-[#5B6675]">States</dt>
+                                                    <dd className="max-w-[70%] text-right font-medium text-[#14202E]">
                                                         {formatStates(region.states)}
                                                     </dd>
                                                 </div>
@@ -194,19 +194,19 @@ export default function PricingRegionsPage() {
                 )}
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 mt-6">
+            <div className="bg-white border border-[#E6E8EE] rounded-lg p-4 lg:p-6 mt-6">
                 <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-sm font-bold text-gray-900">Zoned Prices</h2>
-                    <span className="text-gray-400 text-sm font-medium cursor-not-allowed" title="Editing zoned prices is not supported here yet">
+                    <h2 className="text-sm font-bold text-[#14202E]">Zoned Prices</h2>
+                    <span className="text-[#8A94A6] text-sm font-medium cursor-not-allowed" title="Editing zoned prices is not supported here yet">
                         ADD
                     </span>
                 </div>
-                <p className="text-xs text-gray-400 mb-6">Read-only zoned prices from the region pricing config.</p>
+                <p className="text-xs text-[#8A94A6] mb-6">Read-only zoned prices from the region pricing config.</p>
 
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[500px]">
                         <thead>
-                            <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
+                            <tr className="text-left text-xs text-[#5B6675] border-b border-[#E6E8EE]">
                                 <th className="pb-3 font-medium"></th>
                                 <th className="pb-3 font-medium">From Weight(KG)</th>
                                 <th className="pb-3 font-medium">To Weight(KG)</th>
@@ -217,15 +217,15 @@ export default function PricingRegionsPage() {
                         <tbody>
                             {zonedPriceRows.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="py-6 text-center text-sm text-gray-400">No zoned prices configured.</td>
+                                    <td colSpan={5} className="py-6 text-center text-sm text-[#8A94A6]">No zoned prices configured.</td>
                                 </tr>
                             ) : (
                                 zonedPriceRows.map((price) => (
-                                    <tr key={price.id} className="border-b border-gray-100 last:border-0">
-                                        <td className="py-3 text-sm text-gray-900">{price.zone}</td>
-                                        <td className="py-3 text-sm text-gray-600">{price.fromWeight}</td>
-                                        <td className="py-3 text-sm text-gray-600">{price.toWeight}</td>
-                                        <td className="py-3 text-sm text-gray-900">{price.price}</td>
+                                    <tr key={price.id} className="border-b border-[#EEF0F4] last:border-0">
+                                        <td className="py-3 text-sm text-[#14202E]">{price.zone}</td>
+                                        <td className="py-3 text-sm text-[#5B6675]">{price.fromWeight}</td>
+                                        <td className="py-3 text-sm text-[#5B6675]">{price.toWeight}</td>
+                                        <td className="py-3 text-sm text-[#14202E]">{price.price}</td>
                                         <td className="py-3">
                                             <div className="flex items-center gap-2 justify-end opacity-40 cursor-not-allowed">
                                                 <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -112,7 +112,7 @@ export default function AdminNewOrderPage() {
   return (
     <div className="p-4 lg:p-8">
       <div className="mb-6 flex items-center gap-3">
-        <Link href="/admin/orders" aria-label="Back to orders" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DDE0EA] bg-white"><ChevronLeft size={18} /></Link>
+        <Link href="/admin/orders" aria-label="Back to orders" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-[#E6E8EE] bg-white"><ChevronLeft size={18} /></Link>
         <div><h1 className="text-2xl font-extrabold">Create an order for a customer</h1><p className="text-sm text-[#5B6675]">The order appears in the customer's account. They're told by notification.</p></div>
       </div>
 

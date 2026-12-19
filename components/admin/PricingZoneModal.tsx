@@ -78,43 +78,43 @@ export function PricingZoneModal({ isOpen, onClose, editingZone, onSave, isSavin
                 {formError && <p className="mb-3 text-sm text-red-600 font-medium">{formError}</p>}
 
                 <div className="mb-4">
-                    <label className="block text-xs text-gray-500 mb-1">Zone Code</label>
+                    <label className="block text-xs text-[#5B6675] mb-1">Zone Code</label>
                     <input
                         type="number"
                         value={zoneCode}
                         onChange={(e) => setZoneCode(e.target.value)}
                         placeholder="e.g. 6"
                         disabled={editingZone != null}
-                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none disabled:bg-gray-100"
+                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none disabled:bg-[#F1F3F7]"
                     />
                 </div>
 
                 <div className="mb-4">
-                    <label className="block text-xs text-gray-500 mb-1">Base Country Code</label>
+                    <label className="block text-xs text-[#5B6675] mb-1">Base Country Code</label>
                     <input
                         type="text"
                         value={baseCountry}
                         onChange={(e) => setBaseCountry(e.target.value.toUpperCase())}
                         placeholder="NG"
                         maxLength={2}
-                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                     />
                 </div>
 
                 <div className="mb-4">
-                    <label className="block text-xs text-gray-500 mb-1">Destination Country Codes (comma-separated)</label>
+                    <label className="block text-xs text-[#5B6675] mb-1">Destination Country Codes (comma-separated)</label>
                     <input
                         type="text"
                         value={destinations}
                         onChange={(e) => setDestinations(e.target.value)}
                         placeholder="GH, KE, ZA"
-                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                     />
                 </div>
 
                 <div className="mb-4">
                     <div className="flex items-center gap-4 mb-4">
-                        <span className="text-sm font-medium text-gray-900">Price Slabs</span>
+                        <span className="text-sm font-medium text-[#14202E]">Price Slabs</span>
                         <button
                             type="button"
                             onClick={() => setCurrentSlabs([...currentSlabs, emptySlab()])}
@@ -127,14 +127,14 @@ export function PricingZoneModal({ isOpen, onClose, editingZone, onSave, isSavin
                         <button
                             type="button"
                             onClick={() => setActiveTab('import')}
-                            className={`text-xs font-medium cursor-pointer ${activeTab === 'import' ? 'text-[#4043FF]' : 'text-gray-500'}`}
+                            className={`text-xs font-medium cursor-pointer ${activeTab === 'import' ? 'text-[#4043FF]' : 'text-[#5B6675]'}`}
                         >
                             IMPORT
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab('export')}
-                            className={`text-xs font-medium cursor-pointer ${activeTab === 'export' ? 'text-[#4043FF]' : 'text-gray-500'}`}
+                            className={`text-xs font-medium cursor-pointer ${activeTab === 'export' ? 'text-[#4043FF]' : 'text-[#5B6675]'}`}
                         >
                             EXPORT
                         </button>
@@ -150,7 +150,7 @@ export function PricingZoneModal({ isOpen, onClose, editingZone, onSave, isSavin
                             onChange={(e) => setReplaceMode(e.target.checked)}
                             className="mt-0.5 accent-[#4043FF]"
                         />
-                        <span className="text-xs text-gray-600">
+                        <span className="text-xs text-[#5B6675]">
                             Replace entire zone — overwrite all fields with the values above instead of patching them
                         </span>
                     </label>

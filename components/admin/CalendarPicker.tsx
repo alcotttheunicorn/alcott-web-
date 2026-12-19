@@ -63,16 +63,16 @@ export function CalendarPicker({ currentYear, currentMonthIndex, selectedDay, is
             </button>
 
             {isOpen && (
-                <div className="absolute top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 w-64">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Calendar</h3>
+                <div className="absolute top-full left-0 mt-2 bg-white border border-[#E6E8EE] rounded-lg shadow-lg p-4 z-50 w-64">
+                    <h3 className="text-sm font-semibold text-[#14202E] mb-3">Calendar</h3>
                     <div className="flex items-center justify-between mb-3">
-                        <button onClick={onPrevMonth} className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
+                        <button onClick={onPrevMonth} className="text-[#8A94A6] hover:text-[#5B6675] transition-colors cursor-pointer">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
                         <span className="text-[#4043FF] font-semibold text-sm">{calendarMonth}</span>
-                        <button onClick={onNextMonth} className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
+                        <button onClick={onNextMonth} className="text-[#8A94A6] hover:text-[#5B6675] transition-colors cursor-pointer">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                             </svg>
@@ -80,7 +80,7 @@ export function CalendarPicker({ currentYear, currentMonthIndex, selectedDay, is
                     </div>
                     <div className="grid grid-cols-7 gap-1 mb-1">
                         {DAYS.map((day, index) => (
-                            <div key={index} className="text-center text-xs font-medium text-gray-400 py-1">{day}</div>
+                            <div key={index} className="text-center text-xs font-medium text-[#8A94A6] py-1">{day}</div>
                         ))}
                     </div>
                     <div className="grid grid-cols-7 gap-1">
@@ -91,7 +91,7 @@ export function CalendarPicker({ currentYear, currentMonthIndex, selectedDay, is
                                 className={`text-center text-sm py-1.5 rounded transition-colors cursor-pointer ${item.isCurrentMonth
                                     ? item.day === selectedDay
                                         ? 'bg-[#4043FF] text-white'
-                                        : 'text-gray-900 hover:bg-gray-100'
+                                        : 'text-[#14202E] hover:bg-[#F1F3F7]'
                                     : 'text-gray-300'
                                     }`}
                             >
@@ -99,7 +99,7 @@ export function CalendarPicker({ currentYear, currentMonthIndex, selectedDay, is
                             </button>
                         ))}
                     </div>
-                    <div className="grid grid-cols-7 gap-1 mt-2 text-[10px] text-gray-400">
+                    <div className="grid grid-cols-7 gap-1 mt-2 text-[10px] text-[#8A94A6]">
                         <span className="text-center">MO</span>
                         <span className="text-center">TU</span>
                         <span className="text-center">WE</span>

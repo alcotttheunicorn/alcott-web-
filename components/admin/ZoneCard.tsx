@@ -15,9 +15,9 @@ function countryName(code?: string): string {
 
 export function ZoneCard({ zone, index, onEdit }: ZoneCardProps) {
     return (
-        <div className="border border-gray-200 rounded-lg p-4 bg-white">
+        <div className="border border-[#E6E8EE] rounded-lg p-4 bg-white">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-gray-900">
+                <h3 className="text-sm font-semibold text-[#14202E]">
                     Zone {zone.zone_code ?? '—'}
                 </h3>
                 <button
@@ -29,21 +29,21 @@ export function ZoneCard({ zone, index, onEdit }: ZoneCardProps) {
             </div>
 
             <div className="mb-4">
-                <p className="text-xs text-gray-500 mb-2">Base Country</p>
-                <span className="px-2 py-1 text-xs text-gray-700 bg-gray-100 rounded border border-gray-200">
+                <p className="text-xs text-[#5B6675] mb-2">Base Country</p>
+                <span className="px-2 py-1 text-xs text-[#3A4654] bg-[#F1F3F7] rounded border border-[#E6E8EE]">
                     {countryName(zone.base_country_code)}
                 </span>
             </div>
 
             <div className="mb-4">
-                <p className="text-xs text-gray-500 mb-2">Destination Countries</p>
+                <p className="text-xs text-[#5B6675] mb-2">Destination Countries</p>
                 <div className="flex flex-wrap gap-1.5">
                     {(zone.destination_country_codes ?? []).length === 0 ? (
-                        <span className="text-xs text-gray-400">None set</span>
+                        <span className="text-xs text-[#8A94A6]">None set</span>
                     ) : zone.destination_country_codes!.map((country, i) => (
                         <span
                             key={i}
-                            className="px-2 py-1 text-xs text-gray-700 bg-gray-100 rounded border border-gray-200"
+                            className="px-2 py-1 text-xs text-[#3A4654] bg-[#F1F3F7] rounded border border-[#E6E8EE]"
                         >
                             {countryName(country)}
                         </span>
@@ -52,19 +52,19 @@ export function ZoneCard({ zone, index, onEdit }: ZoneCardProps) {
             </div>
 
             <div>
-                <p className="text-xs text-gray-500 mb-2">Import Slabs</p>
+                <p className="text-xs text-[#5B6675] mb-2">Import Slabs</p>
                 <div className="grid grid-cols-2 gap-2">
                     {(zone.import_slabs ?? []).length === 0 ? (
-                        <span className="text-xs text-gray-400">None set</span>
+                        <span className="text-xs text-[#8A94A6]">None set</span>
                     ) : zone.import_slabs!.map((slab, i) => (
                         <div
                             key={i}
-                            className="p-2 bg-gray-50 rounded border border-gray-200"
+                            className="p-2 bg-[#F7F8FB] rounded border border-[#E6E8EE]"
                         >
-                            <p className="text-xs text-gray-600 mb-0.5">
+                            <p className="text-xs text-[#5B6675] mb-0.5">
                                 {String(slab.min_weight ?? '?')} - {String(slab.max_weight ?? '?')} (KG)
                             </p>
-                            <p className="text-xs font-medium text-gray-900">
+                            <p className="text-xs font-medium text-[#14202E]">
                                 NGN {Number(slab.price ?? 0).toLocaleString()}
                             </p>
                         </div>

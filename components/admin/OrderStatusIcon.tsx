@@ -26,8 +26,8 @@ export function OrderStatusIcon({ status }: OrderStatusIconProps) {
             )
         default:
             return (
-                <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
-                    <svg className="w-4 h-4 lg:w-5 lg:h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-[#F1F3F7] flex items-center justify-center shrink-0">
+                    <svg className="w-4 h-4 lg:w-5 lg:h-5 text-[#8A94A6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                 </div>

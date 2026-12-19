@@ -46,7 +46,7 @@ const STATUS_STYLES: Record<string, string> = {
 }
 
 export function StatusPill({ tone, children }: { tone: keyof typeof STATUS_STYLES; children: ReactNode }) {
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLES[tone]}`}>{children}</span>
+  return <span className={`status-pill inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLES[tone]}`}>{children}</span>
 }
 
 export function shipmentStatus(status?: string): { label: string; tone: keyof typeof STATUS_STYLES } {

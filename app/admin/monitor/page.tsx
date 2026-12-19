@@ -66,7 +66,7 @@ export default function AdminOverviewPage() {
     <div className="p-4 lg:p-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#14202E]">{greeting}{profile?.first_name ? `, ${profile.first_name}` : ''}</h1>
+          <h1 className="text-[26px] font-bold tracking-[-0.4px] text-[#14202E]">{greeting}{profile?.first_name ? `, ${profile.first_name}` : ''}</h1>
           <p className="mt-1 text-sm text-[#5B6675]">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · here is how Alcott is doing</p>
         </div>
         <Link href="/admin/orders" className={ABTN}><Plus size={16} /> Orders</Link>

@@ -297,12 +297,12 @@ export default function OrderDetailsPage() {
           <EventLogCard events={eventLog} onNewEvent={() => setShowEventForm((prev) => !prev)} />
 
           {showEventForm && (
-            <div className="bg-[#F6F7FB] border border-gray-200 rounded-lg p-4 space-y-3">
-              <h4 className="text-xs font-bold text-gray-900 uppercase">Add Event</h4>
+            <div className="bg-[#F6F7FB] border border-[#E6E8EE] rounded-lg p-4 space-y-3">
+              <h4 className="text-xs font-bold text-[#14202E] uppercase">Add Event</h4>
               <select
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
-                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
+                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-[#14202E] focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
               >
                 <option value="">Select event…</option>
                 {catalogEvents.map((e) => (
@@ -315,17 +315,17 @@ export default function OrderDetailsPage() {
                 value={location}
                 onChange={setLocation}
                 placeholder="Location"
-                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
+                className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-[#14202E] focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
               />
               <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  Timestamp <span className="text-gray-400 font-normal">(optional — defaults to now)</span>
+                <label className="block text-xs font-semibold text-[#5B6675] mb-1">
+                  Timestamp <span className="text-[#8A94A6] font-normal">(optional — defaults to now)</span>
                 </label>
                 <input
                   type="datetime-local"
                   value={eventTimestamp}
                   onChange={(e) => setEventTimestamp(e.target.value)}
-                  className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
+                  className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-[#14202E] focus:outline-none focus:ring-2 focus:ring-[#4043FF] focus:border-transparent"
                 />
               </div>
               <button
@@ -351,19 +351,19 @@ export default function OrderDetailsPage() {
           />
 
           {(Boolean(shipment.insured) || Boolean(shipment.pickup_date)) && (
-            <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm lg:p-5">
-              <h3 className="text-sm font-bold text-gray-900">Pick-up and insurance</h3>
+            <div className="rounded-2xl border border-[#E6E8EE] bg-white p-4 text-sm lg:p-5">
+              <h3 className="text-sm font-bold text-[#14202E]">Pick-up and insurance</h3>
               {typeof shipment.pickup_date === 'string' && shipment.pickup_date && (
-                <p className="mt-2 text-gray-700">
+                <p className="mt-2 text-[#3A4654]">
                   Pick-up: <b>{new Date(shipment.pickup_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</b>
                   {shipment.pickup_window ? ` · ${String(shipment.pickup_window).replace('-', '–')}` : ''}
                 </p>
               )}
               {typeof shipment.pickup_instructions === 'string' && shipment.pickup_instructions && (
-                <p className="mt-1 text-gray-700">Rider note: {shipment.pickup_instructions}</p>
+                <p className="mt-1 text-[#3A4654]">Rider note: {shipment.pickup_instructions}</p>
               )}
               {Boolean(shipment.insured) && (
-                <p className="mt-2 text-gray-700">
+                <p className="mt-2 text-[#3A4654]">
                   Insured · fee ₦{Number(shipment.insurance_fee || 0).toLocaleString()} on a declared value of {Number(shipment.shipment_value || 0).toLocaleString()} {String(shipment.shipment_value_currency || 'NGN')} (included in the price)
                 </p>
               )}

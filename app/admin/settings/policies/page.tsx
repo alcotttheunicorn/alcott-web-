@@ -182,7 +182,7 @@ export default function PoliciesPage() {
                 </button>
             </AdminPageHeader>
 
-            <div className="mb-5 inline-flex rounded-lg border border-gray-200 bg-white p-1" role="tablist" aria-label="Legal document type">
+            <div className="mb-5 inline-flex rounded-lg border border-[#E6E8EE] bg-white p-1" role="tablist" aria-label="Legal document type">
                 {(['privacy', 'terms'] as const).map((type) => (
                     <button
                         key={type}
@@ -195,7 +195,7 @@ export default function PoliciesPage() {
                             setEditingPolicy(null)
                             setIsModalOpen(false)
                         }}
-                        className={`rounded-md px-4 py-2 text-sm font-semibold ${documentType === type ? 'bg-[#4043FF] text-white' : 'text-gray-600 hover:bg-gray-50'}`}
+                        className={`rounded-md px-4 py-2 text-sm font-semibold ${documentType === type ? 'bg-[#4043FF] text-white' : 'text-[#5B6675] hover:bg-[#F7F8FB]'}`}
                     >
                         {type === 'privacy' ? 'Privacy Policy' : 'Terms of Use'}
                     </button>
@@ -221,44 +221,44 @@ export default function PoliciesPage() {
                                 <div key={policy.id ?? policy.title} className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
-                                            <h3 className="text-sm lg:text-base font-bold text-gray-900">{policy.title ?? 'Untitled policy'}</h3>
+                                            <h3 className="text-sm lg:text-base font-bold text-[#14202E]">{policy.title ?? 'Untitled policy'}</h3>
                                             {policy.is_active ? (
                                                 <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-green-100 text-green-700">Active</span>
                                             ) : (
-                                                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-gray-100 text-gray-500">Inactive</span>
+                                                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-[#F1F3F7] text-[#5B6675]">Inactive</span>
                                             )}
                                         </div>
                                         <div className="flex flex-wrap gap-x-6 gap-y-1 mb-1">
-                                            <p className="text-xs lg:text-sm text-gray-600">
+                                            <p className="text-xs lg:text-sm text-[#5B6675]">
                                                 ID: <span className="font-mono text-[#4043FF] font-medium" title={policy.id}>{shortId(policy.id)}</span>
                                             </p>
                                             {policy.version && (
-                                                <p className="text-xs lg:text-sm text-gray-600">
-                                                    Version: <span className="text-gray-700 font-medium">{policy.version}</span>
+                                                <p className="text-xs lg:text-sm text-[#5B6675]">
+                                                    Version: <span className="text-[#3A4654] font-medium">{policy.version}</span>
                                                 </p>
                                             )}
                                             {effectiveAt && (
-                                                <p className="text-xs lg:text-sm text-gray-600">
-                                                    Effective: <span className="text-gray-700 font-medium">{effectiveAt}</span>
+                                                <p className="text-xs lg:text-sm text-[#5B6675]">
+                                                    Effective: <span className="text-[#3A4654] font-medium">{effectiveAt}</span>
                                                 </p>
                                             )}
                                             {createdAt && (
-                                                <p className="text-xs lg:text-sm text-gray-600">
-                                                    Created: <span className="text-gray-700 font-medium">{createdAt}</span>
+                                                <p className="text-xs lg:text-sm text-[#5B6675]">
+                                                    Created: <span className="text-[#3A4654] font-medium">{createdAt}</span>
                                                 </p>
                                             )}
                                         </div>
-                                        <p className="text-xs lg:text-sm text-gray-500">{policy.content || '—'}</p>
+                                        <p className="text-xs lg:text-sm text-[#5B6675]">{policy.content || '—'}</p>
                                     </div>
 
                                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                                         <button
                                             onClick={() => handleOpenEdit(policy)}
                                             disabled={deleting}
-                                            className="p-2 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
+                                            className="p-2 hover:bg-[#F1F3F7] rounded transition-colors disabled:opacity-50"
                                             title="Edit policy"
                                         >
-                                            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg className="w-5 h-5 text-[#5B6675]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
                                         </button>
@@ -290,7 +290,7 @@ export default function PoliciesPage() {
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`w-6 h-6 rounded text-sm font-semibold cursor-pointer ${currentPage === page ? 'bg-[#4043FF] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                                className={`w-6 h-6 rounded text-sm font-semibold cursor-pointer ${currentPage === page ? 'bg-[#4043FF] text-white' : 'text-[#5B6675] hover:bg-[#F1F3F7]'}`}
                             >
                                 {page}
                             </button>
@@ -305,7 +305,7 @@ export default function PoliciesPage() {
                     </div>
 
                     {totalItems > 0 && (
-                        <p className="text-center text-xs text-gray-400 mt-3">
+                        <p className="text-center text-xs text-[#8A94A6] mt-3">
                             Showing page {currentPage} of {totalPages} ({totalItems} policies)
                         </p>
                     )}
@@ -315,43 +315,43 @@ export default function PoliciesPage() {
             <AdminModal isOpen={isModalOpen} onClose={handleCloseModal} title={`${editingPolicy ? 'Edit' : 'New'} ${documentType === 'terms' ? 'Terms of Use' : 'Privacy Policy'}`}>
                 <form onSubmit={handleSubmit} className="p-4 lg:p-6">
                     <div className="mb-4">
-                        <label className="block text-xs text-gray-500 mb-1">Title</label>
+                        <label className="block text-xs text-[#5B6675] mb-1">Title</label>
                         <input
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="1. Types of Data We Collect"
-                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                         />
                     </div>
                     <div className="mb-4">
-                        <label className="block text-xs text-gray-500 mb-1">Content</label>
+                        <label className="block text-xs text-[#5B6675] mb-1">Content</label>
                         <textarea
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
                             placeholder="Policy content…"
                             rows={6}
-                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none resize-none"
+                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none resize-none"
                         />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label className="block text-xs text-gray-500 mb-1">Version</label>
+                            <label className="block text-xs text-[#5B6675] mb-1">Version</label>
                             <input
                                 type="text"
                                 value={version}
                                 onChange={(e) => setVersion(e.target.value)}
                                 placeholder="e.g. v1.0"
-                                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] placeholder:text-[#8A94A6] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs text-gray-500 mb-1">Effective date</label>
+                            <label className="block text-xs text-[#5B6675] mb-1">Effective date</label>
                             <input
                                 type="datetime-local"
                                 value={effectiveDate ? effectiveDate.slice(0, 16) : ''}
                                 onChange={(e) => setEffectiveDate(e.target.value ? new Date(e.target.value).toISOString() : '')}
-                                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
+                                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-[#14202E] focus:ring-2 focus:ring-[#4043FF] focus:border-transparent outline-none"
                             />
                         </div>
                     </div>
@@ -362,7 +362,7 @@ export default function PoliciesPage() {
                             onChange={(e) => setIsActive(e.target.checked)}
                             className="w-4 h-4 accent-[#4043FF]"
                         />
-                        <span className="text-sm text-gray-700">Active</span>
+                        <span className="text-sm text-[#3A4654]">Active</span>
                     </label>
                     {formError && (
                         <p className="text-sm text-red-600 mb-4">{formError}</p>
