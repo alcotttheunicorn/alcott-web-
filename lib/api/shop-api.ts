@@ -14,6 +14,21 @@ export interface ShopConfig {
   // Stores browsed by department, from the store's own catalogue (US).
   catalogs?: Record<string, string[]>
   browse_stores?: { name: string; url: string; region: ShopRegion }[]
+  // Customers can paste a product link from any online store.
+  link_enabled?: boolean
+}
+
+/** What we could read from a product link. Title, image and price are null when the store blocked reading. */
+export interface LinkInfo {
+  url: string
+  store: string
+  region: ShopRegion
+  title: string | null
+  image: string | null
+  price: number | null
+  currency: string
+  page_currency: string | null
+  read: boolean
 }
 
 export interface ShopProduct {
@@ -144,6 +159,9 @@ export const shopApi = {
     (await apiClient.get('/shop/search', { params: p })).data.data,
   cart: async (): Promise<CartItem[]> => (await apiClient.get('/shop/cart')).data.data,
   add: async (p: { region: ShopRegion; product_id: string; quantity: number; note?: string }): Promise<CartItem> => (await apiClient.post('/shop/cart', p)).data.data,
+  readLink: async (url: string): Promise<LinkInfo> => (await apiClient.post('/shop/link', { url })).data.data,
+  addLink: async (p: { url: string; region: ShopRegion; store: string; title: string; price: number; image?: string | null; quantity: number; note?: string }): Promise<CartItem> =>
+    (await apiClient.post('/shop/cart/link', p)).data.data,
   update: async (id: string, p: { quantity?: number; note?: string | null }): Promise<CartItem> => (await apiClient.patch(`/shop/cart/${id}`, p)).data.data,
   remove: async (id: string) => apiClient.delete(`/shop/cart/${id}`),
   quote: async (delivery_address: string): Promise<ShopQuote> => (await apiClient.post('/shop/quote', { delivery_address })).data.data,
