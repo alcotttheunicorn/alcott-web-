@@ -47,6 +47,8 @@ function ItemRow({ order, item, canEdit, canRefund, onSaved }: { order: ShopOrde
           </p>
           {item.note ? <p className="mt-1 rounded bg-[#FFF8E1] px-2 py-1 text-sm"><b>Customer wants:</b> {item.note}</p> : null}
           {item.source === 'APP' ? <p className="mt-1 rounded bg-[#FDECEA] px-2 py-1 text-sm text-[#B42318]"><b>Check the price:</b> added in the Alcott app, so the price came from the store page on the customer&apos;s phone.</p> : null}
+          {item.source === 'LINK' ? <p className="mt-1 rounded bg-[#FDECEA] px-2 py-1 text-sm text-[#B42318]"><b>Check the price:</b> added from a link the customer pasted. We read the price from the store page; confirm it before buying.</p> : null}
+          {item.source === 'LINK_TYPED' ? <p className="mt-1 rounded bg-[#FDECEA] px-2 py-1 text-sm text-[#B42318]"><b>Check the price:</b> the customer typed this price from a pasted link. Confirm it on the store&apos;s website and contact the customer if it is different.</p> : null}
           {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[#4043FF] hover:underline">Open in store <ExternalLink size={14} /></a> : null}
         </div>
         <div className="text-right">

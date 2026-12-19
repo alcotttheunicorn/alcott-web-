@@ -4,10 +4,11 @@ import Link from 'next/link'
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, Package, Search, ShieldCheck, ShoppingCart, Truck, Wallet } from 'lucide-react'
+import { ChevronLeft, ExternalLink, Package, Search, ShieldCheck, ShoppingCart, Truck, Wallet } from 'lucide-react'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { useAuth } from '@/hooks/use-auth'
 import { errorText, shopApi, type ShopProduct, type ShopRegion } from '@/lib/api/shop-api'
+import { PasteLink } from '@/components/shop/paste-link'
 import { ProductCard, QuickView, STORE_INFO, ShelfSkeleton, gridFor, roughNaira, shelfStyle } from '@/components/shop/storefront'
 
 const REGION_TABS: [ShopRegion, string][] = [
@@ -17,7 +18,7 @@ const REGION_TABS: [ShopRegion, string][] = [
 ]
 
 const STEPS = [
-  { icon: Search, title: 'Find it', text: 'Browse a store or search across all of them.' },
+  { icon: Search, title: 'Find it', text: 'Browse a store, search, or paste a link from any website.' },
   { icon: ShoppingCart, title: 'Add to cart', text: 'Pick size, colour and quantity.' },
   { icon: Wallet, title: 'Pay in naira', text: 'One total with shipping and fees.' },
   { icon: Truck, title: 'We deliver', text: 'We buy, ship, clear and deliver.' },
@@ -54,6 +55,10 @@ function ShopContent() {
   const style = store ? shelfStyle(store) : 'market'
   const cartCount = useMemo(() => (cart.data ?? []).reduce((n, i) => n + i.quantity, 0), [cart.data])
   const rates = config.data?.rates
+  const [linkParam] = useState(params.get('link') || '')
+  // The store's own website, so customers can see everything it sells.
+  const site = store ? (config.data?.browse_stores?.find((b) => b.name === store && b.region === region) ?? config.data?.browse_stores?.find((b) => b.name === store)) : undefined
+  const siteUrl = site ? (site.region === region ? site.url : new URL(site.url).origin) : null
 
   useEffect(() => {
     const sp = new URLSearchParams()
@@ -164,6 +169,16 @@ function ShopContent() {
                 <button type="submit" className="h-12 rounded-full bg-[#3D47F2] px-5 font-semibold text-white hover:bg-[#2A33D6]">Search</button>
               </form>
             </div>
+            <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-white/70 p-3 ring-1 ring-[#E6E8EE] sm:flex-row sm:items-center">
+              {siteUrl ? (
+                <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 flex-none items-center justify-center gap-2 rounded-full bg-[#14202E] px-5 text-sm font-semibold text-white hover:bg-[#3D47F2]">
+                  See everything on {store}&apos;s website <ExternalLink size={15} aria-hidden="true" />
+                </a>
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <PasteLink placeholder={`Found it on ${store}? Paste the item's link here`} rates={rates} onAdded={setToast} />
+              </div>
+            </div>
             {departments?.length ? (
               <nav aria-label={`${store} departments`} className="-mb-2 mt-6 flex gap-1 overflow-x-auto pb-2">
                 {departments.map((d) => (
@@ -194,6 +209,12 @@ function ShopContent() {
             </div>
             <button type="submit" className="h-14 rounded-full bg-[#E5332A] px-6 font-bold text-white hover:bg-[#C82920]">Search</button>
           </form>
+          {config.data?.link_enabled ? (
+            <div className="mt-6 max-w-2xl border-t border-white/10 pt-5">
+              <p className="mb-2 text-sm font-semibold text-white">Shopping on another website? Paste the item&apos;s link and we&apos;ll buy it for you.</p>
+              <PasteLink variant="dark" rates={rates} onAdded={setToast} initialUrl={linkParam} autoRead={Boolean(linkParam)} />
+            </div>
+          ) : null}
         </section>
       )}
 
@@ -248,8 +269,18 @@ function ShopContent() {
       ) : results.isError ? (
         <div className="rounded-[24px] border border-[#E6E8EE] bg-white p-10 text-center text-sm text-[#B42318]" role="alert">{errorText(results.error, 'Search failed. Please try again.')}</div>
       ) : items.length === 0 ? (
-        <div className="rounded-[24px] border border-[#E6E8EE] bg-white p-10 text-center text-sm text-[#5B6675]">
-          No results for “{query}”{store ? ` at ${store}` : ''}. Try other words{store ? ' or another department' : ''}.
+        <div className="rounded-[24px] border border-[#E6E8EE] bg-white p-8 text-center sm:p-10">
+          <p className="text-base font-bold text-[#14202E]">No results for “{query}”{store ? ` at ${store}` : ''}</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-[#5B6675]">
+            {siteUrl ? `Open ${store}'s website to see everything it sells, then paste the item's link above.` : 'Try other words, or paste a link from any online store.'}
+          </p>
+          {siteUrl ? (
+            <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#14202E] px-5 text-sm font-semibold text-white hover:bg-[#3D47F2]">
+              Open {store}&apos;s website <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          ) : !store ? (
+            <div className="mx-auto mt-5 max-w-xl text-left"><PasteLink rates={rates} onAdded={setToast} /></div>
+          ) : null}
         </div>
       ) : (
         <>
@@ -260,6 +291,7 @@ function ShopContent() {
           {store && results.data?.store_matched === false ? (
             <p className="mb-4 rounded-2xl bg-[#FFF1E6] px-4 py-3 text-sm text-[#B4470C]" role="status">
               No {store} results for “{query}”. Here are the same items from other {regionInfo?.label ?? ''} stores.
+              {siteUrl ? <> To buy from {store} itself, <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">open its website</a> and paste the item&apos;s link above.</> : null}
             </p>
           ) : null}
           <ul className={gridFor(style)}>

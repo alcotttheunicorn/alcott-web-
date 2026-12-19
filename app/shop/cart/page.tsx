@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2, Minus, Plus, Trash2 } from 'lucide-react'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { CARD, PageHeader, naira } from '@/components/dashboard/ui'
+import { PasteLink } from '@/components/shop/paste-link'
 import { LocationAutocompleteInput } from '@/components/ui/location-autocomplete-input'
 import { useWalletBalance } from '@/hooks/use-wallet'
 import { useProfile } from '@/hooks/use-profile'
@@ -48,6 +49,7 @@ function CartLine({ item, onChange }: { item: CartItem; onChange: () => void }) 
         <p className="text-[11px] font-bold uppercase tracking-wide text-[#5B6675]">{item.store}</p>
         <p className="line-clamp-2 text-sm font-semibold text-[#14202E]">{item.title}</p>
         <p className="mt-0.5 text-sm text-[#14202E]">{money(item.unit_price, item.currency)} each · about {item.weight_kg} kg</p>
+        {item.source === 'LINK_TYPED' ? <p className="mt-0.5 text-xs text-[#8A5300]">Price you typed. We check it on {item.store}&apos;s website before buying.</p> : null}
         <label className="sr-only" htmlFor={`note-${item.id}`}>Size, colour or model</label>
         <input
           id={`note-${item.id}`}
@@ -153,6 +155,11 @@ function CartContent() {
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-5 px-4 py-6 sm:px-6 lg:py-8">
       <PageHeader title="Your cart" subtitle="Check sizes and colours, then pay once in naira." actions={<Link href="/shop" className="inline-flex h-11 items-center self-start rounded-full border border-[#E6E8EE] bg-white px-4 text-sm font-bold hover:bg-[#F1F3F7]">Keep shopping</Link>} />
+
+      <section className={`${CARD} p-4 sm:p-5`} aria-label="Add from any store">
+        <p className="mb-2 text-sm font-semibold text-[#14202E]">Add an item from any online store</p>
+        <PasteLink onAdded={() => refresh()} />
+      </section>
 
       {cart.isLoading ? (
         <div className={`${CARD} p-8 text-center text-sm text-[#5B6675]`}>Loading…</div>
