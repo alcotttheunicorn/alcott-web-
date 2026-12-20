@@ -82,7 +82,7 @@ function AdminOrdersContent() {
                             <OrderStatusIcon status={mapShipmentStatus(order.status)} />
                             <div>
                                 <h3 className="font-bold text-[#14202E] text-sm">
-                                    {order.tracking_id || 'No tracking id yet'}
+                                    {order.tracking_id || '—'}
                                 </h3>
                                 <p className="text-xs text-[#5B6675]">
                                     {order.receiver_name ? `To: ${order.receiver_name}` : ''}

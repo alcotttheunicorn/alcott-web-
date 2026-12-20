@@ -243,7 +243,9 @@ export default function OrderDetailsPage() {
 
   return (
     <div className="p-6">
-      <AdminPageHeader title="ORDERS DETAILS" backHref="/admin/orders" />
+      <AdminPageHeader title={shipment.tracking_id ? `Order ${shipment.tracking_id}` : 'Order details'} backHref="/admin/orders">
+        <Link href={`/admin-print/labels?ids=${shipment.id}`} target="_blank" className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-[#D5D9E2] bg-white px-4 text-sm font-semibold text-[#14202E] hover:bg-[#F7F8FB]">Print 4×6 label</Link>
+      </AdminPageHeader>
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1 space-y-6">
