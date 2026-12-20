@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Activity, BarChart3, Bike, Boxes, Building2, CalendarClock, ClipboardList, FileCheck2, Globe2, Headphones,
+  Activity, BarChart3, Clock3, PackagePlus, Printer, Bike, Boxes, Building2, CalendarClock, ClipboardList, FileCheck2, Globe2, Headphones,
   LayoutDashboard, LineChart, Mail, Map, Megaphone, Menu, Package, Percent, Plane, ReceiptText, Route, Scale, Search,
   Shield, ShieldCheck, ShoppingCart, Tag, Truck, UserCog, Users, Wallet, Warehouse, X, type LucideProps,
 } from 'lucide-react'
@@ -15,7 +15,7 @@ import type { AdminArea } from '@/lib/api/types'
 import apiClient from '@/lib/api-client'
 import { outfit } from './font'
 
-type NavCounts = { orders: number; freight_quotes: number; shop: number; claims: number; support: number; email: number }
+type NavCounts = { orders: number; freight_quotes: number; shop: number; claims: number; support: number; email: number; late: number }
 type NavItem = { href: string; label: string; icon: ComponentType<LucideProps>; area: AdminArea; soon?: boolean; exact?: boolean; count?: keyof NavCounts }
 type NavGroup = { title: string; items: NavItem[] }
 
@@ -32,9 +32,11 @@ const GROUPS: NavGroup[] = [
       { href: '/admin/dispatch', label: 'Dispatch', icon: Route, area: 'dispatch' },
       { href: '/admin/live-map', label: 'Riders live map', icon: Map, area: 'dispatch' },
       { href: '/admin/riders', label: 'Riders', icon: Bike, area: 'dispatch' },
-      { href: '#hub', label: 'Hub intake', icon: Warehouse, area: 'orders', soon: true },
-      { href: '#manifests', label: 'Manifests', icon: ClipboardList, area: 'orders', soon: true },
-      { href: '#bookings', label: 'Bookings & labels', icon: Boxes, area: 'orders', soon: true },
+      { href: '/admin/hub?receive=1', label: 'Hub intake', icon: PackagePlus, area: 'orders' },
+      { href: '/admin/hub', label: 'Hub warehouse', icon: Warehouse, area: 'orders' },
+      { href: '/admin/manifests', label: 'Manifests', icon: ClipboardList, area: 'orders' },
+      { href: '/admin/bookings', label: 'Bookings & labels', icon: Printer, area: 'orders' },
+      { href: '/admin/promises', label: 'Delivery promises', icon: Clock3, area: 'orders', count: 'late' },
     ],
   },
   {
