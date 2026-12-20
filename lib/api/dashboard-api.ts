@@ -246,6 +246,7 @@ export async function adminPriceFreightQuote(
     selected_rate_id?: string
     cost_amount?: number
     cost_currency?: string
+    email?: { to: string; cc?: string; subject?: string; body?: string }
   },
 ): Promise<FreightQuote> {
   const { data } = await apiClient.post(`/admin/freight-quotes/${id}/price`, payload)

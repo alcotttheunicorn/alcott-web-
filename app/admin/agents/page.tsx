@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Search, Star, Upload } from 'lucide-react'
+import { Pencil, Plus, Search, Send, Star, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ABTN, ABTN_OUTLINE, ACARD, AINPUT, AdminTitle, Notice, Segmented, Stat } from '@/components/admin/ui'
-import { importAgents, listAgents, saveAgent, type AgentNetwork, type FreightAgent } from '@/lib/api/admin-ops-api'
+import { importAgents, listAgents, requestAgentRates, saveAgent, type AgentNetwork, type FreightAgent } from '@/lib/api/admin-ops-api'
+import { rfqApi } from '@/lib/api/rfq-api'
 import { apiErrorMessage } from '@/lib/api/dashboard-api'
 
 const NETWORKS: AgentNetwork[] = ['DIRECT', 'FIATA', 'WCA', 'JCTRANS', 'OTHER']
@@ -102,6 +103,42 @@ function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
   )
 }
 
+const countryName = (code: string) => {
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code } catch { return code }
+}
+
+/** Sends one of the open RFQs to this agent, from info@ when it is connected. */
+function SendRfq({ agent, onDone }: { agent: FreightAgent; onDone: (msg: string) => void }) {
+  const open = useQuery({ queryKey: ['admin', 'rfqs', 'open-for-agent'], queryFn: () => Promise.all([rfqApi.list({ stage: 'NEW' }), rfqApi.list({ stage: 'GETTING_RATES' })]).then(([a, b]) => [...a.rows, ...b.rows]) })
+  const [pick, setPick] = useState('')
+  const [error, setError] = useState('')
+  const send = useMutation({
+    mutationFn: () => requestAgentRates(pick, [agent.id]),
+    onSuccess: (r) => onDone(r.sent.length ? `RFQ sent to ${agent.company}.` : `Not sent: ${r.failed[0]?.message ?? 'unknown error'}`),
+    onError: (e) => setError(apiErrorMessage(e)),
+  })
+  const rows = open.data ?? []
+  return (
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (pick) send.mutate() }}>
+      <p className="text-sm text-[#5B6675]">Pick an open RFQ. The agent gets the cargo details only, never the customer&apos;s name or contacts.</p>
+      {open.isLoading ? <p className="text-sm text-[#5B6675]">Loading…</p> : !rows.length ? <p className="text-sm text-[#5B6675]">No open RFQs waiting for rates.</p> : (
+        <ul className="max-h-72 divide-y divide-[#EEF0F5] overflow-y-auto rounded-xl border border-[#E6E8EE]">
+          {rows.map((r) => (
+            <li key={r.id}>
+              <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-[#F7F8FB]">
+                <input type="radio" name="rfq" className="mt-1" checked={pick === r.id} onChange={() => setPick(r.id)} />
+                <span className="text-sm"><b className="text-[#14202E]">{r.job_ref || r.reference}</b> · {r.mode === 'AIR' ? 'Air' : 'Sea'} · {r.route}<span className="block text-xs text-[#5B6675]">{r.cargo}</span></span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
+      <button type="submit" disabled={!pick || send.isPending} className={ABTN}>{send.isPending ? 'Sending…' : 'Send RFQ'}</button>
+    </form>
+  )
+}
+
 export default function AdminAgentsPage() {
   const [country, setCountry] = useState('')
   const [network, setNetwork] = useState<string>('all')
@@ -122,12 +159,16 @@ export default function AdminAgentsPage() {
   const withRfqs = all.filter((a) => a.rfqs_90d)
   const replyRate = withRfqs.length ? Math.round(withRfqs.reduce((s, a) => s + (a.reply_rate ?? 0), 0) / withRfqs.length) : null
   const fastest = all.filter((a) => a.avg_reply_hours !== null && a.avg_reply_hours !== undefined).sort((a, b) => (a.avg_reply_hours ?? 0) - (b.avg_reply_hours ?? 0))[0]
-  const noReply = all.filter((a) => (a.rfqs_90d ?? 0) > 0 && a.reply_rate === 0).length
+  const waitingAgents = all.filter((a) => (a.waiting_on ?? []).length > 0)
+  const noReply = waitingAgents.length
+  const waitingRefs = [...new Set(waitingAgents.flatMap((a) => a.waiting_on ?? []))]
+  const [sending, setSending] = useState<FreightAgent | null>(null)
 
   return (
     <div className="p-4 lg:p-6">
       <AdminTitle
         title="Freight agents"
+        badge="NEW"
         subtitle="Your forwarder partners by country. Pick them when you send an RFQ."
         actions={<>
           <button type="button" className={ABTN_OUTLINE} onClick={() => setImporting(true)}><Upload size={16} /> Import CSV</button>
@@ -139,15 +180,18 @@ export default function AdminAgentsPage() {
         <Stat label="Agents" value={all.length} note={`in ${data?.countries.length ?? 0} countries`} />
         <Stat label="Replied to RFQs" value={replyRate === null ? '—' : `${replyRate}%`} note="last 90 days" tone={replyRate !== null ? 'green' : undefined} />
         <Stat label="Fastest reply" value={fastest ? fastest.company : '—'} note={fastest ? `about ${fastest.avg_reply_hours} hours` : 'log rates to measure'} />
-        <Stat label="No reply yet" value={noReply} note="sent an RFQ, no rate logged" tone={noReply ? 'orange' : undefined} />
+        <Stat label="No reply yet" value={noReply} note={waitingRefs.length ? waitingRefs.slice(0, 3).join(', ') : 'everyone has replied'} tone={noReply ? 'orange' : undefined} />
       </div>
 
       <div className={`${ACARD} overflow-hidden`}>
         <div className="flex flex-wrap items-center gap-3 border-b border-[#EEF0F5] p-4">
-          <select className={`${AINPUT} w-auto`} value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country">
-            <option value="">All countries · {all.length}</option>
-            {(data?.countries ?? []).map((c) => <option key={c.country} value={c.country}>{c.country} · {c.count}</option>)}
-          </select>
+          <Segmented<string> value={country} onChange={setCountry} options={[['', `All countries · ${(data?.countries ?? []).reduce((a, c) => a + c.count, 0)}`], ...(data?.countries ?? []).slice(0, 6).map((c) => [c.country, `${countryName(c.country)} · ${c.count}`] as [string, string])]} />
+          {(data?.countries ?? []).length > 6 && (
+            <select className={`${AINPUT} w-auto`} value={(data?.countries ?? []).slice(0, 6).some((c) => c.country === country) ? '' : country} onChange={(e) => setCountry(e.target.value)} aria-label="More countries">
+              <option value="">More countries</option>
+              {(data?.countries ?? []).slice(6).map((c) => <option key={c.country} value={c.country}>{countryName(c.country)} · {c.count}</option>)}
+            </select>
+          )}
           <Segmented value={network} onChange={setNetwork} options={[['all', 'All'], ['FIATA', 'FIATA'], ['WCA', 'WCA'], ['JCTRANS', 'JCtrans'], ['DIRECT', 'Direct']]} />
           <label className="relative ml-auto"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A94A6]" /><span className="sr-only">Search agents</span>
             <input className={`${AINPUT} w-60 pl-8`} placeholder="Agent, city or email" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -159,7 +203,7 @@ export default function AdminAgentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-[#F8F9FC] text-[11px] font-bold uppercase tracking-wider text-[#5B6675]">
-                <tr><th className="px-4 py-2.5">Agent</th><th className="px-3 py-2.5">Network</th><th className="px-3 py-2.5">Services</th><th className="px-3 py-2.5 text-right">RFQs</th><th className="px-3 py-2.5 text-right">Replied</th><th className="px-3 py-2.5 text-right">Reply time</th><th className="px-3 py-2.5">Rating</th><th className="px-3 py-2.5">Last rate</th><th className="px-4 py-2.5" /></tr>
+                <tr><th className="px-4 py-2.5">Agent</th><th className="px-3 py-2.5">Network</th><th className="px-3 py-2.5">Services</th><th className="px-3 py-2.5 text-right">RFQs</th><th className="px-3 py-2.5 text-right">Replied</th><th className="px-3 py-2.5 text-right">Reply time</th><th className="px-3 py-2.5">Rating</th><th className="px-3 py-2.5">Last used</th><th className="px-4 py-2.5" /></tr>
               </thead>
               <tbody>
                 {agents.map((a) => (
@@ -171,8 +215,11 @@ export default function AdminAgentsPage() {
                     <td className="px-3 py-3 text-right">{a.reply_rate === null || a.reply_rate === undefined ? '—' : `${a.reply_rate}%`}</td>
                     <td className="px-3 py-3 text-right">{a.avg_reply_hours === null || a.avg_reply_hours === undefined ? '—' : a.avg_reply_hours < 24 ? `${Math.round(a.avg_reply_hours)}h` : `${Math.round(a.avg_reply_hours / 24)}d`}</td>
                     <td className="px-3 py-3"><Stars n={a.rating} /></td>
-                    <td className="px-3 py-3 text-[#3A4654]">{a.last_rate ? new Date(a.last_rate.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—'}</td>
-                    <td className="px-4 py-3 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); setEditing(a) }} className="rounded-lg p-1.5 text-[#5B6675] hover:bg-[#EEF0FF] hover:text-[#3D47F2]" aria-label={`Edit ${a.company}`}><Pencil size={15} /></button></td>
+                    <td className="px-3 py-3 text-[#3A4654]">{a.last_used ? new Date(a.last_used).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—'}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <button type="button" onClick={(e) => { e.stopPropagation(); setSending(a) }} className="h-8 rounded-[10px] border border-[#D5D9E2] bg-white px-3 text-xs font-semibold text-[#14202E] hover:bg-[#F7F8FB]">RFQ</button>
+                      <button type="button" onClick={(e) => { e.stopPropagation(); setEditing(a) }} className="ml-1 rounded-lg p-1.5 text-[#5B6675] hover:bg-[#EEF0FF] hover:text-[#3D47F2]" aria-label={`Edit ${a.company}`}><Pencil size={15} /></button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -185,7 +232,10 @@ export default function AdminAgentsPage() {
         <div className={`${ACARD} mt-6 p-5`}>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold text-[#14202E]">Agent profile · {selected.company}</h2>
-            <button type="button" className={ABTN_OUTLINE} onClick={() => setEditing(selected)}><Pencil size={15} /> Edit</button>
+            <div className="flex gap-2">
+              <button type="button" className={ABTN_OUTLINE} onClick={() => setEditing(selected)}><Pencil size={15} /> Edit</button>
+              <button type="button" className={ABTN} onClick={() => setSending(selected)}><Send size={15} /> Send RFQ</button>
+            </div>
           </div>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -202,6 +252,12 @@ export default function AdminAgentsPage() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader><DialogTitle>{editing === 'new' ? 'Add an agent' : 'Edit agent'}</DialogTitle></DialogHeader>
           {editing !== null && <AgentForm agent={editing === 'new' ? null : editing} onDone={() => { setEditing(null); setSelected(null) }} />}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={sending !== null} onOpenChange={(o) => { if (!o) setSending(null) }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader><DialogTitle>Send an RFQ to {sending?.company}</DialogTitle></DialogHeader>
+          {sending && <SendRfq agent={sending} onDone={(m) => { setSending(null); setMsg(m) }} />}
         </DialogContent>
       </Dialog>
       <Dialog open={importing} onOpenChange={setImporting}>

@@ -62,7 +62,7 @@ function HubWarehouse() {
   const s = summary.data
 
   return (
-    <div>
+    <div className="p-4 lg:p-6">
       <AdminTitle
         title="Hub warehouse"
         badge="NEW"
