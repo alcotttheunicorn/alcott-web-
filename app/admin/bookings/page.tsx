@@ -35,7 +35,7 @@ export default function BookingsPage() {
   })
 
   return (
-    <div>
+    <div className="p-4 lg:p-6">
       <AdminTitle
         title="Carrier bookings and labels"
         badge="NEW"

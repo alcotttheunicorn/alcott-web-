@@ -38,7 +38,7 @@ export default function ManifestsPage() {
   const current = useQuery({ queryKey: ['admin', 'manifest', currentId], queryFn: () => hubApi.manifest(currentId!), enabled: !!currentId })
 
   return (
-    <div>
+    <div className="p-4 lg:p-6">
       <AdminTitle
         title="Manifests"
         badge="NEW"

@@ -24,6 +24,8 @@ export interface FreightAgent {
   rfqs_90d?: number
   reply_rate?: number | null
   avg_reply_hours?: number | null
+  last_used?: string | null
+  waiting_on?: string[]
   last_rate?: AgentRate | null
 }
 

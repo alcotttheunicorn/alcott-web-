@@ -18,7 +18,7 @@ export default function PromisesPage() {
   const totalLate = (data?.reasons ?? []).reduce((s, r) => s + r.count, 0)
 
   return (
-    <div>
+    <div className="p-4 lg:p-6">
       <AdminTitle
         title="Delivery promises"
         badge="NEW"

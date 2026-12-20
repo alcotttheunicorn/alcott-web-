@@ -26,15 +26,21 @@ export function AgentRatesPanel({ quoteId, mode, selectedId, onSelect }: {
   const lowest = rates.length ? Math.min(...rates.filter((r) => r.currency === rates[0].currency).map((r) => r.total)) : null
   const waiting = (data?.requests ?? []).filter((q) => !rates.some((r) => r.agent_id === q.agent_id))
 
+  const replied = (r: AgentRate) => {
+    const asked = (data?.requests ?? []).find((x) => x.agent_id === r.agent_id)
+    if (!asked) return `Logged ${new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+    const h = Math.max(0, (new Date(r.created_at).getTime() - new Date(asked.sent_at).getTime()) / 3600000)
+    return `Replied ${h < 1 ? 'within the hour' : h < 48 ? `in ${Math.round(h)}h` : `in ${Math.round(h / 24)}d`}`
+  }
   const remove = useMutation({ mutationFn: (id: string) => deleteQuoteRate(quoteId, id), onSuccess: () => qc.invalidateQueries({ queryKey: key }) })
 
   return (
     <section className={`${ACARD} overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-2 p-4">
-        <h2 className="font-bold text-[#14202E]">Agent rates</h2>
+        <h2 className="text-[17px] font-semibold text-[#14202E]">Agent rates</h2>
         <div className="flex gap-2">
           <button type="button" className={ABTN_OUTLINE} onClick={() => setAdding(true)}><Plus size={15} /> Add a rate by hand</button>
-          <button type="button" className={ABTN} onClick={() => setAsking(true)}><Send size={15} /> Ask agents</button>
+          <button type="button" className={ABTN} onClick={() => setAsking(true)}><Send size={15} /> {(data?.requests ?? []).length ? 'Ask more agents' : 'Ask agents'}</button>
         </div>
       </div>
       {msg && <p role="status" className="mx-4 mb-3 rounded-lg bg-[#E6F4EC] p-2.5 text-sm text-[#1E6B3C]">{msg}</p>}
@@ -50,7 +56,7 @@ export function AgentRatesPanel({ quoteId, mode, selectedId, onSelect }: {
               {rates.map((r) => (
                 <tr key={r.id} className={`border-t border-[#EEF0F5] ${selectedId === r.id ? 'bg-[#F3F5FF]' : ''}`}>
                   <td className="px-4 py-3"><input type="radio" name="chosen-rate" aria-label={`Use ${r.agent?.company}`} checked={selectedId === r.id} onChange={() => onSelect(r)} /></td>
-                  <td className="px-3 py-3"><b className="block text-[#14202E]">{r.agent?.company}</b><span className="text-xs text-[#5B6675]">Logged {new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></td>
+                  <td className="px-3 py-3"><b className="block text-[#14202E]">{r.agent?.company}</b><span className="text-xs text-[#5B6675]">{replied(r)}</span></td>
                   <td className="px-3 py-3 text-[#3A4654]">{r.routing || '—'}</td>
                   <td className="px-3 py-3 text-right">{fmt(r.currency, r.rate_per_kg)}</td>
                   <td className="px-3 py-3 text-right">{fmt(r.currency, r.extras)}</td>
@@ -63,7 +69,7 @@ export function AgentRatesPanel({ quoteId, mode, selectedId, onSelect }: {
               {waiting.map((w) => (
                 <tr key={w.id} className="border-t border-[#EEF0F5] text-[#8A94A6]">
                   <td className="px-4 py-3" />
-                  <td className="px-3 py-3"><b className="block text-[#5B6675]">{w.agent.company}</b><span className="text-xs">Asked {new Date(w.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, waiting</span></td>
+                  <td className="px-3 py-3"><b className="block text-[#5B6675]">{w.agent.company}</b><span className="text-xs text-[#B4470C]">Waiting · asked {new Date(w.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></td>
                   <td className="px-3 py-3" colSpan={7}>—</td>
                 </tr>
               ))}
