@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   Activity, BarChart3, Clock3, PackagePlus, Printer, Bike, Boxes, Building2, CalendarClock, ClipboardList, FileCheck2, Globe2, Headphones,
   LayoutDashboard, LineChart, Mail, Map, Megaphone, Menu, Package, Percent, Plane, ReceiptText, Route, Scale, Search,
-  Shield, ShieldCheck, ShoppingCart, Tag, Truck, UserCog, Users, Wallet, Warehouse, X, type LucideProps,
+  Shield, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Sun, Tag, Truck, UserCog, Users, Wallet, Warehouse, X, type LucideProps,
 } from 'lucide-react'
 import { useProfile } from '@/hooks/use-profile'
 import { HeaderActions } from '@/components/layout/HeaderActions'
@@ -15,11 +15,19 @@ import type { AdminArea } from '@/lib/api/types'
 import apiClient from '@/lib/api-client'
 import { outfit } from './font'
 
-type NavCounts = { orders: number; freight_quotes: number; shop: number; claims: number; support: number; email: number; late: number }
+type NavCounts = { orders: number; freight_quotes: number; shop: number; claims: number; support: number; email: number; late: number; ai_inbox: number }
 type NavItem = { href: string; label: string; icon: ComponentType<LucideProps>; area: AdminArea; soon?: boolean; exact?: boolean; count?: keyof NavCounts }
 type NavGroup = { title: string; items: NavItem[] }
 
 const GROUPS: NavGroup[] = [
+  {
+    title: 'Claude AI',
+    items: [
+      { href: '/admin/ai/inbox', label: 'AI inbox', icon: Sparkles, area: 'mail', count: 'ai_inbox' },
+      { href: '/admin/ai/brief', label: 'Daily brief', icon: Sun, area: 'orders' },
+      { href: '/admin/ai/settings', label: 'AI settings', icon: SlidersHorizontal, area: 'settings' },
+    ],
+  },
   {
     title: 'Operations',
     items: [
