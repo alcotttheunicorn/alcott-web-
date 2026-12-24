@@ -9,6 +9,7 @@ import { useProfile } from '@/hooks/use-profile'
 import { useWalletBalance } from '@/hooks/use-wallet'
 import { useShipments } from '@/hooks/use-shipments'
 import { useFreightQuotes } from '@/hooks/use-dashboard'
+import { UnfinishedShipments } from '@/components/dashboard/UnfinishedShipments'
 import { CARD, StatusPill, naira, quoteStatus, shipmentStatus, shortDate } from '@/components/dashboard/ui'
 import type { ShipmentData } from '@/lib/api/types'
 import type { FreightQuote } from '@/lib/api/dashboard-api'
@@ -170,6 +171,8 @@ function DashboardContent() {
           )
         })}
       </div>
+
+      <UnfinishedShipments unpaid={list.filter((s) => s.status === 'UNPAID').slice(0, 5)} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {actions.map(({ label, sub, href, icon: Icon, tile }) => (

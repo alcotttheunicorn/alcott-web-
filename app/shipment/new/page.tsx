@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { SVGProps } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import type { CreateShipmentRequest } from '@/lib/api/shipment-api'
 import { useShipmentCategories, useCreateShipment, usePayShipment } from '@/hooks/use-shipments'
@@ -25,6 +26,8 @@ import { getDialCode, validatePhoneNumber } from '@/lib/countries'
 import { useShipmentWizard } from '@/hooks/use-shipment-wizard'
 import { BookingExtras, EMPTY_EXTRAS, SavedAddressPicker, useInsuranceFee, type BookingExtrasValue } from '@/components/dashboard/BookingExtras'
 import type { SavedAddress } from '@/lib/api/dashboard-api'
+import { useShipmentDraft, shipmentDraftKeys } from '@/hooks/use-shipment-drafts'
+import { saveShipmentDraft, type ShipmentDraftData } from '@/lib/api/shipment-drafts-api'
 import type {
   ShipmentContact,
   ShipmentPaymentSelection,
@@ -79,7 +82,23 @@ const initialPayment: ShipmentPaymentSelection = {
 }
 
 export default function NewShipmentPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewShipmentForm />
+    </Suspense>
+  )
+}
+
+// Typed-in values only: unit pickers and defaults alone don't make a draft worth saving.
+const PRESET_KEYS = new Set(['countryCode', 'declaredValueCurrency', 'shippingOption', 'weightUnit', 'dimensionUnit'])
+const hasTyped = (obj: object) => Object.entries(obj).some(([k, v]) => !PRESET_KEYS.has(k) && String(v ?? '').trim() !== '')
+
+type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+
+function NewShipmentForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const queryClient = useQueryClient()
   const { token } = useAuth()
   const { data: categories = [] } = useShipmentCategories()
   const { data: balance } = useWalletBalance()
@@ -122,6 +141,7 @@ export default function NewShipmentPage() {
     activeIndex,
     moveToNext,
     moveToPrevious,
+    moveToStep,
     canMoveForward,
     sender,
     setSender,
@@ -140,6 +160,94 @@ export default function NewShipmentPage() {
   })
 
   const [extras, setExtras] = useState<BookingExtrasValue>(EMPTY_EXTRAS)
+
+  // ---- Save as you go: the form is kept on the server so the customer can
+  // leave and continue later, from any device, from "Unfinished shipments".
+  const [resumeId] = useState<string | null>(() => searchParams.get('draft'))
+  const draftIdRef = useRef<string | null>(resumeId)
+  const [hydrated, setHydrated] = useState(!resumeId)
+  const [saveState, setSaveState] = useState<SaveState>('idle')
+  const lastSavedRef = useRef<string | null>(null)
+  const lastStepRef = useRef(currentStep)
+  const bookedRef = useRef(false)
+  // Opening a saved shipment is not a change, so it doesn't save it again.
+  const skipNextSaveRef = useRef(false)
+  const draftQuery = useShipmentDraft(resumeId)
+
+  useEffect(() => {
+    if (hydrated || !resumeId) return
+    if (draftQuery.isError) {
+      toast({ title: 'Saved shipment not found', description: 'It may already be booked or discarded. You can start a new one here.' })
+      draftIdRef.current = null
+      router.replace('/shipment/new', { scroll: false })
+      setHydrated(true)
+      return
+    }
+    const draft = draftQuery.data
+    if (!draft) return
+    const d = draft.data
+    setSender({ ...initialContact, ...d.sender })
+    setReceiver({ ...initialContact, countryCode: 'US', ...d.receiver })
+    setPkg({ ...initialPackage, ...d.package } as ShipmentPackage)
+    setExtras({ ...EMPTY_EXTRAS, ...d.extras, insured: Boolean(d.extras?.insured) })
+    setPayment({ method: d.payment_method === 'card' ? 'card' : 'wallet' })
+    // Prices and wallet balance can change while away, so a saved review step
+    // reopens on Payment to fetch a fresh quote first.
+    const step = (draft.step === 'finish' ? 'payment' : draft.step) as StepKey
+    lastStepRef.current = step
+    skipNextSaveRef.current = true
+    moveToStep(step)
+    setHydrated(true)
+  }, [hydrated, resumeId, draftQuery.isError, draftQuery.data]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const buildDraft = useCallback((): ShipmentDraftData => ({
+    sender,
+    receiver,
+    package: pkg,
+    extras: {
+      pickupDate: extras.pickupDate,
+      pickupWindow: extras.pickupWindow,
+      pickupInstructions: extras.pickupInstructions,
+      insured: extras.insured,
+    },
+    payment_method: payment.method === 'card' ? 'card' : 'wallet',
+  }), [sender, receiver, pkg, extras, payment.method])
+
+  useEffect(() => {
+    if (!hydrated || !token || bookedRef.current) return
+    const data = buildDraft()
+    const signature = JSON.stringify({ step: currentStep, data })
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false
+      lastSavedRef.current = signature
+      lastStepRef.current = currentStep
+      return
+    }
+    if (signature === lastSavedRef.current) return
+    if (!hasTyped(data.sender) && !hasTyped(data.receiver) && !hasTyped(data.package)) return
+    // Moving to another step saves straight away; typing waits for a pause.
+    const stepChanged = lastStepRef.current !== currentStep
+    lastStepRef.current = currentStep
+    const timer = window.setTimeout(async () => {
+      if (bookedRef.current) return
+      setSaveState('saving')
+      try {
+        const saved = await saveShipmentDraft(draftIdRef.current, { step: currentStep, data })
+        lastSavedRef.current = signature
+        if (!draftIdRef.current) {
+          draftIdRef.current = saved.id
+          router.replace(`/shipment/new?draft=${saved.id}`, { scroll: false })
+        }
+        queryClient.invalidateQueries({ queryKey: shipmentDraftKeys.all })
+        setSaveState('saved')
+      } catch (error) {
+        // The draft was booked or discarded elsewhere: start a fresh one next time.
+        if ((error as any)?.response?.status === 404) draftIdRef.current = null
+        setSaveState('error')
+      }
+    }, stepChanged ? 0 : 1200)
+    return () => window.clearTimeout(timer)
+  }, [hydrated, token, currentStep, buildDraft]) // eslint-disable-line react-hooks/exhaustive-deps
   const insurance = useInsuranceFee(pkg.declaredValue, pkg.declaredValueCurrency, exchangeRate?.ngn_per_usd)
   const insuranceFee = extras.insured && insurance.available ? insurance.fee : 0
 
@@ -330,10 +438,12 @@ export default function NewShipmentPage() {
       ...(promo && promoDiscount > 0 ? { promo_code: promo.code } : {}),
       ...(extras.pickupDate && extras.pickupWindow ? { pickup_date: extras.pickupDate, pickup_window: extras.pickupWindow } : {}),
       pickup_instructions: extras.pickupInstructions.trim() || undefined,
+      ...(draftIdRef.current ? { draft_id: draftIdRef.current } : {}),
     }
 
     try {
       setIsSubmitting(true)
+      bookedRef.current = true
       const response = await createMutation.mutateAsync(payload)
       const rawData = response?.data && typeof response.data === 'object' ? response.data : null
       const shipment = rawData && typeof rawData === 'object' && 'shipment' in rawData ? (rawData as { shipment?: { id?: string } }).shipment : rawData
@@ -424,6 +534,7 @@ export default function NewShipmentPage() {
         (error as Error).message ||
         'Unable to create shipment. Please try again.'
       toast({ title: 'Shipment booking failed', description: errorMessage })
+      bookedRef.current = false
       setIsSubmitting(false)
     }
   }
@@ -440,10 +551,14 @@ export default function NewShipmentPage() {
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[#14202E] sm:text-3xl">Send a parcel</h1>
             <p className="text-sm text-[#5B6675]">Step {activeIndex + 1} of {steps.length} · Every charge shown before you pay.</p>
+            <SaveStatus state={saveState} resumed={Boolean(resumeId)} />
           </div>
         </div>
+        {resumeId && !hydrated && (
+          <div className="mb-4 rounded-2xl border border-[#E6E8EE] bg-white p-5 text-sm text-[#5B6675]">Loading your saved shipment…</div>
+        )}
 
-        <div className="flex flex-col gap-3 lg:gap-2">
+        {hydrated && <div className="flex flex-col gap-3 lg:gap-2">
           <Stepper steps={steps} activeIndex={activeIndex} />
 
           <div className="max-w-8xl w-full mx-auto space-y-5 lg:space-y-6">
@@ -553,7 +668,7 @@ export default function NewShipmentPage() {
               />
             )}
           </div>
-        </div>
+        </div>}
       </div>
     </UserAppLayout>
   )
@@ -562,6 +677,24 @@ export default function NewShipmentPage() {
 /* -------------------------------------------------------------------------- */
 /*                               Form Sections                                */
 /* -------------------------------------------------------------------------- */
+
+function SaveStatus({ state, resumed }: { state: SaveState; resumed: boolean }) {
+  const text =
+    state === 'saving' ? 'Saving…'
+    : state === 'saved' ? 'Saved. You can leave and continue later from Home or Shipments.'
+    : state === 'error' ? "Couldn't save just now. We'll try again as you go."
+    : resumed ? 'Continuing your saved shipment.'
+    : 'Your details are saved as you go.'
+  return (
+    <p className={`mt-0.5 flex items-center gap-1.5 text-xs ${state === 'error' ? 'text-[#B4470C]' : 'text-[#5B6675]'}`} aria-live="polite">
+      <span className={`inline-block h-1.5 w-1.5 rounded-full ${state === 'error' ? 'bg-[#E5332A]' : state === 'saving' ? 'bg-[#F5A524]' : 'bg-emerald-500'}`} aria-hidden="true" />
+      {text}
+      {resumed && state !== 'saving' && (
+        <a href="/shipment/new" className="ml-1 font-semibold text-[#3D47F2] underline underline-offset-2">Start a new one</a>
+      )}
+    </p>
+  )
+}
 
 function SenderForm({
   data,

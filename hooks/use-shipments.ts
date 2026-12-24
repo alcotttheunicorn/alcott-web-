@@ -124,6 +124,7 @@ export function useCreateShipment() {
       queryClient.invalidateQueries({ queryKey: queryKeys.shipments.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.wallet.transactions })
       queryClient.invalidateQueries({ queryKey: queryKeys.wallet.balance })
+      queryClient.invalidateQueries({ queryKey: ['shipment-drafts'] })
     },
   })
 }

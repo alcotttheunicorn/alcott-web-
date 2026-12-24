@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { useShipments } from '@/hooks/use-shipments'
 import { useFreightQuotes } from '@/hooks/use-dashboard'
+import { UnfinishedShipments } from '@/components/dashboard/UnfinishedShipments'
 import { CARD, EmptyRow, PageHeader, StatusPill, Tabs, longDate, naira, quoteStatus, shipmentStatus, shortDate } from '@/components/dashboard/ui'
 import type { ShipmentData } from '@/lib/api/types'
 
@@ -93,6 +94,8 @@ function ShipmentsContent() {
           />
         }
       />
+
+      {filter !== 'freight' && <UnfinishedShipments />}
 
       {filter === 'freight' ? (
         <section className={`${CARD} overflow-hidden`}>
