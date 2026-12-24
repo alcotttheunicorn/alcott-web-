@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Loader2, X } from 'lucide-react'
 import { ACARD, ABTN, ABTN_OUTLINE, AINPUT, AdminTitle, Chip, Notice, Stat } from '@/components/admin/ui'
 import { apiError, hubApi, type PromiseRow } from '@/lib/api/hub-api'
+import { carriersApi, type WatchRow } from '@/lib/api/carriers-api'
 
 const REASONS = ['Customs hold', 'Flight delay or offload', 'Customer not available', 'Unpaid top-up', 'Wrong address', 'Waiting for documents', 'Rider or truck delay', 'Weather']
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -70,6 +71,8 @@ export default function PromisesPage() {
           </table>
         </div>
       </section>
+
+      <CarrierWatch />
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <section className={`${ACARD} overflow-hidden`}>
@@ -137,5 +140,63 @@ function ActDialog({ row, onClose, onSaved }: { row: PromiseRow; onClose: () => 
         </div>
       </form>
     </div>
+  )
+}
+
+const WATCH_REASON: Record<WatchRow['reason'], { label: string; tone: 'r' | 'o' | 'g' | 'n' }> = {
+  PROBLEM: { label: 'Carrier problem', tone: 'r' },
+  CARRIER_DELIVERED: { label: 'Carrier says delivered', tone: 'g' },
+  SYNC: { label: "Can't read carrier", tone: 'o' },
+  QUIET: { label: 'No news', tone: 'o' },
+}
+
+// Carrier legs that need a look: problems reported by the carrier, legs the
+// carrier says are delivered (mark the order delivered), and no news for 48 hours.
+function CarrierWatch() {
+  const { data = [], isLoading } = useQuery({ queryKey: ['admin', 'carrier-watch'], queryFn: carriersApi.watch })
+  return (
+    <section className={`${ACARD} mt-5 overflow-hidden`}>
+      <div className="px-5 py-4">
+        <h2 className="text-[17px] font-semibold text-[#14202E]">Carrier watch</h2>
+        <p className="text-xs text-[#5B6675]">Carrier problems, legs the carrier says are delivered, and legs with no news for 48 hours.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead>
+            <tr className="border-y border-[#E6E8EE] text-left">
+              <th className="px-4 py-3">Shipment</th>
+              <th className="px-4 py-3">Carrier</th>
+              <th className="px-4 py-3">Why</th>
+              <th className="px-4 py-3">Carrier says</th>
+              <th className="px-4 py-3"><span className="sr-only">Open</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading && <tr><td colSpan={5} className="px-4 py-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-[#5B6675]" /></td></tr>}
+            {!isLoading && !data.length && <tr><td colSpan={5} className="px-4 py-8 text-center text-[#5B6675]">All carrier legs are moving. Add carriers on each shipment page.</td></tr>}
+            {data.map((r) => {
+              const why = WATCH_REASON[r.reason]
+              return (
+                <tr key={r.id} className="border-b border-[#EEF0F5] last:border-0">
+                  <td className="px-4 py-3.5">
+                    <Link href={`/admin/orders/${r.shipment.id}`} className="font-semibold text-[#14202E] hover:text-[#3D47F2]">{r.shipment.tracking_id || 'Shipment'}</Link>
+                    <p className="text-xs text-[#5B6675]">{r.shipment.sender_city} → {r.shipment.receiver_city}</p>
+                  </td>
+                  <td className="px-4 py-3.5 text-[#475467]">{r.carrier_label}<span className="block font-mono text-xs">{r.tracking_display}</span></td>
+                  <td className="px-4 py-3.5">
+                    <Chip tone={why.tone}>{why.label}</Chip>
+                    <p className="mt-1 text-xs text-[#5B6675]">{r.reason === 'PROBLEM' ? r.problem : r.reason === 'QUIET' ? `${r.quiet_hours} hours since the last update` : r.reason === 'SYNC' ? r.last_error : 'Mark the order delivered if this is the last leg'}</p>
+                  </td>
+                  <td className="max-w-[240px] truncate px-4 py-3.5 text-[#475467]">{r.carrier_status || '—'}</td>
+                  <td className="px-4 py-3.5 text-right">
+                    <Link href={`/admin/orders/${r.shipment.id}`} className="h-9 rounded-[10px] border border-[#D5D9E2] bg-white px-3 text-sm font-semibold leading-9 hover:bg-[#F7F8FB]">Open</Link>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
