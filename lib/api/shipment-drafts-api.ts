@@ -52,3 +52,35 @@ export async function saveShipmentDraft(id: string | null, payload: ShipmentDraf
 export async function deleteShipmentDraft(id: string): Promise<void> {
   await apiClient.delete(`/shipment-drafts/${id}`)
 }
+
+// ---------- Admin: unfinished bookings ----------
+
+export interface AdminDraftRow extends ShipmentDraftSummary {
+  user_id: string
+  completed_shipment_id: string | null
+  completed_at: string | null
+  user: { id: string; email: string; first_name: string | null; last_name: string | null; phone_number: string | null }
+  sender_name: string | null
+  sender_phone: string | null
+  sender_email: string | null
+}
+
+export interface AdminDraftList {
+  summary: { days: number; started: number; open: number; booked: number; booked_pct: number | null }
+  totalItems: number
+  totalPages: number
+  currentPage: number
+  data: AdminDraftRow[]
+}
+
+export type AdminDraftStatus = 'open' | 'booked' | 'all'
+
+export async function adminListShipmentDrafts(params: { status: AdminDraftStatus; days: number; q?: string; page?: number }): Promise<AdminDraftList> {
+  const { data } = await apiClient.get('/admin/shipment-drafts', { params })
+  return data
+}
+
+export async function adminGetShipmentDraft(id: string): Promise<AdminDraftRow & { data: ShipmentDraftData }> {
+  const { data } = await apiClient.get(`/admin/shipment-drafts/${id}`)
+  return data.data
+}

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Activity, BarChart3, Clock3, PackagePlus, Printer, Bike, Boxes, Building2, CalendarClock, ClipboardList, FileCheck2, Globe2, Headphones,
+  Activity, BarChart3, Clock3, PackagePlus, Printer, Bike, Boxes, Building2, CalendarClock, ClipboardList, FileCheck2, Globe2, Headphones, Hourglass,
   LayoutDashboard, LineChart, Mail, Map, Megaphone, Menu, Package, Percent, Plane, ReceiptText, Route, Scale, Search,
   Shield, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Sun, Tag, Truck, UserCog, Users, Wallet, Warehouse, X, type LucideProps,
 } from 'lucide-react'
@@ -34,6 +34,7 @@ const GROUPS: NavGroup[] = [
       { href: '/admin/monitor', label: 'Overview', icon: LayoutDashboard, area: 'orders' },
       { href: '/admin/email', label: 'Email', icon: Mail, area: 'mail', count: 'email' },
       { href: '/admin/orders', label: 'Orders', icon: Package, area: 'orders', count: 'orders' },
+      { href: '/admin/unfinished', label: 'Unfinished bookings', icon: Hourglass, area: 'orders' },
       { href: '/admin/freight-quotes', label: 'Freight RFQs', icon: Plane, area: 'orders', count: 'freight_quotes' },
       { href: '/admin/claims', label: 'Claims', icon: ShieldCheck, area: 'orders', count: 'claims' },
       { href: '/admin/shop', label: 'Shop & Ship', icon: ShoppingCart, area: 'orders', count: 'shop' },
