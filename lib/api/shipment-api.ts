@@ -34,6 +34,8 @@ export interface CreateShipmentRequest {
   pickup_date?: string
   pickup_window?: string
   pickup_instructions?: string
+  /** The saved draft this booking came from; marks it booked so it leaves Unfinished shipments. */
+  draft_id?: string
 }
 
 export interface CategorySurcharge {
