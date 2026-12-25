@@ -11,6 +11,7 @@ import { ActionsCard, type CompleteMethod } from '@/components/admin/ActionsCard
 import { DeliveryInfoCard } from '@/components/admin/DeliveryInfoCard'
 import { CustomerDocumentsPanel } from '@/components/admin/CustomerDocumentsPanel'
 import { EventLogCard } from '@/components/admin/EventLogCard'
+import { CarriersCard } from '@/components/admin/CarriersCard'
 import { FinanceCard } from '@/components/admin/FinanceCard'
 import { SpecialPriceCard } from '@/components/admin/SpecialPriceCard'
 import { EmptyState } from '@/components/shared/EmptyState'
@@ -236,10 +237,18 @@ export default function OrderDetailsPage() {
   const cost = typeof shipment.cost === 'number' ? shipment.cost : Number(shipment.cost) || 0
   const profit = (paid ? shipment.price ?? 0 : 0) - Math.abs(cost)
 
-  const eventLog = events.map((e) => ({
-    event: str(e.event_name, str(e.event_id)),
-    time: fmtDate(e.created_at),
-  }))
+  // Staff see where each update came from; the customer only sees name, place and time.
+  const SOURCE_LABEL: Record<string, string> = { CARRIER: 'from carrier', EMAIL: 'from carrier email' }
+  const eventLog = events.map((e) => {
+    const row = e as unknown as Record<string, unknown>
+    const place = typeof row.location === 'string' && row.location ? ` · ${row.location}` : ''
+    const source = typeof row.source === 'string' ? SOURCE_LABEL[row.source] : undefined
+    const raw = typeof row.carrier_text === 'string' && row.carrier_text ? ` (“${row.carrier_text}”)` : ''
+    return {
+      event: `${str(e.event_name, str(e.event_id))}${place}`,
+      time: `${fmtDate(e.created_at)}${source ? ` · ${source}${raw}` : ''}`,
+    }
+  })
 
   return (
     <div className="p-6">
@@ -278,6 +287,7 @@ export default function OrderDetailsPage() {
             { label: 'Declared value', value: typeof shipment.shipment_value === 'number' ? `${shipment.shipment_value.toLocaleString()} ${shipment.shipment_value_currency ?? 'NGN'}` : '—' },
             { label: 'Price', value: typeof shipment.price === 'number' ? `NGN ${shipment.price.toLocaleString()}${typeof shipment.list_price === 'number' ? ` (special price · normal NGN ${shipment.list_price.toLocaleString()})` : ''}` : '—' },
           ]} />
+          <CarriersCard shipmentId={orderId} />
         </div>
 
         <div className="w-full lg:w-80 space-y-6">
