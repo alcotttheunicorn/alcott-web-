@@ -9,6 +9,7 @@ import {
 } from '@/lib/analytics/consent';
 import { loadMetaPixel } from '@/lib/analytics/metaPixel';
 import type { CookieConsentChoice } from '@/lib/analytics/consent';
+import { isInApp } from '@/lib/in-app';
 
 
 export function CookieConsent() {
@@ -17,6 +18,8 @@ export function CookieConsent() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    // The Android app has its own privacy settings; no banner and no pixel there.
+    if (isInApp()) return;
     const stored = getCookieConsent();
     setMounted(true);
     setChoice(stored);

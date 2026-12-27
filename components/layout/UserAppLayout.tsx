@@ -17,6 +17,7 @@ import { VerifyPaymentHandler } from '@/components/wallet/verify-payment-handler
 import { TopContactBar } from '@/components/landing/TopContactBar'
 import { LandingHeader } from '@/components/landing/LandingHeader'
 import { Footer } from '@/components/footer'
+import { useInApp } from '@/lib/in-app'
 
 interface HeaderTitleConfig {
   title: string
@@ -52,6 +53,7 @@ function UserAppLayoutInner({
   inboxBadge,
 }: UserAppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const inApp = useInApp()
   const router = useRouter()
   const pathname = usePathname()
   const { user } = useAuth()
@@ -109,6 +111,16 @@ function UserAppLayoutInner({
 
   // Don't paint the app shell while we're bouncing to setup.
   if (forceSetupRedirect) return null
+
+  // Inside the Android app: the app draws the top bar and tabs, so only the page.
+  if (inApp) {
+    return (
+      <div className={`min-h-screen ${contentBgClass}`}>
+        <VerifyPaymentHandler />
+        <main className="pb-6">{children}</main>
+      </div>
+    )
+  }
 
   return (
     <div className={`min-h-screen ${contentBgClass} flex flex-col`}>

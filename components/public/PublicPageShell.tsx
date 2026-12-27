@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TopContactBar } from '@/components/landing/TopContactBar'
 import { LandingHeader } from '@/components/landing/LandingHeader'
 import { Footer } from '@/components/footer'
+import { HideInApp } from '@/components/shared/HideInApp'
 
 interface PublicPageShellProps {
   children: ReactNode
@@ -23,10 +24,12 @@ export function PublicPageShell({ children, kicker, title, heroContent, heroAlig
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#14202E]">
-      <div className="sticky top-0 z-50">
-        <TopContactBar />
-        <LandingHeader />
-      </div>
+      <HideInApp>
+        <div className="sticky top-0 z-50">
+          <TopContactBar />
+          <LandingHeader />
+        </div>
+      </HideInApp>
 
       <main className="flex-1">
         {(title || heroContent) && (
@@ -47,7 +50,7 @@ export function PublicPageShell({ children, kicker, title, heroContent, heroAlig
         {children}
       </main>
 
-      <Footer />
+      <HideInApp><Footer /></HideInApp>
 
       <a
         href="https://wa.me/2349060007571"
