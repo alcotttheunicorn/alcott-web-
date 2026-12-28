@@ -5,11 +5,12 @@ import { Container, CtaBand, LinkCard, SectionHeading } from '@/components/marke
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
 import { LANES, routeLabel } from '@/lib/site/content'
 
-export const metadata: Metadata = pageMeta('Shipping routes worldwide', 'Alcott ships door to door between almost any two countries. Popular routes include the UK, USA, China, Canada, Italy, the Netherlands and Europe, to and from Nigeria.', '/ship')
+export const metadata: Metadata = pageMeta('Shipping routes worldwide', 'Alcott ships door to door between almost any two countries. Popular routes include Europe to the USA, and the UK, USA, China, Canada, Italy, the Netherlands and Europe to and from Nigeria.', '/ship')
 
 export default function ShipPage() {
   const imports = LANES.filter((l) => l.direction === 'import')
   const exports = LANES.filter((l) => l.direction === 'export')
+  const cross = LANES.filter((l) => l.direction === 'cross')
   return (
     <PublicPageShell kicker="Routes" title="Where we ship">
       <section className="pt-14 sm:pt-20">
@@ -32,6 +33,14 @@ export default function ShipPage() {
               {exports.map((l) => <LinkCard key={l.slug} href={`/ship/${l.slug}`} badge={l.flag} title={routeLabel(l)} text={l.description} />)}
             </div>
           </div>
+          {cross.length > 0 && (
+            <div className="mt-16">
+              <SectionHeading kicker="Worldwide" title="Between other countries" text="Door-to-door shipping on routes that never touch Nigeria." />
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {cross.map((l) => <LinkCard key={l.slug} href={`/ship/${l.slug}`} badge={l.flag} title={routeLabel(l)} text={l.description} />)}
+              </div>
+            </div>
+          )}
         </Container>
       </section>
       <CtaBand title="Shipping between other countries?" text="We ship door to door worldwide, by express, air, sea or road. Tell us the origin and destination and we will quote you." message="Hello Alcott, I would like a quote for a route not listed on your site." />

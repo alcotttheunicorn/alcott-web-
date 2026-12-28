@@ -241,7 +241,7 @@ export type Lane = {
   slug: string
   from: string
   to: string
-  direction: 'import' | 'export'
+  direction: 'import' | 'export' | 'cross'
   flag: string
   title: string
   description: string
@@ -312,6 +312,32 @@ function exportLane(slug: string, to: string, flag: string, extra: { popular: st
   }
 }
 
+function crossLane(slug: string, from: string, to: string, flag: string, extra: { intro: string; popular: string[]; tips: string[]; faqs?: Faq[] }): Lane {
+  return {
+    slug,
+    from,
+    to,
+    direction: 'cross',
+    flag,
+    title: `Shipping from ${from} to ${to}`,
+    description: `Door-to-door shipping from ${from} to ${to} by express, air freight, sea freight and road. Collection, export and US import clearance and delivery, coordinated by Alcott.`,
+    intro: extra.intro,
+    modes: [
+      { name: 'Express parcels', text: `Door-to-door express parcels and documents from ${from} to any address in ${to}.` },
+      { name: 'Air freight', text: `Cargo flown from European airports to ${to}, cleared and delivered to the door.` },
+      { name: 'Sea freight', text: `Full and shared containers from European ports to ${to} ports, with clearance and haulage.` },
+      { name: 'Road legs', text: 'Collection by truck across Europe to the port or airport, and trucking to the final door.' },
+    ],
+    popular: extra.popular,
+    tips: extra.tips,
+    faqs: [
+      { q: `How long does shipping from ${from} to ${to} take?`, a: 'Express and air are quickest, sea takes longer. Your quote includes an estimated transit time for your shipment.' },
+      { q: `Will duty or tax be charged in ${to}?`, a: 'It depends on the goods, their value and origin. We tell you what to expect before you ship.' },
+      ...(extra.faqs ?? []),
+    ],
+  }
+}
+
 export const LANES: Lane[] = [
   importLane('uk-to-nigeria', 'the UK', '🇬🇧', { popular: ['Clothing and shoes', 'Electronics and phones', 'Car parts', 'Cosmetics', 'Personal effects'] }),
   importLane('usa-to-nigeria', 'the USA', '🇺🇸', { popular: ['Online orders from US stores', 'Laptops and phones', 'Car parts', 'Medical supplies', 'Personal effects'] }),
@@ -331,6 +357,16 @@ export const LANES: Lane[] = [
   exportLane('nigeria-to-usa', 'the USA', '🇺🇸', { popular: ['Foodstuff', 'Documents', 'Fabrics and clothing', 'Art and crafts'] }),
   exportLane('nigeria-to-canada', 'Canada', '🇨🇦', { popular: ['Foodstuff', 'Documents', 'Clothing', 'Gifts for family'] }),
   exportLane('nigeria-to-europe', 'Europe', '🇪🇺', { popular: ['Parcels to Germany, France, Italy, Poland and more', 'Documents', 'Clothing', 'Commercial samples'] }),
+  crossLane('europe-to-usa', 'Europe', 'the USA', '🇪🇺', {
+    intro: 'Ship from anywhere in Europe to anywhere in the USA with one company. Our partners collect across Europe, we arrange the express, air, sea or road legs and US customs clearance, and deliver to the door.',
+    popular: ['Machinery and spare parts', 'Medical and laboratory supplies', 'Fashion, leather and luxury goods', 'Commercial samples and documents', 'E-commerce stock'],
+    tips: [
+      'Have a commercial invoice with a clear description, value and country of origin for each item.',
+      'US Customs needs the receiver\'s details, and some goods need extra filings or permits (food, medical devices, chemicals). Tell us what you are shipping.',
+      'For goods for resale, decide who pays US duty and fees (DAP or DDP) before you ship.',
+    ],
+    faqs: [{ q: 'Can you collect from several European suppliers?', a: 'Yes. We can collect from suppliers in different countries, consolidate the goods and ship them to the USA together.' }],
+  }),
 ]
 
 export const PUBLIC_PATHS = [
@@ -358,5 +394,5 @@ export function quoteHrefForLane(lane: Lane) {
 /** Short label for a route, e.g. "UK to Nigeria" or "Nigeria to the USA". */
 export function routeLabel(lane: Lane) {
   const strip = (s: string) => s.replace(/^the /, '')
-  return lane.direction === 'import' ? `${strip(lane.from)} to Nigeria` : `Nigeria to ${strip(lane.to)}`
+  return `${strip(lane.from)} to ${strip(lane.to)}`
 }
