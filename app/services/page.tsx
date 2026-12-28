@@ -5,7 +5,7 @@ import { Container, CtaBand, LinkCard } from '@/components/marketing/MarketingBl
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
 import { SERVICES } from '@/lib/site/content'
 
-export const metadata: Metadata = pageMeta('Logistics services: parcels, air and sea freight, customs and delivery', 'Alcott services: international parcel shipping, air freight, sea freight, project cargo, customs clearance in Lagos, last-mile delivery and logistics for business.', '/services')
+export const metadata: Metadata = pageMeta('Logistics services: express, air, sea and road freight worldwide', 'Alcott services: worldwide express and parcel shipping, air freight, sea freight, road freight, project cargo, customs clearance, last-mile delivery and logistics for business.', '/services')
 
 export default function ServicesPage() {
   return (
@@ -14,7 +14,7 @@ export default function ServicesPage() {
       <section className="py-14 sm:py-20">
         <Container>
           <p className="mb-10 max-w-2xl text-lg leading-relaxed text-[#3A4654]">
-            From a single parcel to a shipment of heavy machinery, Alcott handles the collection, freight, customs and delivery, so you deal with one company from start to finish.
+            From a single parcel to a shipment of heavy machinery, Alcott coordinates door-to-door shipping worldwide by express, air, sea or road. We handle collection, freight, customs and delivery, so you deal with one company from start to finish.
           </p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((s) => (

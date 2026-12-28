@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 
 export const runtime = 'edge'
-export const alt = 'Alcott Logistics: ship to and from Nigeria'
+export const alt = 'Alcott Logistics: door-to-door shipping worldwide'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -16,8 +16,8 @@ export default function OpengraphImage() {
           <div style={{ width: 22, height: 22, borderRadius: 11, background: '#E5332A', marginLeft: 6, marginTop: -30 }} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>Ship to and from Nigeria</div>
-          <div style={{ fontSize: 34, marginTop: 24, opacity: 0.9 }}>Parcels · Air & sea freight · Customs clearance · Delivery</div>
+          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>Door-to-door shipping worldwide</div>
+          <div style={{ fontSize: 34, marginTop: 24, opacity: 0.9 }}>Express · Air freight · Sea freight · Road freight</div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, opacity: 0.9 }}>
           <span>www.alcott.com.ng</span>

@@ -24,7 +24,7 @@ const urbanist = Urbanist({
 
 const DEFAULT_TITLE = 'Alcott Logistics | Global Shipping, Freight & Last-Mile Delivery'
 const DEFAULT_DESCRIPTION =
-  'Ship parcels and cargo to and from Nigeria. Instant rates, air and sea freight, customs clearance in Lagos, Shop & Ship and last-mile delivery, with tracking on every shipment.'
+  'Worldwide door-to-door shipping by express, air, sea and road. Instant parcel rates, freight forwarding, customs clearance, Shop & Ship and delivery, with tracking on every shipment.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    'shipping to Nigeria', 'shipping from Nigeria', 'courier Lagos', 'freight forwarder Lagos', 'air freight Nigeria',
-    'sea freight Nigeria', 'customs clearance Lagos', 'shop and ship Nigeria', 'logistics company Lagos', 'last-mile delivery Lagos',
+    'door to door shipping worldwide', 'international courier', 'freight forwarder', 'air freight', 'sea freight', 'road freight',
+    'customs clearance', 'shipping to Nigeria', 'shipping from Nigeria', 'freight forwarder Lagos', 'shop and ship', 'project cargo',
   ],
   openGraph: {
     type: 'website',

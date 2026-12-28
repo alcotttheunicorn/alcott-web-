@@ -244,13 +244,13 @@ const shippingSteps = [
   {
     label: '01 · PICK-UP',
     title: 'We collect from the sender',
-    description: 'From a supplier, business or home. We pick up across Nigeria and through our partners worldwide.',
+    description: 'From a supplier, business or home. We pick up worldwide through our own team and partners.',
     illustration: PickupIllustration,
   },
   {
-    label: '02 · AIR & SEA',
-    title: 'We fly it or sail it',
-    description: 'Air freight, full and shared containers, and RoRo, into Nigeria, out of Nigeria and between countries.',
+    label: '02 · EXPRESS, AIR, SEA & ROAD',
+    title: 'We move it the best way',
+    description: 'Express, air freight, full and shared containers, RoRo and road freight, between almost any two countries.',
     illustration: FreightIllustration,
   },
   {
@@ -269,8 +269,8 @@ const shippingSteps = [
 
 const services = [
   {
-    title: 'Nationwide deliveries',
-    description: 'Fast, reliable deliveries across every state in Nigeria, from same-day drop-offs to scheduled interstate shipping.',
+    title: 'Door-to-door worldwide',
+    description: 'Collection at origin and delivery to the door at destination, anywhere in the world, by express, air, sea or road.',
     icon: Truck,
   },
   {
@@ -281,7 +281,7 @@ const services = [
   },
   {
     title: 'Global freight and customs',
-    description: 'Large cargo by air and sea worldwide, with customs documentation and clearance handled by our team.',
+    description: 'Large cargo by air, sea and road worldwide, with customs documentation and clearance handled by our team.',
     icon: Globe2,
   },
   {
