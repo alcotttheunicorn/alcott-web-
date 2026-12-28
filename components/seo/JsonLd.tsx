@@ -22,7 +22,7 @@ export const organizationLd = {
   image: `${SITE_URL}/opengraph-image`,
   email: EMAIL,
   telephone: PHONE_E164,
-  description: 'International parcel shipping, air and sea freight, project cargo, customs clearance and last-mile delivery in Lagos, Nigeria.',
+  description: 'Worldwide door-to-door shipping by express, air, sea and road: parcels, freight forwarding, project cargo, customs clearance and delivery. Head office in Lagos, Nigeria.',
   address: {
     '@type': 'PostalAddress',
     streetAddress: HEAD_OFFICE.street,

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Alcott Logistics',
     short_name: 'Alcott',
-    description: 'Ship, pay and track parcels and freight to and from Nigeria.',
+    description: 'Ship, pay and track parcels and freight worldwide, door to door.',
     start_url: '/home',
     display: 'standalone',
     background_color: '#ffffff',

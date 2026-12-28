@@ -13,7 +13,7 @@ export function Footer() {
             <img src="/alcott-small.png" alt="Alcott" className="h-10 w-auto" />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#3A4654]">
-            End-to-end logistics for individuals and businesses: international parcel shipping, freight forwarding, customs clearance and last-mile delivery.
+            Door-to-door shipping worldwide for individuals and businesses, by express, air, sea and road, with customs clearance and delivery handled for you.
           </p>
         </div>
         <div>
@@ -31,6 +31,7 @@ export function Footer() {
             <li><Link href="/services/business-logistics" className={linkStyle}>For business</Link></li>
             <li><Link href="/services/air-freight" className={linkStyle}>Air freight</Link></li>
             <li><Link href="/services/sea-freight" className={linkStyle}>Sea freight</Link></li>
+            <li><Link href="/services/road-freight" className={linkStyle}>Road freight</Link></li>
             <li><Link href="/services/customs-clearance" className={linkStyle}>Customs clearance</Link></li>
             <li><Link href="/shop-and-ship" className={linkStyle}>Shop &amp; Ship</Link></li>
             <li><a href="/#quote" className={linkStyle}>Get a quote</a></li>
