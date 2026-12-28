@@ -1,4 +1,4 @@
-import { EMAIL, HEAD_OFFICE, INSTAGRAM, LEGAL_NAME, PHONE_E164, SITE_NAME, SITE_URL, type Faq } from '@/lib/site/content'
+import { EMAIL, FACEBOOK, GOOGLE_MAPS_URL, HEAD_OFFICE, INSTAGRAM, LEGAL_NAME, LINKEDIN, PHONE_E164, SITE_NAME, SITE_URL, type Faq } from '@/lib/site/content'
 
 /** Renders structured data for search engines. Safe in server and client components. */
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
@@ -31,7 +31,8 @@ export const organizationLd = {
     addressCountry: HEAD_OFFICE.country,
   },
   areaServed: 'Worldwide',
-  sameAs: [INSTAGRAM],
+  sameAs: [INSTAGRAM, FACEBOOK, LINKEDIN],
+  hasMap: GOOGLE_MAPS_URL,
   contactPoint: [{ '@type': 'ContactPoint', telephone: PHONE_E164, email: EMAIL, contactType: 'customer service', areaServed: 'NG', availableLanguage: ['English'] }],
 }
 

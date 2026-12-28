@@ -4,7 +4,7 @@ import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Container, SectionHeading } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
-import { EMAIL, INSTAGRAM, OFFICES, PHONE, PHONE_E164, whatsappLink } from '@/lib/site/content'
+import { EMAIL, FACEBOOK, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, INSTAGRAM, LINKEDIN, OFFICES, PHONE, PHONE_E164, whatsappLink } from '@/lib/site/content'
 
 export const metadata: Metadata = pageMeta('Contact Alcott Logistics', `Call ${PHONE}, chat on WhatsApp or email ${EMAIL}. Visit our head office in Yaba, Lagos, or our office at MMA2, Lagos airport.`, '/contact')
 
@@ -50,8 +50,25 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <p className="mt-12 text-[#3A4654]">
-            Follow us on <a href={INSTAGRAM} className="font-bold text-[#4043FF] hover:underline">Instagram @alcottlogistics</a> for updates and offers.
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-[#F3F5FF] p-6 sm:p-8">
+            <div>
+              <p className="text-lg font-bold text-[#14202E]">Shipped with us? Tell others how it went.</p>
+              <p className="mt-1 text-[#3A4654]">A Google review takes a minute and helps other customers find us.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#4043FF] px-6 text-sm font-bold text-white hover:bg-[#3134E0]">
+                <span aria-hidden="true" className="text-[#FFD24D]">★</span> Review us on Google
+              </a>
+              <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full border border-[#D6D9E4] bg-white px-6 text-sm font-bold text-[#14202E] hover:border-[#4043FF] hover:text-[#4043FF]">
+                See us on Google Maps
+              </a>
+            </div>
+          </div>
+
+          <p className="mt-10 text-[#3A4654]">
+            Follow us on <a href={INSTAGRAM} className="font-bold text-[#4043FF] hover:underline">Instagram</a>,{' '}
+            <a href={FACEBOOK} className="font-bold text-[#4043FF] hover:underline">Facebook</a> and{' '}
+            <a href={LINKEDIN} className="font-bold text-[#4043FF] hover:underline">LinkedIn</a> for updates and offers.
           </p>
         </Container>
       </section>

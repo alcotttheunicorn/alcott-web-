@@ -10,6 +10,12 @@ export const PHONE_E164 = '+2349060007571'
 export const EMAIL = 'info@alcott.com.ng'
 export const WHATSAPP = '2349060007571'
 export const INSTAGRAM = 'https://www.instagram.com/alcottlogistics'
+export const FACEBOOK = 'https://www.facebook.com/alcottlogistics/'
+export const LINKEDIN = 'https://ng.linkedin.com/company/alcott-courier-and-logistics-limited'
+export const GOOGLE_PLACE_ID = 'ChIJV13eCH-MOxARwtD7vXUGEEA'
+/** Opens Google's "write a review" box for Alcott's Business Profile. */
+export const GOOGLE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`
+export const GOOGLE_MAPS_URL = `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}`
 
 export const HEAD_OFFICE = {
   name: 'Head office',
