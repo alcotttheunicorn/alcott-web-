@@ -10,6 +10,12 @@ export const PHONE_E164 = '+2349060007571'
 export const EMAIL = 'info@alcott.com.ng'
 export const WHATSAPP = '2349060007571'
 export const INSTAGRAM = 'https://www.instagram.com/alcottlogistics'
+export const FACEBOOK = 'https://www.facebook.com/alcottlogistics/'
+export const LINKEDIN = 'https://ng.linkedin.com/company/alcott-courier-and-logistics-limited'
+export const GOOGLE_PLACE_ID = 'ChIJV13eCH-MOxARwtD7vXUGEEA'
+/** Opens Google's "write a review" box for Alcott's Business Profile. */
+export const GOOGLE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`
+export const GOOGLE_MAPS_URL = `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}`
 
 export const HEAD_OFFICE = {
   name: 'Head office',
@@ -225,6 +231,12 @@ export const SERVICES: Service[] = [
   },
 ]
 
+/** Link to the quote form with the service picked for a service page. */
+export function quoteHrefForService(slug: string) {
+  const map: Record<string, string> = { 'air-freight': 'air', 'sea-freight': 'sea', 'road-freight': 'road', 'international-shipping': 'express' }
+  return `/quote?service=${map[slug] ?? 'unsure'}`
+}
+
 export type Lane = {
   slug: string
   from: string
@@ -332,9 +344,16 @@ export const PUBLIC_PATHS = [
   '/help',
   '/about',
   '/contact',
+  '/quote',
   '/terms',
   '/policies',
 ]
+
+/** Link to the quote form with a route's origin and destination filled in. */
+export function quoteHrefForLane(lane: Lane) {
+  const strip = (s: string) => s.replace(/^the /, '')
+  return `/quote?from=${encodeURIComponent(strip(lane.from))}&to=${encodeURIComponent(strip(lane.to))}`
+}
 
 /** Short label for a route, e.g. "UK to Nigeria" or "Nigeria to the USA". */
 export function routeLabel(lane: Lane) {

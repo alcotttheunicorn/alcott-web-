@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CookiePreferencesLink } from '@/components/analytics/CookiePreferencesLink'
-import { LANES, routeLabel } from '@/lib/site/content'
+import { FACEBOOK, GOOGLE_REVIEW_URL, INSTAGRAM, LANES, LINKEDIN, routeLabel } from '@/lib/site/content'
 
 const linkStyle = 'text-sm text-[#3A4654] transition-colors hover:text-[#4043FF]'
 
@@ -34,7 +34,8 @@ export function Footer() {
             <li><Link href="/services/road-freight" className={linkStyle}>Road freight</Link></li>
             <li><Link href="/services/customs-clearance" className={linkStyle}>Customs clearance</Link></li>
             <li><Link href="/shop-and-ship" className={linkStyle}>Shop &amp; Ship</Link></li>
-            <li><a href="/#quote" className={linkStyle}>Get a quote</a></li>
+            <li><Link href="/quote" className={linkStyle}>Request a freight quote</Link></li>
+            <li><a href="/#quote" className={linkStyle}>Check parcel rates</a></li>
             <li><Link href="/search" className={linkStyle}>Track a shipment</Link></li>
           </ul>
         </div>
@@ -54,7 +55,16 @@ export function Footer() {
             <li><a href="tel:+2349060007571" className={linkStyle}>+234 906 000 7571</a></li>
             <li><a href="mailto:info@alcott.com.ng" className={linkStyle}>info@alcott.com.ng</a></li>
             <li className="leading-relaxed">Suite 13, Departure Hall, Mobolaji Johnson Train Station, Alagomeji, Yaba, Lagos</li>
-            <li><a href="https://www.instagram.com/alcottlogistics" className={linkStyle}>Instagram @alcottlogistics</a></li>
+            <li className="flex flex-wrap gap-x-4 gap-y-2">
+              <a href={INSTAGRAM} className={linkStyle}>Instagram</a>
+              <a href={FACEBOOK} className={linkStyle}>Facebook</a>
+              <a href={LINKEDIN} className={linkStyle}>LinkedIn</a>
+            </li>
+            <li>
+              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-[#D6D9E4] px-3 py-1.5 text-sm font-bold text-[#14202E] transition-colors hover:border-[#4043FF] hover:text-[#4043FF]">
+                <span aria-hidden="true" className="text-[#F5B400]">★</span> Review us on Google
+              </a>
+            </li>
           </ul>
         </div>
       </div>

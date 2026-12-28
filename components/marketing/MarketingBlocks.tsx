@@ -26,20 +26,26 @@ export function Breadcrumbs({ items }: { items: { name: string; path: string }[]
   )
 }
 
-export function QuoteButtons({ message, light = false }: { message: string; light?: boolean }) {
+export function QuoteButtons({ message, light = false, quoteHref = '/quote' }: { message: string; light?: boolean; quoteHref?: string }) {
   return (
     <div className="flex flex-wrap gap-3">
       <Link
-        href="/#quote"
+        href={quoteHref}
         className={`inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-bold transition-colors ${light ? 'bg-white text-[#4043FF] hover:bg-[#EEF0FF]' : 'bg-[#4043FF] text-white hover:bg-[#3134E0]'}`}
       >
-        Check rates <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        Request a quote <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+      <Link
+        href="/#quote"
+        className={`inline-flex h-12 items-center gap-2 rounded-full border px-6 text-sm font-bold transition-colors ${light ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#D6D9E4] text-[#14202E] hover:border-[#4043FF] hover:text-[#4043FF]'}`}
+      >
+        Check parcel rates
       </Link>
       <a
         href={whatsappLink(message)}
         className={`inline-flex h-12 items-center gap-2 rounded-full border px-6 text-sm font-bold transition-colors ${light ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#D6D9E4] text-[#14202E] hover:border-[#4043FF] hover:text-[#4043FF]'}`}
       >
-        <MessageCircle className="h-4 w-4" aria-hidden="true" /> Get a quote on WhatsApp
+        <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp us
       </a>
     </div>
   )
@@ -99,7 +105,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
   )
 }
 
-export function CtaBand({ title, text, message }: { title: string; text: string; message: string }) {
+export function CtaBand({ title, text, message, quoteHref }: { title: string; text: string; message: string; quoteHref?: string }) {
   return (
     <section className="py-14 sm:py-20">
       <Container>
@@ -107,7 +113,7 @@ export function CtaBand({ title, text, message }: { title: string; text: string;
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
           <p className="mt-3 max-w-2xl text-white/85">{text}</p>
           <div className="mt-7">
-            <QuoteButtons message={message} light />
+            <QuoteButtons message={message} light quoteHref={quoteHref} />
           </div>
         </div>
       </Container>

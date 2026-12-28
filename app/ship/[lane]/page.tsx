@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Breadcrumbs, CheckList, Container, CtaBand, FaqList, LinkCard, QuoteButtons, SectionHeading } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd, faqLd, serviceLd } from '@/components/seo/JsonLd'
-import { LANES, SERVICES } from '@/lib/site/content'
+import { LANES, SERVICES, quoteHrefForLane } from '@/lib/site/content'
 
 type Props = { params: { lane: string } }
 
@@ -36,7 +36,7 @@ export default function LanePage({ params }: Props) {
       heroContent={
         <>
           <p className="max-w-2xl text-lg leading-relaxed text-[#3A4654]">{lane.intro}</p>
-          <div className="mt-7"><QuoteButtons message={message} /></div>
+          <div className="mt-7"><QuoteButtons message={message} quoteHref={quoteHrefForLane(lane)} /></div>
         </>
       }
     >
@@ -96,7 +96,7 @@ export default function LanePage({ params }: Props) {
         </section>
       )}
 
-      <CtaBand title={`Ship from ${lane.from} to ${lane.to} today`} text="Check parcel rates instantly, or message us on WhatsApp with the details for a freight quote." message={message} />
+      <CtaBand title={`Ship from ${lane.from} to ${lane.to} today`} text="Request a freight quote online, check parcel rates instantly, or message us on WhatsApp." message={message} quoteHref={quoteHrefForLane(lane)} />
     </PublicPageShell>
   )
 }
