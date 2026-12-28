@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { CookiePreferencesLink } from '@/components/analytics/CookiePreferencesLink'
+import { LANES, routeLabel } from '@/lib/site/content'
 
 const linkStyle = 'text-sm text-[#3A4654] transition-colors hover:text-[#4043FF]'
 
@@ -18,15 +19,19 @@ export function Footer() {
         <div>
           <h2 className="mb-4 text-base font-bold text-[#14202E]">Company</h2>
           <ul className="space-y-3">
-            <li><a href="/#services" className={linkStyle}>About Alcott</a></li>
-            <li><a href="/#services" className={linkStyle}>Our services</a></li>
-            <li><a href="mailto:info@alcott.com.ng" className={linkStyle}>Contact us</a></li>
+            <li><Link href="/about" className={linkStyle}>About Alcott</Link></li>
+            <li><Link href="/services" className={linkStyle}>Our services</Link></li>
+            <li><Link href="/ship" className={linkStyle}>Shipping routes</Link></li>
+            <li><Link href="/contact" className={linkStyle}>Contact us</Link></li>
           </ul>
         </div>
         <div>
           <h2 className="mb-4 text-base font-bold text-[#14202E]">Services</h2>
           <ul className="space-y-3">
-            <li><a href="/#services" className={linkStyle}>For business</a></li>
+            <li><Link href="/services/business-logistics" className={linkStyle}>For business</Link></li>
+            <li><Link href="/services/air-freight" className={linkStyle}>Air freight</Link></li>
+            <li><Link href="/services/sea-freight" className={linkStyle}>Sea freight</Link></li>
+            <li><Link href="/services/customs-clearance" className={linkStyle}>Customs clearance</Link></li>
             <li><Link href="/shop-and-ship" className={linkStyle}>Shop &amp; Ship</Link></li>
             <li><a href="/#quote" className={linkStyle}>Get a quote</a></li>
             <li><Link href="/search" className={linkStyle}>Track a shipment</Link></li>
@@ -47,6 +52,17 @@ export function Footer() {
             <li><a href="tel:+2349060007571" className={linkStyle}>+234 906 000 7571</a></li>
             <li><a href="mailto:info@alcott.com.ng" className={linkStyle}>info@alcott.com.ng</a></li>
             <li className="leading-relaxed">Suite 13, Departure Hall, Mobolaji Johnson Train Station, Alagomeji, Yaba, Lagos</li>
+            <li><a href="https://www.instagram.com/alcottlogistics" className={linkStyle}>Instagram @alcottlogistics</a></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-[#EEF0F5]">
+        <div className="mx-auto max-w-[1200px] px-5 py-6 sm:px-8 lg:px-10">
+          <h2 className="mb-3 text-sm font-bold text-[#14202E]">Popular routes</h2>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {LANES.map((lane) => (
+              <li key={lane.slug}><Link href={`/ship/${lane.slug}`} className={linkStyle}>{routeLabel(lane)}</Link></li>
+            ))}
           </ul>
         </div>
       </div>

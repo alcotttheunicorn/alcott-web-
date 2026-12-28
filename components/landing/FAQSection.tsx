@@ -7,6 +7,7 @@ import {
     AccordionTrigger,
 } from '@/components/ui/accordion'
 import Image from 'next/image'
+import { JsonLd, faqLd } from '@/components/seo/JsonLd'
 
 const FAQ_ITEMS = [
     {
@@ -41,7 +42,8 @@ const FAQ_ITEMS = [
 
 export function FAQSection() {
     return (
-        <section className="bg-white py-16 sm:py-24">
+        <section id="faq" className="bg-white py-16 sm:py-24">
+            <JsonLd data={faqLd(FAQ_ITEMS.map((item) => ({ q: item.question, a: item.answer })))} />
             <div className="mx-auto grid max-w-[1200px] items-start gap-10 px-5 sm:px-8 lg:grid-cols-[360px_1fr] lg:gap-16 lg:px-10">
                 <div className="relative mx-auto flex min-h-[280px] w-full max-w-sm items-center justify-center sm:min-h-[360px]">
                     <div className="absolute h-48 w-48 rounded-full bg-[#E5332A] sm:h-64 sm:w-64" aria-hidden="true" />
