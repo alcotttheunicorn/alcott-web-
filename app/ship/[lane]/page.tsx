@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/site/meta'
 import { notFound } from 'next/navigation'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Breadcrumbs, CheckList, Container, CtaBand, FaqList, LinkCard, QuoteButtons, SectionHeading } from '@/components/marketing/MarketingBlocks'
@@ -16,12 +17,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Props): Metadata {
   const lane = LANES.find((l) => l.slug === params.lane)
   if (!lane) return {}
-  return {
-    title: lane.title,
-    description: lane.description,
-    alternates: { canonical: `/ship/${lane.slug}` },
-    openGraph: { title: lane.title, description: lane.description, url: `/ship/${lane.slug}` },
-  }
+  return pageMeta(lane.title, lane.description, `/ship/${lane.slug}`)
 }
 
 export default function LanePage({ params }: Props) {

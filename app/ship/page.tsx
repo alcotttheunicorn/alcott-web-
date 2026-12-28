@@ -1,14 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/site/meta'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Container, CtaBand, LinkCard, SectionHeading } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
 import { LANES, routeLabel } from '@/lib/site/content'
 
-export const metadata: Metadata = {
-  title: 'Shipping routes to and from Nigeria',
-  description: 'Ship to Nigeria from the UK, USA, China, Canada, Italy and the Netherlands, or send from Nigeria to the UK, USA, Canada and Europe with Alcott.',
-  alternates: { canonical: '/ship' },
-}
+export const metadata: Metadata = pageMeta('Shipping routes to and from Nigeria', 'Ship to Nigeria from the UK, USA, China, Canada, Italy and the Netherlands, or send from Nigeria to the UK, USA, Canada and Europe with Alcott.', '/ship')
 
 export default function ShipPage() {
   const imports = LANES.filter((l) => l.direction === 'import')

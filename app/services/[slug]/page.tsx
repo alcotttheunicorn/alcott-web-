@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/site/meta'
 import { notFound } from 'next/navigation'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Breadcrumbs, CheckList, Container, CtaBand, FaqList, LinkCard, QuoteButtons, SectionHeading, Steps } from '@/components/marketing/MarketingBlocks'
@@ -16,12 +17,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Props): Metadata {
   const service = SERVICES.find((s) => s.slug === params.slug)
   if (!service) return {}
-  return {
-    title: service.title,
-    description: service.description,
-    alternates: { canonical: `/services/${service.slug}` },
-    openGraph: { title: service.title, description: service.description, url: `/services/${service.slug}` },
-  }
+  return pageMeta(service.title, service.description, `/services/${service.slug}`)
 }
 
 export default function ServicePage({ params }: Props) {

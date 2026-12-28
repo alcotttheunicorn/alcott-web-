@@ -1,15 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/site/meta'
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Container, SectionHeading } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
 import { EMAIL, INSTAGRAM, OFFICES, PHONE, PHONE_E164, whatsappLink } from '@/lib/site/content'
 
-export const metadata: Metadata = {
-  title: 'Contact Alcott Logistics',
-  description: `Call ${PHONE}, chat on WhatsApp or email ${EMAIL}. Visit our head office in Yaba, Lagos, or our office at MMA2, Lagos airport.`,
-  alternates: { canonical: '/contact' },
-}
+export const metadata: Metadata = pageMeta('Contact Alcott Logistics', `Call ${PHONE}, chat on WhatsApp or email ${EMAIL}. Visit our head office in Yaba, Lagos, or our office at MMA2, Lagos airport.`, '/contact')
 
 export default function ContactPage() {
   const channels = [

@@ -1,14 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/site/meta'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Container, CtaBand, LinkCard } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
 import { SERVICES } from '@/lib/site/content'
 
-export const metadata: Metadata = {
-  title: 'Logistics services: parcels, air and sea freight, customs and delivery',
-  description: 'Alcott services: international parcel shipping, air freight, sea freight, project cargo, customs clearance in Lagos, last-mile delivery and logistics for business.',
-  alternates: { canonical: '/services' },
-}
+export const metadata: Metadata = pageMeta('Logistics services: parcels, air and sea freight, customs and delivery', 'Alcott services: international parcel shipping, air freight, sea freight, project cargo, customs clearance in Lagos, last-mile delivery and logistics for business.', '/services')
 
 export default function ServicesPage() {
   return (

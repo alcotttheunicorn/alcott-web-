@@ -42,8 +42,9 @@ export const metadata: Metadata = {
     url: '/',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
+    images: ['/opengraph-image'],
   },
-  twitter: { card: 'summary_large_image', title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, images: ['/opengraph-image'] },
   formatDetection: { telephone: false },
 }
 

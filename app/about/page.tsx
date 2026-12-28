@@ -1,14 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/site/meta'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { CheckList, Container, CtaBand, LinkCard, SectionHeading } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd } from '@/components/seo/JsonLd'
 import { LEGAL_NAME, SERVICES } from '@/lib/site/content'
 
-export const metadata: Metadata = {
-  title: 'About Alcott Logistics',
-  description: 'Alcott is a Lagos-based logistics company: one place for parcels, freight, project cargo, customs clearance and last-mile delivery for individuals and businesses.',
-  alternates: { canonical: '/about' },
-}
+export const metadata: Metadata = pageMeta('About Alcott Logistics', 'Alcott is a Lagos-based logistics company: one place for parcels, freight, project cargo, customs clearance and last-mile delivery for individuals and businesses.', '/about')
 
 export default function AboutPage() {
   return (
