@@ -42,7 +42,8 @@ export function Footer() {
           <h2 className="mb-4 text-base font-bold text-[#14202E]">Help</h2>
           <ul className="space-y-3">
             <li><Link href="/help" className={linkStyle}>Customer support</Link></li>
-            <li><Link href="/help#guides" className={linkStyle}>Shipping guides</Link></li>
+            <li><Link href="/guides" className={linkStyle}>Shipping guides</Link></li>
+            <li><Link href="/duty-calculator" className={linkStyle}>Import duty calculator</Link></li>
             <li><Link href="/terms" className={linkStyle}>Terms and conditions</Link></li>
             <li><Link href="/policies" className={linkStyle}>Privacy policy</Link></li>
           </ul>
