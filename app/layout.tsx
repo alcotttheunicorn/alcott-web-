@@ -8,6 +8,8 @@ import { CookieConsent } from '@/components/analytics/CookieConsent'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { CurrencyProvider } from '@/components/providers/currency-provider'
 import { AuthHydrator } from '@/components/providers/auth-hydrator'
+import { JsonLd, organizationLd, websiteLd } from '@/components/seo/JsonLd'
+import { SITE_NAME, SITE_URL } from '@/lib/site/content'
 import './globals.css'
 
 // Import Urbanist font from Google Fonts with fallback
@@ -20,15 +22,36 @@ const urbanist = Urbanist({
   fallback: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
 });
 
+const DEFAULT_TITLE = 'Alcott Logistics | Global Shipping, Freight & Last-Mile Delivery'
+const DEFAULT_DESCRIPTION =
+  'Ship parcels and cargo to and from Nigeria. Instant rates, air and sea freight, customs clearance in Lagos, Shop & Ship and last-mile delivery, with tracking on every shipment.'
+
 export const metadata: Metadata = {
-  title: 'Alcott Logistics | Global Shipping, Freight & Last-Mile Delivery',
-  description: 'Ship and track packages worldwide with Alcott.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: DEFAULT_TITLE, template: '%s | Alcott Logistics' },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'shipping to Nigeria', 'shipping from Nigeria', 'courier Lagos', 'freight forwarder Lagos', 'air freight Nigeria',
+    'sea freight Nigeria', 'customs clearance Lagos', 'shop and ship Nigeria', 'logistics company Lagos', 'last-mile delivery Lagos',
+  ],
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_NG',
+    url: '/',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: { card: 'summary_large_image', title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  themeColor: '#4043FF',
 }
 
 export default function RootLayout({
@@ -38,11 +61,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        {/* Urbanist font fallback for SSR */}
-        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-      </head>
       <body className={urbanist.className}>
+        <JsonLd data={[organizationLd, websiteLd]} />
         <QueryProvider>
           <CurrencyProvider>
             <AuthHydrator>

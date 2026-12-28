@@ -13,6 +13,7 @@ const navigation = [
     { label: 'Home', href: '/' },
     { label: 'Ship', href: '/#quote' },
     { label: 'Track', href: '/search' },
+    { label: 'Services', href: '/services' },
     { label: 'Help', href: '/help' },
     { label: 'Shop & Ship', href: '/shop-and-ship' },
 ]

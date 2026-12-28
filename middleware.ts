@@ -17,6 +17,12 @@ const publicRoutes = [
   '/help',
   '/rider', // The rider app checks its own sign-in
   '/app-session', // The Android app signs the customer in here, then opens the page
+  '/services',
+  '/ship',
+  '/about',
+  '/contact',
+  '/opengraph-image', // Share picture for links (no dot in the path, so the matcher sees it)
+  '/twitter-image',
   '/(auth)',
 ]
 
