@@ -53,6 +53,18 @@ export default function ServicePage({ params }: Props) {
         </Container>
       </section>
 
+      {service.slug === 'customs-clearance' && (
+        <Container className="pb-10">
+          <a href="/duty-calculator" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#4043FF] bg-[#F3F5FF] p-6 hover:bg-[#EEF0FF]">
+            <span>
+              <span className="block text-lg font-bold text-[#14202E]">Importing into Nigeria? Estimate your duty</span>
+              <span className="block text-sm text-[#3A4654]">Our free calculator works it out the same way Customs does on a PAAR.</span>
+            </span>
+            <span className="text-sm font-bold text-[#4043FF]">Open the duty calculator →</span>
+          </a>
+        </Container>
+      )}
+
       <section className="bg-[#F7F8FC] py-14 sm:py-20">
         <Container>
           <SectionHeading kicker="How it works" title={`${service.name} with Alcott`} />

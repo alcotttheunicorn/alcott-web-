@@ -21,6 +21,8 @@ const publicRoutes = [
   '/ship',
   '/about',
   '/contact',
+  '/guides',
+  '/duty-calculator',
   '/opengraph-image', // Share picture for links (no dot in the path, so the matcher sees it)
   '/twitter-image',
   '/(auth)',
