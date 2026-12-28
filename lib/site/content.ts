@@ -231,6 +231,12 @@ export const SERVICES: Service[] = [
   },
 ]
 
+/** Link to the quote form with the service picked for a service page. */
+export function quoteHrefForService(slug: string) {
+  const map: Record<string, string> = { 'air-freight': 'air', 'sea-freight': 'sea', 'road-freight': 'road', 'international-shipping': 'express' }
+  return `/quote?service=${map[slug] ?? 'unsure'}`
+}
+
 export type Lane = {
   slug: string
   from: string
@@ -338,9 +344,16 @@ export const PUBLIC_PATHS = [
   '/help',
   '/about',
   '/contact',
+  '/quote',
   '/terms',
   '/policies',
 ]
+
+/** Link to the quote form with a route's origin and destination filled in. */
+export function quoteHrefForLane(lane: Lane) {
+  const strip = (s: string) => s.replace(/^the /, '')
+  return `/quote?from=${encodeURIComponent(strip(lane.from))}&to=${encodeURIComponent(strip(lane.to))}`
+}
 
 /** Short label for a route, e.g. "UK to Nigeria" or "Nigeria to the USA". */
 export function routeLabel(lane: Lane) {

@@ -34,7 +34,8 @@ export function Footer() {
             <li><Link href="/services/road-freight" className={linkStyle}>Road freight</Link></li>
             <li><Link href="/services/customs-clearance" className={linkStyle}>Customs clearance</Link></li>
             <li><Link href="/shop-and-ship" className={linkStyle}>Shop &amp; Ship</Link></li>
-            <li><a href="/#quote" className={linkStyle}>Get a quote</a></li>
+            <li><Link href="/quote" className={linkStyle}>Request a freight quote</Link></li>
+            <li><a href="/#quote" className={linkStyle}>Check parcel rates</a></li>
             <li><Link href="/search" className={linkStyle}>Track a shipment</Link></li>
           </ul>
         </div>

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { PublicPageShell } from '@/components/public/PublicPageShell'
 import { Breadcrumbs, CheckList, Container, CtaBand, FaqList, LinkCard, QuoteButtons, SectionHeading, Steps } from '@/components/marketing/MarketingBlocks'
 import { JsonLd, breadcrumbLd, faqLd, serviceLd } from '@/components/seo/JsonLd'
-import { LANES, SERVICES, routeLabel } from '@/lib/site/content'
+import { LANES, SERVICES, quoteHrefForService, routeLabel } from '@/lib/site/content'
 
 type Props = { params: { slug: string } }
 
@@ -33,7 +33,7 @@ export default function ServicePage({ params }: Props) {
       heroContent={
         <>
           <p className="max-w-2xl text-lg leading-relaxed text-[#3A4654]">{service.intro}</p>
-          <div className="mt-7"><QuoteButtons message={service.quoteMessage} /></div>
+          <div className="mt-7"><QuoteButtons message={service.quoteMessage} quoteHref={quoteHrefForService(service.slug)} /></div>
         </>
       }
     >
@@ -104,7 +104,7 @@ export default function ServicePage({ params }: Props) {
         </Container>
       </section>
 
-      <CtaBand title="Ready to ship?" text="Check parcel rates instantly, or send us the details on WhatsApp for a freight quote." message={service.quoteMessage} />
+      <CtaBand title="Ready to ship?" text="Request a freight quote online, check parcel rates instantly, or message us on WhatsApp." message={service.quoteMessage} quoteHref={quoteHrefForService(service.slug)} />
     </PublicPageShell>
   )
 }
