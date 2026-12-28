@@ -31,7 +31,7 @@ export default function LanePage({ params }: Props) {
 
   return (
     <PublicPageShell
-      kicker={lane.direction === 'import' ? 'Ship to Nigeria' : 'Ship from Nigeria'}
+      kicker={lane.direction === 'import' ? 'Ship to Nigeria' : lane.direction === 'export' ? 'Ship from Nigeria' : 'Worldwide route'}
       title={`${lane.flag} ${lane.title}`}
       heroContent={
         <>
