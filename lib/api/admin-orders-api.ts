@@ -35,6 +35,8 @@ export interface AdminOrderInput {
   pickup_instructions?: string
   special_price?: { price?: number; discount_percent?: number; note: string }
   pay_from_wallet?: boolean
+  /** The customer's unfinished booking this order finishes */
+  draft_id?: string
 }
 
 export const adminOrdersApi = {

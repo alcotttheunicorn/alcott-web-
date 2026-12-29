@@ -204,6 +204,16 @@ function DraftDrawer({ id, onClose }: { id: string; onClose: () => void }) {
               ['Insurance', f.extras?.insured ? 'Wanted' : 'No'],
               ['Pays by', f.payment_method === 'card' ? 'Card' : 'Wallet'],
             ])}
+            <div className="sticky bottom-0 -mx-6 mt-6 border-t border-[#EEF0F5] bg-white px-6 py-4">
+              {d?.completed_shipment_id ? (
+                <Link href={`/admin/orders/${d.completed_shipment_id}`} className="flex h-11 w-full items-center justify-center rounded-full border border-[#D6D9E4] text-sm font-bold text-[#14202E] hover:border-[#4043FF]">Booked: open the order</Link>
+              ) : (
+                <>
+                  <Link href={`/admin/orders/new?draft=${id}`} className="flex h-11 w-full items-center justify-center rounded-full bg-[#4043FF] text-sm font-bold text-white hover:bg-[#3134E0]">Finish this booking for the customer</Link>
+                  <p className="mt-2 text-center text-xs text-[#5B6675]">Opens the order form filled in. Add what&apos;s missing, then charge their wallet or let them pay in the app.</p>
+                </>
+              )}
+            </div>
           </>
         )}
       </aside>
