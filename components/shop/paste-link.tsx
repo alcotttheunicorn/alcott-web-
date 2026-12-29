@@ -87,11 +87,11 @@ export function PasteLink({
             className={`h-12 w-full rounded-full pl-11 pr-4 text-[15px] outline-none ${dark ? 'bg-white/10 text-white placeholder:text-white/50 ring-1 ring-white/20 focus:ring-white/50' : 'border border-[#E6E8EE] bg-white text-[#14202E] focus:border-[#3D47F2] focus:ring-4 focus:ring-[#3D47F2]/10'}`}
           />
         </div>
-        <button type="submit" disabled={busy || !url.trim()} className={`flex h-12 items-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60 ${dark ? 'bg-white text-[#14202E] hover:bg-white/90' : 'bg-[#14202E] text-white hover:bg-[#3D47F2]'}`}>
+        <button type="submit" disabled={busy || !url.trim()} className={`flex h-12 items-center gap-2 rounded-full px-5 font-semibold disabled:opacity-60 ${dark ? 'bg-white text-[#4043FF] hover:bg-white/90' : 'bg-[#14202E] text-white hover:bg-[#3D47F2]'}`}>
           {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null} Add
         </button>
       </form>
-      {error ? <p className={`mt-2 text-sm ${dark ? 'text-[#FFB4AB]' : 'text-[#B42318]'}`} role="alert">{error}</p> : null}
+      {error ? <p className={`mt-2 text-sm ${dark ? 'text-[#FFE1DD]' : 'text-[#B42318]'}`} role="alert">{error}</p> : null}
       {info ? (
         <LinkSheet
           info={info}

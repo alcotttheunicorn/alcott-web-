@@ -151,7 +151,7 @@ function NavList({ pathname, onNavigate, canView, counts }: { pathname: string; 
 function Brand() {
   return (
     <div className="flex h-[72px] flex-none items-center border-b border-white/15 px-[26px]">
-      <Link href="/admin/monitor" aria-label="Alcott admin home">
+      <Link href="/" aria-label="Alcott home">
         <img src="/alcott-white-logo-sidebar-home.png" alt="Alcott" className="h-[34px] w-auto" />
       </Link>
       <span className="ml-2.5 rounded-md bg-white/15 px-[7px] py-[3px] text-[11px] font-bold tracking-[1px]">ADMIN</span>
