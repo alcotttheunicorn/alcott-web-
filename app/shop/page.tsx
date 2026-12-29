@@ -197,10 +197,13 @@ function ShopContent() {
           </div>
         </section>
       ) : (
-        <section className="mb-8 overflow-hidden rounded-[32px] bg-[#14202E] px-5 py-8 text-white sm:px-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF8A80]">Shop &amp; Ship</p>
+        <section className="relative mb-8 overflow-hidden rounded-[32px] bg-[#4043FF] px-5 py-8 text-white sm:px-10 sm:py-12">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/[0.07]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 right-24 h-64 w-64 rounded-full bg-white/[0.05]" />
+          <div className="relative">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/80">Shop &amp; Ship</p>
           <h1 className="mt-2 max-w-2xl text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">The world&apos;s stores, delivered to your door.</h1>
-          <p className="mt-3 max-w-xl text-[15px] text-white/75">Shop {regionInfo?.label ?? 'US, UK and China'} stores and pay one naira total. We buy, ship, clear customs and deliver.</p>
+          <p className="mt-3 max-w-xl text-[15px] text-white/85">Shop {regionInfo?.label ?? 'US, UK and China'} stores and pay one naira total. We buy, ship, clear customs and deliver.</p>
           <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
             <label htmlFor="shop-q" className="sr-only">Search all stores</label>
             <div className="relative flex-1">
@@ -210,11 +213,12 @@ function ShopContent() {
             <button type="submit" className="h-14 rounded-full bg-[#E5332A] px-6 font-bold text-white hover:bg-[#C82920]">Search</button>
           </form>
           {config.data?.link_enabled ? (
-            <div className="mt-6 max-w-2xl border-t border-white/10 pt-5">
+            <div className="mt-6 max-w-2xl border-t border-white/20 pt-5">
               <p className="mb-2 text-sm font-semibold text-white">Shopping on another website? Paste the item&apos;s link and we&apos;ll buy it for you.</p>
               <PasteLink variant="dark" rates={rates} onAdded={setToast} initialUrl={linkParam} autoRead={Boolean(linkParam)} />
             </div>
           ) : null}
+          </div>
         </section>
       )}
 
