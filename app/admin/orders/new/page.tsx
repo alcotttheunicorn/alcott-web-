@@ -10,6 +10,8 @@ import { apiErrorMessage } from '@/lib/api/dashboard-api'
 import { getCategories } from '@/lib/api/shipment-api'
 import { useProfile } from '@/hooks/use-profile'
 import { adminOrdersApi, PICKUP_WINDOWS, type AdminOrderInput, type OrderCustomer } from '@/lib/api/admin-orders-api'
+import { adminGetShipmentDraft, type ShipmentDraftData } from '@/lib/api/shipment-drafts-api'
+import type { ShipmentContact, ShipmentPackage } from '@/lib/types/shipment-types'
 
 const EMPTY = {
   sender_name: '', sender_phone_number: '', sender_email: '', sender_city: '', sender_address: '',
@@ -40,6 +42,59 @@ export default function AdminNewOrderPage() {
   const [pay, setPay] = useState<'unpaid' | 'wallet'>('unpaid')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [draft, setDraft] = useState<{ id: string; name: string } | null>(null)
+  const [valueCurrency, setValueCurrency] = useState('NGN')
+
+  // Opened from Admin → Unfinished bookings (?draft=<id>): fill the form from the customer's saved booking.
+  useEffect(() => {
+    let id = ''
+    try { id = new URLSearchParams(window.location.search).get('draft') || '' } catch { /* ignore */ }
+    if (!id) return
+    let cancelled = false
+    ;(async () => {
+      setBusy('draft')
+      try {
+        const d = await adminGetShipmentDraft(id)
+        if (cancelled) return
+        if (d.completed_at) {
+          setError('This booking has already been finished.')
+          return
+        }
+        const s: Partial<ShipmentContact> = d.data?.sender ?? {}
+        const r: Partial<ShipmentContact> = d.data?.receiver ?? {}
+        const p: Partial<ShipmentPackage> = d.data?.package ?? {}
+        const x: ShipmentDraftData['extras'] = d.data?.extras ?? {}
+        const addr = (c: { address?: string; addressDetails?: string }) => [c.address, c.addressDetails].filter((v) => v && String(v).trim()).join(', ')
+        const kg = p.weight ? (p.weightUnit === 'lb' ? Math.round(Number(p.weight) * 0.45359237 * 100) / 100 : Number(p.weight)) : null
+        const cm = (v?: string) => (v ? String(p.dimensionUnit === 'in' ? Math.round(Number(v) * 2.54 * 10) / 10 : Number(v)) : '')
+        const today = new Date().toISOString().slice(0, 10)
+        const name = [d.user.first_name, d.user.last_name].filter(Boolean).join(' ') || d.user.email
+        setF((prev) => ({
+          ...prev,
+          sender_name: s.name || '', sender_phone_number: s.phone || '', sender_email: s.email || '', sender_city: s.city || '', sender_address: addr(s),
+          receiver_name: r.name || '', receiver_phone_number: r.phone || '', receiver_email: r.email || '', receiver_city: r.city || '', receiver_address: addr(r),
+          package_category: p.category || '', package_description: p.description || '',
+          package_weight: kg ? String(kg) : '', package_length: cm(p.length), package_width: cm(p.width), package_height: cm(p.height),
+          shipment_value: p.declaredValue || '',
+          insured: Boolean(x.insured),
+          // A pick-up date that has passed is left for you to choose again.
+          pickup_date: x.pickupDate && x.pickupDate >= today ? x.pickupDate : '',
+          pickup_window: x.pickupDate && x.pickupDate >= today ? x.pickupWindow || '' : '',
+          pickup_instructions: x.pickupInstructions || '',
+        }))
+        if (p.declaredValueCurrency) setValueCurrency(p.declaredValueCurrency)
+        setDraft({ id: d.id, name })
+        const matches = await adminOrdersApi.findCustomers(d.user.email).catch(() => [] as OrderCustomer[])
+        const c = matches.find((m) => m.id === d.user_id)
+        if (!cancelled && c) setCustomer(c)
+      } catch (e) {
+        if (!cancelled) setError(apiErrorMessage(e))
+      } finally {
+        if (!cancelled) setBusy('')
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     getCategories().then((r) => setCats((r.data || []).map((c) => ({ value: c.value, label: c.label })))).catch(() => undefined)
@@ -67,7 +122,7 @@ export default function AdminNewOrderPage() {
     receiver_name: f.receiver_name.trim(), receiver_phone_number: f.receiver_phone_number.trim(), receiver_email: f.receiver_email.trim(), receiver_city: f.receiver_city.trim(), receiver_address: f.receiver_address.trim(),
     package_category: f.package_category, package_description: f.package_description.trim() || null,
     package_weight: Number(f.package_weight), package_length: Number(f.package_length) || 0, package_width: Number(f.package_width) || 0, package_height: Number(f.package_height) || 0,
-    ...(f.shipment_value ? { shipment_value: Number(f.shipment_value), shipment_value_currency: 'NGN' } : {}),
+    ...(f.shipment_value ? { shipment_value: Number(f.shipment_value), shipment_value_currency: valueCurrency } : {}),
     insured: f.insured,
     ...(f.pickup_date ? { pickup_date: f.pickup_date } : {}),
     ...(f.pickup_window ? { pickup_window: f.pickup_window } : {}),
@@ -97,6 +152,7 @@ export default function AdminNewOrderPage() {
         ...(priceMode === 'amount' ? { special_price: { price: Number(special.price), note: special.note.trim() } } : {}),
         ...(priceMode === 'percent' ? { special_price: { discount_percent: Number(special.percent), note: special.note.trim() } } : {}),
         pay_from_wallet: pay === 'wallet',
+        ...(draft ? { draft_id: draft.id } : {}),
       })
       const msg = res.paid ? `Order booked and paid from the wallet. Tracking ID ${res.shipment.tracking_id}.` : res.payment_error || 'Order created. The customer can pay for it in their app.'
       try { window.sessionStorage.setItem('admin-order-created', msg) } catch { /* ignore */ }
@@ -116,6 +172,10 @@ export default function AdminNewOrderPage() {
         <div><h1 className="text-2xl font-extrabold">Create an order for a customer</h1><p className="text-sm text-[#5B6675]">The order appears in the customer's account. They're told by notification.</p></div>
       </div>
 
+      {draft && (
+        <p role="status" className="mb-6 rounded-xl bg-[#F3F5FF] p-3 text-sm text-[#14202E]">Filled in from <b>{draft.name}</b>&apos;s unfinished booking. Check the weight, size and value, get the price, then create the order. Their unfinished booking is marked booked when you do.</p>
+      )}
+      {busy === 'draft' && <p className="mb-6 text-sm text-[#5B6675]">Loading the unfinished booking…</p>}
       <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <div className={`${ACARD} p-5`}>
