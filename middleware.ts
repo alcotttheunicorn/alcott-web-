@@ -24,6 +24,7 @@ const publicRoutes = [
   '/guides',
   '/duty-calculator',
   '/quote',
+  '/delete-account', // Google Play requires a public page; the form checks sign-in itself
   '/opengraph-image', // Share picture for links (no dot in the path, so the matcher sees it)
   '/twitter-image',
   '/(auth)',

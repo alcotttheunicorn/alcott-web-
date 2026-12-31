@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronRight, LogOut, Moon, Bell, UserRound, Shield, CreditCard, Languages, Lock, Users } from 'lucide-react'
+import { ChevronRight, LogOut, Trash2, Moon, Bell, UserRound, Shield, CreditCard, Languages, Lock, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { UserAppLayout } from '@/components/layout/UserAppLayout'
 import { PageHeading } from '@/components/user/page-primitives'
@@ -62,6 +62,13 @@ export default function SettingsPage() {
           >
             <LogOut className="w-5 h-5" />
             <span className="font-semibold">Logout</span>
+          </button>
+          <button
+            onClick={() => router.push('/delete-account')}
+            className="w-full flex items-center gap-3 p-4 text-red-600 hover:bg-red-50 border-t border-gray-100"
+          >
+            <Trash2 className="w-5 h-5" />
+            <span className="font-semibold">Delete my account</span>
           </button>
         </section>
       </div>
